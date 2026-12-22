@@ -218,17 +218,21 @@ missing=
 check() { "$@" >/dev/null 2>&1 || missing="$missing\n  - $desc"; }
 desc="Python 3 embedding (python3-dev)";    check pkg-config --exists python3-embed
 desc="PyQt5 for $PY (python3-pyqt5)";       check $PY -c 'import PyQt5.QtCore'
-if [ -n "$PYQT_TOML" ] && [ -f "$PYQT_TOML" ]; then
-    # PyQt5 built with sip-build: its .sip files are in PyQt5/bindings
-    desc="SIP 6 sip-build (sip-tools, python3-sipbuild)"
-    check sh -c 'sip-build -V | grep -q "^6\."'
-else
-    desc="SIP 4 code generator (sip-dev)";  check sh -c 'sip -V | grep -q "^4\."'
+# SIP 6 (sip-build) is used when it is installed and PyQt5 has its
+# sip-build bindings (Debian >= 12, Ubuntu >= 22.04), SIP 4 otherwise
+# (Debian 11, whose pyqt5-dev also ships QtCore.toml but no SIP 6)
+if [ -n "$PYQT_TOML" ] && [ -f "$PYQT_TOML" ] &&
+   sip-build -V 2>/dev/null | grep -q '^6\.'; then
+    : SIP 6
+elif sip -V 2>/dev/null | grep -q '^4\.'; then
     desc="sip.h in $PYINC (python3-sip-dev)"; check test -f "$PYINC/sip.h"
     desc="PyQt5 .sip files (pyqt5-dev)"
     check sh -c 'ls /usr/share/sip/PyQt5/QtCore/QtCoremod.sip \
                     /usr/lib/python3/dist-packages/PyQt5/bindings/QtCore/QtCoremod.sip \
                     2>/dev/null | grep -q .'
+else
+    missing="$missing\n  - SIP: sip-tools and python3-sipbuild (SIP 6), or on"
+    missing="$missing Debian 11 sip-dev and python3-sip-dev (SIP 4)"
 fi
 desc="Qt 5 (qtbase5-dev)";                  check pkg-config --exists Qt5Core Qt5Widgets
 desc="QtHelp (qttools5-dev)";               check pkg-config --exists Qt5Help

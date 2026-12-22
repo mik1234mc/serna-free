@@ -4,8 +4,10 @@
 #! Two flavours are supported, depending on how the system PyQt5 was built:
 #!
 #!  - SIP 6 (sip-build; Debian >= 12, Ubuntu >= 22.04: sip-tools): used when
-#!    PyQt5 ships its bindings for sip-build (PyQt5/bindings/QtCore/QtCore.toml)
-#!  - SIP 4 (sip; Debian 11: sip-dev, python3-sip-dev) otherwise
+#!    it is installed and PyQt5 ships its bindings for sip-build
+#!    (PyQt5/bindings/QtCore/QtCore.toml)
+#!  - SIP 4 (sip; Debian 11: sip-dev, python3-sip-dev) otherwise. Debian 11's
+#!    pyqt5-dev has QtCore.toml as well, but PyQt5 is built with SIP 4 there
 #!
 #!##############################################################################
 #${
@@ -21,13 +23,10 @@
     chomp $pyqt_toml;
     my ($sip_build) = find_file_in_path('sip-build', @pathlist);
 
-    if ($pyqt_toml && -f $pyqt_toml) {
-        tmake_error("PyQt5 was built with sip-build: can't find sip-build, " .
-                    "install sip-tools (python3-sipbuild)") unless $sip_build;
-        my $sipver = `$sip_build -V`;
-        chomp $sipver;
-        tmake_error("$sip_build is SIP $sipver, SIP 6 is needed")
-            unless $sipver =~ /^6\./;
+    my $sip6ver = $sip_build ? `$sip_build -V 2>/dev/null` : '';
+    chomp $sip6ver;
+    if ($pyqt_toml && -f $pyqt_toml && $sip6ver =~ /^6\./) {
+        my $sipver = $sip6ver;
         write_script("$third_dir/bin/sip-build", "exec $sip_build ".'"$@"');
         $package{'SIP_FLAVOUR'} = 6;
         $package{'SIP'} = normpath("$third_dir/bin/sip-build");
@@ -36,14 +35,15 @@
         $package{'INCLUDES'} = '';
     }
     else {
+        my ($sip) = find_file_in_path('sip', @pathlist);
+        tmake_error("Can't find the SIP code generator: install sip-tools " .
+                    "and python3-sipbuild (SIP 6), or on Debian 11 sip-dev " .
+                    "and python3-sip-dev (SIP 4)") unless $sip;
+
         my @pyinc = split /\s+/, get_package_info('python', 'INCLUDES');
         my ($sip_h, $incdir, $incsubdir) = find_file_in_path('sip.h', @pyinc);
         tmake_error("Can't find sip.h, install python3-sip-dev") unless $sip_h;
         $package{'INCLUDES'} = $incsubdir;
-
-        my ($sip) = find_file_in_path('sip', @pathlist);
-        tmake_error("Can't find the sip code generator, install sip-dev")
-            unless $sip;
         my $sipver = `$sip -V`;
         chomp $sipver;
         tmake_error("$sip is SIP $sipver, SIP 4 is needed")
