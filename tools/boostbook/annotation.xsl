@@ -332,7 +332,11 @@
     </computeroutput>
   </xsl:template>
 
-  <xsl:template match="node()" mode="annotation">
+  <!-- comments and processing instructions (newer doxygen versions emit
+       them) are dropped; text is handled by the text() template above -->
+  <xsl:template match="comment()|processing-instruction()" mode="annotation"/>
+
+  <xsl:template match="*" mode="annotation">
     <xsl:param name="highlight" select="false()"/>
     <xsl:element name="{name(.)}">
       <xsl:for-each select="./@*">

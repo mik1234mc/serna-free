@@ -39,8 +39,11 @@ class SyntextPublishingPlugin(DocumentPlugin):
         self._pluginDir = str(pp.getProperty("resolved-path").getString())
 
         sys.path.append(os.path.join(os.path.dirname(self._pluginDir), 'publishing'))
-        from . import SyntextPublisher
+        try:
+            from . import SyntextPublisher
+        except ImportError:
+            import SyntextPublisher
         SyntextPublisher.register_creators(pluginDir=self._pluginDir)
 
     def __str__(self):
-        return PLUGIN_ID
+        return self.__class__.__name__

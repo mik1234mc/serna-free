@@ -41,7 +41,7 @@ try:
     export, file = sys.argv[1:3]
     fcontent = open(file, "rb").read()
     
-    fcontent, nsubs = classdecl_re.subn("class " + export + " \g<classname> : public", fcontent)
+    fcontent, nsubs = classdecl_re.subn("class " + export + " \\g<classname> : public", fcontent)
     if nsubs > 0:
         newfile, bakfile = file + '.new', file + '.bak'
         open(newfile, "wb").write(fcontent)

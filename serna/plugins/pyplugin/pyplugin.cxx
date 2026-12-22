@@ -115,8 +115,10 @@ bool PythonDocInstance::initPythonMethods()
     static bool dl_initialized = false;
     if (!dl_initialized) {
         PM_INIT(PyRun_SimpleString);    PM_INIT(PyRun_SimpleFileEx);
-        PM_INIT(Py_IsInitialized);      PM_INIT(Py_SetProgramName);
-        PM_INIT(Py_Initialize);         PM_INIT(PyEval_InitThreads);
+        PM_INIT(Py_IsInitialized);      PM_INIT(Py_Initialize);
+        //! deprecated, may be missing in newer Python versions
+        _Py_SetProgramName = (VFP) DL_SYM("Py_SetProgramName");
+        _PyEval_InitThreads = (VFP) DL_SYM("PyEval_InitThreads");
         PM_INIT(PyErr_Clear);           PM_INIT(PyImport_GetModuleDict);
         PM_INIT(PyDict_GetItemString);  PM_INIT(PyImport_ReloadModule);
         PM_INIT(PyImport_ImportModule); PM_INIT(PyImport_AddModule);
@@ -228,7 +230,7 @@ static PyObject* init_pyclass(SernaApiBase* props,
         if (!program_name)
             program_name = (wchar_t*) _Py_DecodeLocale(
                 dllpath.toLocal8Bit(buf, sizeof(buf)), (size_t*) 0);
-        if (program_name)
+        if (program_name && _Py_SetProgramName)
             _Py_SetProgramName(program_name);
 #if !defined(_WIN32)
         //! modules installed with "pip install --user" (e.g. PyQt5 wheels
@@ -236,7 +238,8 @@ static PyObject* init_pyclass(SernaApiBase* props,
         ::setenv("PYTHONNOUSERSITE", "1", 1);
 #endif
         _Py_Initialize();
-        _PyEval_InitThreads();
+        if (_PyEval_InitThreads)
+            _PyEval_InitThreads();
         PropertyNode cfgRoot(SernaConfig::root());
         cfgRoot.makeDescendant(PYTHON_RSS_PROP).
             setPtr((void*) _PyRun_SimpleString);

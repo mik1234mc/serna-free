@@ -29,7 +29,10 @@
 ## 
 import os, re
 from utils import dump_ptree
-from .PropertyNode import PropertyNode
+try:
+    from .PropertyNode import PropertyNode
+except ImportError:
+    from PropertyNode import PropertyNode
 
 __all__ = ['SernaConfig']
 

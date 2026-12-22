@@ -27,7 +27,10 @@
 ## This file is provided AS IS with NO WARRANTY OF ANY KIND, INCLUDING THE
 ## WARRANTY OF DESIGN, MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
 ## 
-from .ui             import build_ui_widgets
+try:
+    from .ui import build_ui_widgets
+except ImportError:
+    from ui import build_ui_widgets
 from PyQt5.QtCore   import Qt
 from PyQt5.QtWidgets import QApplication, QFileDialog
 

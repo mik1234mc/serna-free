@@ -218,7 +218,7 @@ all-default: rpm-install
 rpm-install: install $(MFT_DIR)MANIFEST
 
 $(MFT_DIR)MANIFEST: $(MFT_DIR)MANIFEST.rpm
-	sed -e 's@\($${inst_prefix}\)@/$(rpm_prefix)@' $^ > $@
+	sed -e 's@\\($${inst_prefix}\\)@/$(rpm_prefix)@' $^ > $@
 """ % cwd, file=outfile)
 
 repls = {}    

@@ -29,7 +29,10 @@
 ## 
 import os, sys
 
-from .ui             import build_ui_widgets
+try:
+    from .ui import build_ui_widgets
+except ImportError:
+    from ui import build_ui_widgets
 from PyQt5.QtCore   import Qt, QFileInfo
 from PyQt5.QtWidgets import QApplication, QMessageBox, QFileDialog
 

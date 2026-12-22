@@ -28,8 +28,14 @@
 ## WARRANTY OF DESIGN, MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
 ## 
 from utils import Value
-from .PropertyNode import PropertyNode
-from .SernaConfig import SernaConfig
+try:
+    from .PropertyNode import PropertyNode
+except ImportError:
+    from PropertyNode import PropertyNode
+try:
+    from .SernaConfig import SernaConfig
+except ImportError:
+    from SernaConfig import SernaConfig
 
 class CatalogManager(Value):
     def __init__(self, **kwargs):

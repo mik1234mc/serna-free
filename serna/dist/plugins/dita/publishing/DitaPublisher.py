@@ -33,7 +33,10 @@ from PublisherUtils import *
 from utils          import *
 
 from SimplePublisher import SimplePublisherCreator
-from .dialogs.DitaOtOptionsDialog import get_dita_options
+try:
+    from .dialogs.DitaOtOptionsDialog import get_dita_options
+except ImportError:
+    from dialogs.DitaOtOptionsDialog import get_dita_options
 
 from publishing     import PublishingPlugin
 

@@ -30,9 +30,15 @@
 from PyQt5.QtWidgets        import QApplication, QMessageBox, QMainWindow, \
                                    QFileDialog
 from PyQt5.QtCore           import QFileInfo, QUrl
-from .PublishingPlugin       import PublishingPlugin
+try:
+    from .PublishingPlugin import PublishingPlugin
+except ImportError:
+    from PublishingPlugin import PublishingPlugin
 
-from .XSernaApi              import *
+try:
+    from .XSernaApi import *
+except ImportError:
+    from XSernaApi import *
 
 import os
 

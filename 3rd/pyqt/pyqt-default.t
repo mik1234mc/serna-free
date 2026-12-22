@@ -11,8 +11,10 @@
     my $python = get_package_info('python', 'PYTHON');
     my %package = ( NAME => 'pyqt' );
 
+    `$python -c "import PyQt5.QtCore" 2>/dev/null`;
+    tmake_error("Can't import PyQt5.QtCore with $python, install python3-pyqt5") if $?;
+    #! only needed (and available) for SIP 4 builds
     my $sip_flags = `$python -c "from PyQt5.QtCore import PYQT_CONFIGURATION as c; print(c['sip_flags'])" 2>/dev/null`;
-    tmake_error("Can't import PyQt5, install python3-pyqt5") if $?;
     chomp $sip_flags;
     $package{'PYQT_SIP_FLAGS'} = $sip_flags;
 
@@ -25,10 +27,12 @@
 
     #! The PyQt5 .sip files: Debian installs them into <sip dir>/PyQt5,
     #! PyQt5 >= 5.15 built with sip-build into the package's bindings dir.
-    my @cands = (get_package_info('sip', 'SIP_DIR') . '/PyQt5');
     my $pyqt_mod_dir = `$python -c "import os, PyQt5; print(os.path.dirname(PyQt5.__file__))"`;
     chomp $pyqt_mod_dir;
-    push @cands, "$pyqt_mod_dir/bindings", '/usr/share/sip/PyQt5',
+    my @cands = ("$pyqt_mod_dir/bindings");
+    my $sip_dir = get_package_info('sip', 'SIP_DIR');
+    push @cands, "$sip_dir/PyQt5" if $sip_dir;
+    push @cands, '/usr/share/sip/PyQt5',
                  '/usr/lib/python3/dist-packages/PyQt5/bindings';
     my $pyqt_dir;
     foreach (@cands) {
@@ -37,6 +41,16 @@
     tmake_error("Can't find the PyQt5 .sip files, install pyqt5-dev")
         unless $pyqt_dir;
     $package{'PYQT_DIR'} = $pyqt_dir;
+
+    #! SIP 6 builds: the ABI of the sip module PyQt5 was built for; the
+    #! bindings must not use a newer one
+    if (open(TOML, "$pyqt_dir/QtCore/QtCore.toml")) {
+        while (<TOML>) {
+            $package{'SIP_ABI_VERSION'} = $1
+                if /^\s*sip-abi-version\s*=\s*"([0-9.]+)"/;
+        }
+        close(TOML);
+    }
     $package{'PYQT_MODDIR'} = $pyqt_mod_dir;
 
     write_package("$third_dir/lib/pyqt.pkg", \%package);

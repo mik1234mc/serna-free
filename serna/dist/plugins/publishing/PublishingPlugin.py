@@ -31,15 +31,30 @@
 from PyQt5.QtWidgets        import QApplication, QMessageBox, QMainWindow, \
                                    QFileDialog
 from PyQt5.QtCore           import QFileInfo, QUrl, Qt
-from .dialogs.PublishDialog  import PublishDialog
-from .PublishersFactory      import *
-from .Transformer            import *
-from .utils import dump_ptree, set_java_home
+try:
+    from .dialogs.PublishDialog import PublishDialog
+except ImportError:
+    from dialogs.PublishDialog import PublishDialog
+try:
+    from .PublishersFactory import *
+except ImportError:
+    from PublishersFactory import *
+try:
+    from .Transformer import *
+except ImportError:
+    from Transformer import *
+try:
+    from .utils import dump_ptree, set_java_home
+except ImportError:
+    from utils import dump_ptree, set_java_home
 
 try:
     from SernaApi import *
 except:
-    from .XSernaApi.DocumentPlugin import *
+    try:
+        from .XSernaApi.DocumentPlugin import *
+    except ImportError:
+        from XSernaApi.DocumentPlugin import *
 
 import os
 
@@ -75,7 +90,7 @@ class PublishingPlugin(DocumentPlugin):
         set_java_home(str(java_home))
 
     def __str__(self):
-        return PLUGIN_ID
+        return self.__class__.__name__
 
     def launchViewer(self, url):
         urlProperty = PropertyNode("")

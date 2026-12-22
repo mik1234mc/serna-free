@@ -27,12 +27,30 @@
 ## This file is provided AS IS with NO WARRANTY OF ANY KIND, INCLUDING THE
 ## WARRANTY OF DESIGN, MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
 ## 
-from .Publisher              import *
-from .PublisherUtils         import *
-from .utils                  import *
-from .BuiltinTransformers    import *
-from .Transformer            import *
-from .PublishingPlugin       import PublishingPlugin
+try:
+    from .Publisher import *
+except ImportError:
+    from Publisher import *
+try:
+    from .PublisherUtils import *
+except ImportError:
+    from PublisherUtils import *
+try:
+    from .utils import *
+except ImportError:
+    from utils import *
+try:
+    from .BuiltinTransformers import *
+except ImportError:
+    from BuiltinTransformers import *
+try:
+    from .Transformer import *
+except ImportError:
+    from Transformer import *
+try:
+    from .PublishingPlugin import PublishingPlugin
+except ImportError:
+    from PublishingPlugin import PublishingPlugin
 
 class SimpleHtmlPublisher(XsltPublisher):
     def __init__(self, **kwargs):

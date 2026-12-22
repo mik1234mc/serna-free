@@ -28,7 +28,10 @@
 ## WARRANTY OF DESIGN, MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
 ## 
 from SernaApi import *
-from .SetAdpFileDialog import SetAdpFileDialog
+try:
+    from .SetAdpFileDialog import SetAdpFileDialog
+except ImportError:
+    from SetAdpFileDialog import SetAdpFileDialog
 from os.path import basename
 
 

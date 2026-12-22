@@ -29,13 +29,22 @@
 ## 
 from PyQt5.QtWidgets import  QApplication
 
-from .dialogs.BuiltinPublishOptionsDialogs import *
-from .utils import *
+try:
+    from .dialogs.BuiltinPublishOptionsDialogs import *
+except ImportError:
+    from dialogs.BuiltinPublishOptionsDialogs import *
+try:
+    from .utils import *
+except ImportError:
+    from utils import *
 
 try:
     from SernaApi import *
 except:
-    from .XSernaApi.SernaConfig import *
+    try:
+        from .XSernaApi.SernaConfig import *
+    except ImportError:
+        from XSernaApi.SernaConfig import *
 
 import os, sys
 
@@ -64,5 +73,8 @@ def get_xsltproc():
         bindir = "MacOS"
         
     xsltproc = os.path.join(sernaDataDir, bindir, "xsltproc")
-    
-    return find_script(xsltproc)
+    script = find_script(xsltproc)
+    if not script:
+        # not shipped with Serna: use the one of the system
+        script = find_script('xsltproc')
+    return script

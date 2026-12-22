@@ -54,7 +54,6 @@ USE = QtCore QtGui sp python sip
 USE_SAPI = 1
 NO_VER_SFX = 1
 
-SIP = $(THIRD_DIR)/bin/sip
 
 SOURCES_PATTERN = app/.*\.cxx$
 HEADERS_PATTERN = app/.*\.cxx$

@@ -18,7 +18,12 @@ DOCBOOK_DIR="$docbook_dir"; export DOCBOOK_DIR
 XSLTPROC="$third_dir/bin/xsltproc"; export XSLTPROC
 exec $third_dir/docbook/docbook2html.sh "\$@"
 __EOF__
-	write_file("$third_dir/docbook/MANIFEST", "");
+#! the DocBook publishing settings (plugins/docbook/*.sdt) use
+#! $SERNA_STYLESHEETS/docbook-xsl-1.68.1: link it to the system copy
+	write_file("$third_dir/docbook/MANIFEST", <<__EOF__);
+data:\${inst_prefix}/\${serna}/xml/stylesheets:$docbook_dir
+    docbook-xsl-1.68.1 -> $docbook_dir
+__EOF__
         Project("TMAKE_TEMPLATE=");
         return;
     }

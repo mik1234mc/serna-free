@@ -95,6 +95,20 @@ if sys.stdout == sys.__stdout__:
 if sys.stderr == sys.__stderr__:
     sys.stderr = sys.stdout
 
+# PyQt5 aborts the whole application on an exception that is not caught in
+# a slot (PyQt4 only printed it). Show such exceptions in the message window
+# (and on the terminal) instead.
+def _serna_excepthook(etype, value, tb):
+    import traceback
+    for stream in (sys.stderr, sys.__stderr__):
+        try:
+            traceback.print_exception(etype, value, tb, file=stream)
+        except Exception:
+            pass
+
+if sys.excepthook is sys.__excepthook__:
+    sys.excepthook = _serna_excepthook
+
 ######################################################################
 
 # Qt ui utilities

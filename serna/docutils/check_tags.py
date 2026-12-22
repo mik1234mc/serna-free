@@ -47,8 +47,8 @@ def read_tags(tags_file):
         tags_dict.setdefault(tag, {}).setdefault(url, 1)
     return tags_dict
 
-doctag_re = re.compile("^.*DOCTAG\(([^\)]*)\).*$")
-comment_re = re.compile("^\s*//.*$")
+doctag_re = re.compile("^.*DOCTAG\\(([^\\)]*)\\).*$")
+comment_re = re.compile("^\\s*//.*$")
 
 reftags_dict = {}
 

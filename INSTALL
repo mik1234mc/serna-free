@@ -132,7 +132,7 @@
   Please invoke the following commands to install all devel packages required to build Qt.
   $ sudo apt-get install flex bison libx11-dev libfreetype6-dev libavahi-gobject-dev libSM-dev libXrender-dev libfontconfig-dev libXext-dev
 
-5. Building on Debian 11 (bullseye)
+5. Building on Debian 11, 12, 13 and Ubuntu 22.04, 24.04, 26.04
 
   This tree is ported to Qt 5, Python 3 and PyQt 5 and builds only against
   libraries and tools packaged by the distribution; nothing is downloaded
@@ -143,23 +143,31 @@
 
   The easiest way is to run
 
-     $ ./build-debian11.sh
+     $ ./build-linux.sh
 
-  which installs the build dependencies with apt, builds Serna and installs
-  it to /opt/serna-free-4.4 (see "./build-debian11.sh --help"). Manually:
+  (build-debian11.sh is a link to it) which installs the build dependencies
+  with apt, builds Serna and installs it to /opt/serna-free-4.4 (see
+  "./build-linux.sh --help"). On Ubuntu the "universe" component must be
+  enabled. Manually:
 
   a. Install the build dependencies (native architecture only):
 
      $ sudo apt-get install --no-install-recommends \
-           build-essential pkg-config perl file \
+           build-essential pkg-config perl file bison zip \
            python3 python3-dev \
            qtbase5-dev qtbase5-dev-tools qttools5-dev qttools5-dev-tools \
            libqt5svg5-dev libqt5sql5-sqlite qt5-assistant \
            libqscintilla2-qt5-dev \
-           sip-dev python3-sip-dev pyqt5-dev python3-pyqt5 \
+           pyqt5-dev python3-pyqt5 \
            libxml2-dev libxslt1-dev xsltproc zlib1g-dev \
-           libaspell-dev libhunspell-1.7-0 \
+           libaspell-dev \
            antlr libantlr-dev default-jre-headless docbook-xsl doxygen
+
+     and the SIP generator matching the PyQt5 of the distribution:
+     "sip-tools python3-sipbuild" (SIP 6; Debian >= 12, Ubuntu >= 22.04)
+     or "sip-dev python3-sip-dev" (SIP 4; Debian 11). Optionally the
+     hunspell library (libhunspell-1.7-0t64, libhunspell-1.7-0 or
+     libhunspell-1.6-0).
 
   b. Build:
 

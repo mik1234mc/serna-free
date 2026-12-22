@@ -27,10 +27,22 @@
 ## This file is provided AS IS with NO WARRANTY OF ANY KIND, INCLUDING THE
 ## WARRANTY OF DESIGN, MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
 ## 
-from .Transformer    import *
-from .Publisher      import Publisher
-from .PublisherUtils import *
-from .utils          import *
+try:
+    from .Transformer import *
+except ImportError:
+    from Transformer import *
+try:
+    from .Publisher import Publisher
+except ImportError:
+    from Publisher import Publisher
+try:
+    from .PublisherUtils import *
+except ImportError:
+    from PublisherUtils import *
+try:
+    from .utils import *
+except ImportError:
+    from utils import *
 from PyQt5.QtCore   import QProcess
 
 import os, sys
@@ -218,7 +230,10 @@ __trMap = {
     'ah' :  AHTransformerCreator
 }
 
-from .PublishingPlugin import PublishingPlugin
+try:
+    from .PublishingPlugin import PublishingPlugin
+except ImportError:
+    from PublishingPlugin import PublishingPlugin
 
 if __name__ != '__main__':
     factory = PublishingPlugin.getTransformersFactory()

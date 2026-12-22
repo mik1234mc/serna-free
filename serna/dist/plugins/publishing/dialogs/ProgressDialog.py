@@ -29,7 +29,10 @@
 ## 
 import os, sys, re
 
-from .ui             import build_ui_widgets
+try:
+    from .ui import build_ui_widgets
+except ImportError:
+    from ui import build_ui_widgets
 from PyQt5          import QtCore
 from PyQt5.QtCore   import Qt, QProcess, QTimer, QTimeLine
 from PyQt5.QtWidgets import QGroupBox, QTextEdit, QVBoxLayout, QHBoxLayout, \
@@ -67,7 +70,7 @@ class ProgressDialog(Ui_ProgressDialog, DialogBase):
 
         groupBoxLayout = QVBoxLayout()
         groupBoxLayout.setObjectName("groupBoxLayout")
-        groupBoxLayout.setMargin(0)
+        groupBoxLayout.setContentsMargins(0, 0, 0, 0)
         groupBoxLayout.addWidget(self.outputTextEdit_)
         self.outputGroupBox_.setLayout(groupBoxLayout)
 
@@ -152,7 +155,7 @@ class ProgressDialog(Ui_ProgressDialog, DialogBase):
         log = self.outputTextEdit_.toPlainText()
         src_filename = os.path.basename(self._publisher.attrs()['srcUri'])
         dst_filename = src_filename.split('.')[0] + "." + self._publisher.attrs()['extension']
-        re_str = '\[xslt\] Processing.*?' + src_filename  + ' to (?P<outputFilename>.*?' + dst_filename + ')'
+        re_str = '\\[xslt\\] Processing.*?' + src_filename  + ' to (?P<outputFilename>.*?' + dst_filename + ')'
         output_re = re.compile(re_str)
         output_filename = ''
         if None != output_re.search(log):
@@ -174,13 +177,19 @@ class ProgressDialog(Ui_ProgressDialog, DialogBase):
         grove = Grove.buildGroveFromFile(src_uri)
         xpath_value = XpathExpr("//self::processing-instruction('dbhtml')").eval(grove.document())
         dbhtml_pi = xpath_value.getNodeSet().firstNode()
+        if not dbhtml_pi:
+            return False
         str_ = str(dbhtml_pi.asGrovePi().data())
         filename_re = re.compile('filename="(?P<filename>.*?\n?.*?)"')
         dir_re = re.compile('dir="(?P<dir>.*?\n?.*?)"')
+        filename_ = None
+        dir_ = ''
         if None != filename_re.search(str_):
             filename_ = filename_re.search(str_).group("filename")
         if None != dir_re.search(str_):
             dir_ = dir_re.search(str_).group("dir")
+        if not filename_:
+            return False
         out_dir = os.path.dirname(self._outFile)
         combined_output_filename = os.path.join(out_dir, dir_, filename_)
         output_exists = os.path.exists(combined_output_filename)

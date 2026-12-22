@@ -331,6 +331,7 @@ include:${THIRD_DIR}/qt/MANIFEST
 include:${THIRD_DIR}/qtpropertybrowser/MANIFEST
 include:${THIRD_DIR}/qtsingleapplication/MANIFEST
 include:${THIRD_DIR}/qscintilla/MANIFEST
+include:${THIRD_DIR}/docbook/MANIFEST
 
 [linux,win32]
 include:${THIRD_DIR}/jdk/MANIFEST.jre

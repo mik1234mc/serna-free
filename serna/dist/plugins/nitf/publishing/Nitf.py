@@ -40,8 +40,11 @@ class NitfPublishingPlugin(DocumentPlugin):
         self._pluginDir = str(pp.getProperty("resolved-path").getString())
 
         sys.path.append(os.path.join(os.path.dirname(self._pluginDir), 'publishing'))
-        from . import NitfPublisher
+        try:
+            from . import NitfPublisher
+        except ImportError:
+            import NitfPublisher
         NitfPublisher.register_creators(pluginDir=self._pluginDir)
 
     def __str__(self):
-        return PLUGIN_ID
+        return self.__class__.__name__

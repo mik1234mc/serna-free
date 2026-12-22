@@ -173,8 +173,8 @@ def find_dita_class(node, *csn):
     elem = node.asGroveElement()
     while elem:
         dita_class = str(elem.attrs().getAttribute("class").value())
-        for str in csn:
-            if dita_class.find(str + ' ') > 0:
+        for cls in csn:
+            if dita_class.find(cls + ' ') > 0:
                 return elem
         elem = elem.parent().asGroveElement()
     return GroveNode()

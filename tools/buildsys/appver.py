@@ -44,7 +44,7 @@ def get_appver(ver_file):
         print("File '%s' doesn't contain a valid appver" % ver_file, file=sys.stderr)
         sys.exit(1)
 
-    mobj = re.match("^([^\.]+)\.([^\.]+)\.(.*)$", appver)
+    mobj = re.match("^([^\\.]+)\\.([^\\.]+)\\.(.*)$", appver)
     if mobj is None:
         print("Invalid appver '%s' in file '%s'" % (appver, ver_file), file=sys.stderr)
         sys.exit(1)

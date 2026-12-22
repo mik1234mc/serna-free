@@ -157,13 +157,12 @@ class Factory(object):
                 print("  For tag '%s':" % str(k))
                 v.dump(4)
 
-from types import ListType, TupleType, DictType
 
 def isDict(arg):
-    return isinstance(arg, DictType)
+    return isinstance(arg, dict)
 
 def isSequence(arg):
-    return isinstance(arg, ListType) or isinstance(arg, TupleType)
+    return isinstance(arg, (list, tuple))
 
 def isString(arg):
     return isinstance(arg, str)
@@ -201,7 +200,7 @@ def find_file_in_path(fname, paths):
     isWin32 = ('win32' == sys.platform)
     for path in paths:
         tryFile = os.path.join(path, fname)
-        if os.path.exists(tryFile):
+        if os.path.isfile(tryFile):
             if not isWin32 and not os.access(tryFile, os.X_OK):
                 continue
             return tryFile
@@ -223,8 +222,15 @@ def find_script(fname, localVars=None):
     isWin32 = 'win32' == sys.platform
 
     fname = fname.strip('"')
+    if not fname:
+        return ''
 
     if '$' in fname:
+        try:
+            from SernaApi import PropertyNode, SernaConfig
+        except ImportError:
+            from XSernaApi.PropertyNode import PropertyNode
+            from XSernaApi.SernaConfig import SernaConfig
         if localVars is None:
             localVars = PropertyNode()
         resolvedFname = SernaConfig.resolveResource('', '', fname, localVars)
@@ -267,7 +273,8 @@ def find_script(fname, localVars=None):
     return os.path.normpath(fname)
 
 from PyQt5          import  QtCore
-from PyQt5.QtCore   import  QObject, QProcess, QFileInfo, QIODevice
+from PyQt5.QtCore   import  QObject, QProcess, QProcessEnvironment, \
+                            QFileInfo, QIODevice
 import locale, codecs, os, sys
 
 def augment_value(value, prop):
@@ -313,7 +320,9 @@ class ScriptRunner(QObject):
 
         if not env is None:
             self._env.update(env)
-        envList = dict2qlst(self._env)
+        procEnv = QProcessEnvironment()
+        for name, value in self._env.items():
+            procEnv.insert(str(name), str(value))
 
         if args is None:
             args = []
@@ -327,12 +336,25 @@ class ScriptRunner(QObject):
 
         self._caller.handleScriptOutput("%s %s" % (scriptFile,  ' '.join(args)))
 
-        self._proc.setEnvironment(envList)
+        self._proc.setProcessEnvironment(procEnv)
         self._proc.setProcessChannelMode(QProcess.MergedChannels)
         self._proc.readyReadStandardOutput.connect(self.readScriptOutput)
         self._proc.finished.connect(self.scriptFinished)
+        self._proc.errorOccurred.connect(self.scriptError)
 
+        self._script = script
         self._proc.start(script, args, QIODevice.ReadOnly)
+
+    def scriptError(self, error):
+        # "finished" is not emitted when the script could not be started
+        if error != QProcess.FailedToStart or self._proc is None:
+            return
+        errorString = self._proc.errorString()
+        self._proc = None
+        if self._caller:
+            self._caller.handleScriptOutput("Cannot start '%s': %s"
+                                            % (self._script, errorString))
+            self._caller.scriptFinished(-1, True)
 
     def scriptFinished(self, exitCode, exitStatus):
         if self._caller:
@@ -348,7 +370,11 @@ class ScriptRunner(QObject):
         qba = self._proc.readAllStandardOutput()
         if self._caller and qba.length():
             if not self._decode:
-                lang, deflocale = locale.getdefaultlocale()
-                self._decode = codecs.getdecoder(deflocale)
+                enc = locale.getpreferredencoding(False) or 'utf-8'
+                try:
+                    decoder = codecs.getdecoder(enc)
+                except LookupError:
+                    decoder = codecs.getdecoder('utf-8')
+                self._decode = lambda b: decoder(b, 'replace')
             data, datalen = self._decode(qba.data())
             self._caller.handleScriptOutput(data)

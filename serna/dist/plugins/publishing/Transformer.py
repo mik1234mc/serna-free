@@ -28,7 +28,10 @@
 ## WARRANTY OF DESIGN, MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
 ## 
 
-from .utils  import *
+try:
+    from .utils import *
+except ImportError:
+    from utils import *
 
 __all__ = ['Transformer', 'TransformerCreator', 'TransformersFactory',
            'ChainedTransformer']

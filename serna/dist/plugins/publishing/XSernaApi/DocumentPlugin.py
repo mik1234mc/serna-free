@@ -28,8 +28,14 @@
 ## WARRANTY OF DESIGN, MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
 ## 
 from utils import Value, dump_ptree
-from .PropertyNode import *
-from .SernaDoc import *
+try:
+    from .PropertyNode import *
+except ImportError:
+    from PropertyNode import *
+try:
+    from .SernaDoc import *
+except ImportError:
+    from SernaDoc import *
 
 class DocumentPlugin(Value):
     def __init__(self, sernaDoc, props):
