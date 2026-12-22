@@ -46,11 +46,12 @@
 #include <QtCore/QSettings>
 #include <QtCore/QFile>
 #endif
-#include <QtGui/QMessageBox>
-#include <QtGui/QVBoxLayout>
-#include <QtNetwork/QHttp>
-#include <QtNetwork/QHttpResponseHeader>
-#include <QtNetwork/QHttpRequestHeader>
+#include <QtWidgets/QMessageBox>
+#include <QtWidgets/QVBoxLayout>
+#include <QtNetwork/QNetworkAccessManager>
+#include <QtNetwork/QNetworkRequest>
+#include <QtNetwork/QNetworkReply>
+#include <QUrl>
 #include <QTimer>
 
 using namespace Common;
@@ -104,12 +105,12 @@ public:
 private slots:
     void processTerminated();
     void requestSent();
-    void responseReceived(const QHttpResponseHeader& responseHeader);
+    void responseReceived(QNetworkReply* reply);
     void requestTimeout();
 
 private:
     PropertyNode* userInfo_;
-    QHttp* httpConn_;
+    QNetworkAccessManager* httpConn_;
     QTimer* requestTimeoutTimer_;
     RegistrationDetailsWidget* registrationDetailsWidget_;
 
@@ -168,12 +169,11 @@ RegistrationProgressDialogImpl::RegistrationProgressDialogImpl(QWidget* parent,
     set_label_italic_text(registrationDetailsWidget_->subscribeNewsLabel_,
 			  subscribe_to_news_);
 
-    httpConn_ = new QHttp(this);
+    httpConn_ = new QNetworkAccessManager(this);
 
     connect(cancelButton_, SIGNAL(clicked()), this, SLOT(processTerminated()));
-    connect(httpConn_, SIGNAL(requestStarted(int)), this, SLOT(requestSent()));
-    connect(httpConn_, SIGNAL(responseHeaderReceived(const QHttpResponseHeader&)),
-	    this, SLOT(responseReceived(const QHttpResponseHeader&)));
+    connect(httpConn_, SIGNAL(finished(QNetworkReply*)),
+	    this, SLOT(responseReceived(QNetworkReply*)));
 
     requestTimeoutTimer_ = new QTimer();
 }
@@ -181,8 +181,8 @@ RegistrationProgressDialogImpl::RegistrationProgressDialogImpl(QWidget* parent,
 
 int RegistrationProgressDialogImpl::exec()
 {
-    httpConn_->setHost(REGISTRATION_SERVER);
-    QHttpRequestHeader header(REQUEST_METHOD, REGISTRATION_CMD);
+    QNetworkRequest header(QUrl(QString(NOTR("http://"))
+                                + REGISTRATION_SERVER + REGISTRATION_CMD));
 
 #if defined(__linux__)
     String distrib_id = "";
@@ -198,25 +198,28 @@ int RegistrationProgressDialogImpl::exec()
     }
 #endif
 
-    header.setValue(NOTR("Host"), REGISTRATION_SERVER);
-    header.setValue(NOTR("User-Agent"),
+    header.setRawHeader("User-Agent",
 		    QString(NOTR("Syntext Serna %1/%2")).
-		    arg(Version::version(), platform_));
+		    arg(Version::version(), platform_).toUtf8());
 #if defined(__linux__)
     if (!distrib_id.isEmpty())
-	header.setValue(NOTR("X-Linux-Distribution-Id"), distrib_id);
+	header.setRawHeader("X-Linux-Distribution-Id",
+                            distrib_id.qstring().toUtf8());
     if (!distrib_release.isEmpty())
-	header.setValue(NOTR("X-Linux-Distribution-Release"), distrib_release);
+	header.setRawHeader("X-Linux-Distribution-Release",
+                            distrib_release.qstring().toUtf8());
 #endif
 
-    header.setContentType(NOTR("application/x-www-form-urlencoded"));
+    header.setHeader(QNetworkRequest::ContentTypeHeader,
+                     NOTR("application/x-www-form-urlencoded"));
 
     QString args(NOTR("firstname=%1&surname=%2&company=%3&"
 		      "email=%4&subscribe-to-news=%5&platform=%6"));
     args = args.arg(firstname_, surname_, company_,
 		    email_, subscribe_to_news_, platform_);
 
-    httpConn_->request(header, args.toUtf8());
+    httpConn_->post(header, args.toUtf8());
+    requestSent();
 
     requestTimeoutTimer_->start(CONNECTION_TIMEOUT * 1000);
     connect(requestTimeoutTimer_, SIGNAL(timeout()),
@@ -250,14 +253,15 @@ void RegistrationProgressDialogImpl::requestTimeout()
     reject();
 }
 
-void RegistrationProgressDialogImpl::responseReceived(const QHttpResponseHeader&
-						      responseHeader)
+void RegistrationProgressDialogImpl::responseReceived(QNetworkReply* reply)
 {
+    reply->deleteLater();
     requestTimeoutTimer_->stop();
 
     progressBar_->setValue(REQUEST_DONE);
 
-    int code = responseHeader.statusCode() / 100;
+    int code = reply->attribute(
+        QNetworkRequest::HttpStatusCodeAttribute).toInt() / 100;
     bool is_critical_response = false;
     QString msg_title;
     QString msg_body;

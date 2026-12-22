@@ -27,15 +27,15 @@
 ## This file is provided AS IS with NO WARRANTY OF ANY KIND, INCLUDING THE
 ## WARRANTY OF DESIGN, MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
 ## 
-from PyQt4.QtGui    import  QApplication
+from PyQt5.QtWidgets import  QApplication
 
-from dialogs.BuiltinPublishOptionsDialogs import *
-from utils import *
+from .dialogs.BuiltinPublishOptionsDialogs import *
+from .utils import *
 
 try:
     from SernaApi import *
 except:
-    from XSernaApi.SernaConfig import *
+    from .XSernaApi.SernaConfig import *
 
 import os, sys
 
@@ -53,7 +53,7 @@ def get_simple_options(publisher, widget, props=["script", "stylesheet"]):
             publisher[prop] = dlg.getProperty(prop)
 
 def get_xsltproc():
-    sernaDataDir = unicode(SernaConfig.getProperty('vars/data_dir'))
+    sernaDataDir = str(SernaConfig.getProperty('vars/data_dir'))
     if not sernaDataDir:
         sernaDataDir = os.environ.get('SERNA_DATA_DIR', None)
         if not sernaDataDir:

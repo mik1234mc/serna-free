@@ -180,25 +180,25 @@ class InsertReferenceDialog(QDialog):
 
 
     def insertLink(self):
-        print "InsertReferenceDialog.insertLink(): Not implemented yet"
+        print("InsertReferenceDialog.insertLink(): Not implemented yet")
 
     def browse(self):
-        print "InsertReferenceDialog.browse(): Not implemented yet"
+        print("InsertReferenceDialog.browse(): Not implemented yet")
 
     def selectionChanged(self):
-        print "InsertReferenceDialog.selectionChanged(): Not implemented yet"
+        print("InsertReferenceDialog.selectionChanged(): Not implemented yet")
 
     def fileOrFolderChanged(self):
-        print "InsertReferenceDialog.fileOrFolderChanged(): Not implemented yet"
+        print("InsertReferenceDialog.fileOrFolderChanged(): Not implemented yet")
 
     def extensionChanged(self):
-        print "InsertReferenceDialog.extensionChanged(): Not implemented yet"
+        print("InsertReferenceDialog.extensionChanged(): Not implemented yet")
 
     def filterChanged(self):
-        print "InsertReferenceDialog.filterChanged(): Not implemented yet"
+        print("InsertReferenceDialog.filterChanged(): Not implemented yet")
 
     def insertLinkAndClose(self):
-        print "InsertReferenceDialog.insertLinkAndClose(): Not implemented yet"
+        print("InsertReferenceDialog.insertLinkAndClose(): Not implemented yet")
 
     def __tr(self,s,c = None):
         return qApp.translate("InsertReferenceDialog",s,c)

@@ -107,7 +107,7 @@ typedef std::map<QString, QString> StringItemMap;
 void make_accel_list(UiItem item, QTreeWidget* list, StringItemMap& accelMap) 
 {
     QString accel_str = item.action().getTranslated(NOTR("accel"));
-    QString accel = QKeySequence(accel_str);
+    QString accel = QKeySequence(accel_str).toString();
     QString name = item.action().get(NOTR("name"));
     if (!accel.isEmpty()) {
         StringItemMap::const_iterator it = accelMap.find(accel);
@@ -133,12 +133,12 @@ public:
         connect(new QShortcut(QKeySequence(Qt::Key_F1), helpButton_),
                 SIGNAL(activated()), this, SLOT(on_helpButton__clicked()));
         QHeaderView& h = *listView_->header();
-        h.setResizeMode(QHeaderView::ResizeToContents);
+        h.setSectionResizeMode(QHeaderView::ResizeToContents);
         h.setMinimumSectionSize(24);
-        h.setResizeMode(0, QHeaderView::ResizeToContents);
-        h.setResizeMode(1, QHeaderView::ResizeToContents);
-        h.setResizeMode(2, QHeaderView::ResizeToContents);
-        h.setMovable(false);
+        h.setSectionResizeMode(0, QHeaderView::ResizeToContents);
+        h.setSectionResizeMode(1, QHeaderView::ResizeToContents);
+        h.setSectionResizeMode(2, QHeaderView::ResizeToContents);
+        h.setSectionsMovable(false);
         listView_->setAutoFillBackground(true);
         StringItemMap accel_map;
         make_accel_list(se, listView_, accel_map);

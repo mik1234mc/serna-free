@@ -99,7 +99,7 @@ static bool lookup_lang(const Node* np, String& old_lang)
 void FotTokenizer::resetRange()
 {
     const Text& tn = *cur_node_;
-    const Char* p(0 == &tn ? 0 : tn.data().data());
+    const Char* p(COMMON_NS::is_null_ref(tn) ? 0 : tn.data().data());
     range_ = RangeString(p, p);
 }
 

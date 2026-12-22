@@ -200,7 +200,7 @@ public:
     }
     ~ObjScopeGuardImpl0() throw() { safeExecute(*this); }
     //!
-    void execute() { if (&obj_) (obj_.*memFun_)(); }
+    void execute() { if (!is_null_ref(obj_)) (obj_.*memFun_)(); }
 protected:
     ObjScopeGuardImpl0(Obj& obj, MemFun memFun) : obj_(obj), memFun_(memFun) {}
     Obj& obj_;
@@ -223,7 +223,7 @@ public:
     }
     ~ObjScopeGuardImpl1() throw() { safeExecute(*this); }
     //!
-    void execute() { if (&obj_) (obj_.*memFun_)(p1_); }
+    void execute() { if (!is_null_ref(obj_)) (obj_.*memFun_)(p1_); }
 protected:
     ObjScopeGuardImpl1(Obj& obj, MemFun memFun, P1 p1)
         : obj_(obj), memFun_(memFun), p1_(p1) {}
@@ -249,7 +249,7 @@ public:
     }
     ~ObjScopeGuardImpl2() throw() { safeExecute(*this); }
     //!
-    void execute() { if (&obj_) (obj_.*memFun_)(p1_, p2_); }
+    void execute() { if (!is_null_ref(obj_)) (obj_.*memFun_)(p1_, p2_); }
 protected:
     ObjScopeGuardImpl2(Obj& obj, MemFun memFun, P1 p1, P2 p2)
         : obj_(obj), memFun_(memFun), p1_(p1), p2_(p2) {}

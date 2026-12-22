@@ -15,7 +15,10 @@ unless (Project("ANTLR_T_INCLUDED")) {
     }
     Project("ANTLR_GRAMMAR = $grammar");
     my $path_sep = $is_unix ? ':' : ';';
-    Project('ANTLR_CLASSPATH = '.$path_sep.'$(THIRD_DIR)/antlr');
+    IncludeTemplate("pkg-info");
+    my $antlr_cp = get_package_info('antlr', 'ANTLR_CLASSPATH');
+    $antlr_cp = '$(THIRD_DIR)/antlr' unless $antlr_cp;
+    Project('ANTLR_CLASSPATH = '.$path_sep.$antlr_cp);
     foreach (ANTLR, ANTLR_FLAGS, ANTLR_INPUT, PARSER, PARSER_H, 
              ANTLR_CLASSPATH) {
         my $tmpvar = Project($_);

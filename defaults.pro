@@ -71,8 +71,8 @@ unix_QTLIB      = QtCore
 mt:unix_QTLIB   = QtCore
 unix:QTLIB      = $$unix_QTLIB
 
-unix:QT_SYSLIBS   =  Xmu ICE SM Xext X11 freetype
-linux:QT_SYSLIBS  *= Xft Xinerama
+# Qt 5 libraries bring their own dependencies
+unix:QT_SYSLIBS   =
 darwin:QT_SYSLIBS  = 
 darwin:TMAKE_LFLAGS += -Wl,-search_paths_first
 
@@ -141,7 +141,7 @@ qtexternal:DEFINES  *= QT_DLL
 TMAKE               = tmake
 TMAKE_OPTS          = 
 TMAKE_MOC           = $(THIRD_DIR)/bin/moc
-TMAKE_UIC           = $(THIRD_DIR)/bin/uic3
+TMAKE_UIC           = $(THIRD_DIR)/bin/uic
 win32:TMAKE_UIC     = $(THIRD_DIR)/bin/uic3.bat
 JADE                = $(THIRD_DIR)/bin/jade
 MOC_DIR             = ./moc

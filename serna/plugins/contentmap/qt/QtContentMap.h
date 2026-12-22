@@ -48,7 +48,7 @@
 
 #include <QFont>
 #include <QTimer>
-#include <q3listview.h>
+#include <QTreeWidget>
 #include <QPixmap>
 
 #include <QDragMoveEvent>
@@ -100,7 +100,7 @@ protected:
 
 ///////////////////////////////////////////////////////////////////////////
 
-class ContentMapWidget : public Q3ListView, 
+class ContentMapWidget : public QTreeWidget, 
                          public Csl::InstanceWatcher {
     Q_OBJECT
 public:
@@ -109,9 +109,9 @@ public:
     ContentMapWidget(QWidget* parent, ContentMap* contentMap);
     virtual ~ContentMapWidget();
 
-    void                    ensureSelectionVisible(const Q3ListViewItem* from,
-                                                   const Q3ListViewItem* to,
-                                                   const Q3ListViewItem* curr);
+    void                    ensureSelectionVisible(const QTreeWidgetItem* from,
+                                                   const QTreeWidgetItem* to,
+                                                   const QTreeWidgetItem* curr);
     void                    setCurrentItem(const GrovePos& src);
     void                    showSelection(const GrovePos& from,
                                           const GrovePos& to);
@@ -125,36 +125,49 @@ public:
     StructEditor*           structEditor() const;
     Sui::MimeHandler&       mimeHandler() const;
 
+    //! Q3ListView compatibility helpers
+    int                     itemMargin() const { return 1; }
+    int                     itemPos(const QTreeWidgetItem* item) const;
+    int                     contentsY() const;
+    int                     visibleHeight() const;
+    void                    setContentsY(int y);
+    ContentMapListItem*     cmItem(const QModelIndex& index) const;
+    ContentMapListItem*     cmCurrentItem() const;
+
 protected:
     //! reimplemented to catch system font change
     virtual bool            event(QEvent* e);
-    void                    ensureItemVisible2(const Q3ListViewItem* item);
+    void                    ensureItemVisible2(const QTreeWidgetItem* item);
 
-    Q3ListViewItem*          listViewItem(const GrovePos& srcPos);
+    ContentMapListItem*     listViewItem(const GrovePos& srcPos);
     void                    setHighlighted(ContentMapListItem* item);
     void                    extendSelectionTo(const GrovePos& pos);
 
-    virtual void            contentsMouseMoveEvent(QMouseEvent* e);
-    virtual void            contentsMousePressEvent(QMouseEvent* e);
+    virtual void            mouseMoveEvent(QMouseEvent* e);
+    virtual void            mousePressEvent(QMouseEvent* e);
     bool                    eventFilter(QObject* o, QEvent* e);
     void                    keyPressEvent(QKeyEvent* e);
 
-    void                    contentsDragEnterEvent(QDragEnterEvent* event);
-    void                    contentsDragLeaveEvent(QDragLeaveEvent* event);
-    void                    contentsDragMoveEvent(QDragMoveEvent* e);
-    void                    contentsDropEvent(QDropEvent* event);
-    void                    startDrag(ContentMapListItem* item);
+    void                    dragEnterEvent(QDragEnterEvent* event);
+    void                    dragLeaveEvent(QDragLeaveEvent* event);
+    void                    dragMoveEvent(QDragMoveEvent* e);
+    void                    dropEvent(QDropEvent* event);
+    void                    startItemDrag(ContentMapListItem* item);
     void                    focusStateChanged(bool v);
     
 public slots:
     void                    selectProfile(const Common::String& profile);
-    void                    selectItem(Q3ListViewItem* item);
+    void                    selectItem(QTreeWidgetItem* item);
     virtual void            grabFocus() {}
 
 private slots:
-    void                    itemClicked(Q3ListViewItem* item);
-    void                    itemSelected(Q3ListViewItem* item);
-    void                    sendSrcPos(Q3ListViewItem* item);
+    void                    itemClicked(QTreeWidgetItem* item);
+    void                    itemSelected(QTreeWidgetItem* item);
+    void                    currentChanged(QTreeWidgetItem* current,
+                                           QTreeWidgetItem* previous);
+    void                    itemExpandedSlot(QTreeWidgetItem* item);
+    void                    itemCollapsedSlot(QTreeWidgetItem* item);
+    void                    sendSrcPos(QTreeWidgetItem* item);
     void                    openItem();
     
 private:
@@ -164,8 +177,8 @@ private:
     QObject*                tipManager_;
     QToolTip*               toolTip_;
 
-    Qt::ButtonState         buttonState_;
-    Q3ListViewItem*          prevItem_;
+    int                     buttonState_;
+    QTreeWidgetItem*        prevItem_;
     
     int                     dropSerialNumber_;
     bool                    focusState_;

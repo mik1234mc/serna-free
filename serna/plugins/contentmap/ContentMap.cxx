@@ -424,7 +424,7 @@ void SelectContentMapItem::execute()
     ContentMapWidget* widget = (content_map) 
         ? dynamic_cast<ContentMap*>(content_map)->contentMapWidget() : 0;
     if (widget) {
-        Q3ListViewItem* item = widget->currentItem();
+        QTreeWidgetItem* item = widget->currentItem();
         if (item)
             widget->selectItem(item);
     }

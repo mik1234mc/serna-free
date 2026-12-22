@@ -46,6 +46,7 @@
 #include "common/PathName.h"
 #include "common/PropertyTree.h"
 
+#include <QLocale>
 #include <QTranslator>
 #include <QApplication>
 #include <QTextCodec>
@@ -118,7 +119,7 @@ void load_translation(const String& trans)
     std::auto_ptr<QTranslator> newTranses[numTrans];
 
     const bool isDefaultLang = trans.empty() || NOTR("default") == trans;
-    String langId(isDefaultLang ? QTextCodec::locale() : trans);
+    String langId(isDefaultLang ? QLocale::system().name() : QString(trans));
     if (!langId.empty()) {
         PathName transDir(get_translations_dir());
         for (int i = 0; i < numTrans; ++i)

@@ -164,7 +164,7 @@ public:
     /// Returns GroveSectionRoot for this node
     GroveSectionRoot* getGSR() const { return gsr_; }
 
-    /// Returns TRUE if this node is one of GroveSection separator nodes.
+    /// Returns true if this node is one of GroveSection separator nodes.
     bool        isGroveSectionNode() const;
 
     /// Register a NodeVisitor on a node. If visitor is already there,

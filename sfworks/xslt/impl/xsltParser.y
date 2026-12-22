@@ -71,8 +71,11 @@ static Xpath::ExprImplPtr self_axis(Xpath::ExprImplPtr expr)
 // parameters for bison skeleton parser
 #define PARGS(x)        ((ParserArgs*)pargs)->x
 #define YYSTYPE         TokenValue
-#define YYLEX_PARAM     PARGS(input)
-#define YYPARSE_PARAM   pargs
+// The parser arguments are passed with %parse-param/%lex-param below
+// (YYPARSE_PARAM/YYLEX_PARAM are not supported by Bison 3 any more).
+#define XPP_LEX_INPUT   PARGS(input)
+void xpp_error(const char* s);
+static inline void xpp_error(void*, const char* s) { xpp_error(s); }
 #define YYERROR_VERBOSE
 #define YYPRINT(file, type, value) yyprint(file, type, value)
 #define NEW_EXPR(e) \
@@ -82,6 +85,8 @@ static Xpath::ExprImplPtr self_axis(Xpath::ExprImplPtr expr)
     PARGS(qnameHolderVec).push_back(n)->pointer()
 %}
 %pure_parser            // make parser reentrant
+%parse-param {void* pargs}
+%lex-param {XsltTokenizer& XPP_LEX_INPUT}
 %name_prefix="xpp_"     // prefix for generated parser funcitons
 %debug                  // include debug information
 %output="xsltParser.cpp" // output file name

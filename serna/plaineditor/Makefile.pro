@@ -26,7 +26,7 @@ LIBS =  \
         $(top_builddir)/serna/lib/docview \
         $(top_builddir)/serna/lib/docutils 
 
-USE             = QtCore QtGui Qt3Support QtXml QtNetwork qscintilla
+USE             = QtCore QtGui QtXml QtNetwork qscintilla
 
 HEADERS_PATTERN =   \.h$ \
                     impl/.*\.h$ \

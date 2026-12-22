@@ -90,31 +90,31 @@ CustomContentDialog::CustomContentDialog(CustomNameChecker* nameChecker,
         QSize size(Sui::icon_provider().getPixmap(icons[c]).size());
         if (size.width() > 20 || size.height() > 20)
             continue;
-        iconComboBox_->insertItem(
+        iconComboBox_->addItem(
             Sui::icon_provider().getPixmap(icons[c]), icons[c]);
         if (!is_current_in && curr_icon == icons[c])
             is_current_in = true;
     }
     if (!is_current_in)
-        iconComboBox_->insertItem(
+        iconComboBox_->addItem(
             Sui::icon_provider().getPixmap(curr_icon), curr_icon);
 
     for (int c = 0; c < iconComboBox_->count(); c++)
-        if (curr_icon == iconComboBox_->text(c))
-            iconComboBox_->setCurrentItem(c);
+        if (curr_icon == iconComboBox_->itemText(c))
+            iconComboBox_->setCurrentIndex(c);
 
     createButtonCheckBox_->setChecked(
         contentProp_->getSafeProperty(MAKE_TOOL_BUTTON)->getBool()); 
     hotKeyLineEdit_->setText(QKeySequence(contentProp_->getSafeProperty(
-                                              HOT_KEY)->getString()));
+                                              HOT_KEY)->getString()).toString());
     on_hotKeyLineEdit__textChanged();
     
-    contentTabWidget_->removePage(contentTabWidget_->page(0));
+    contentTabWidget_->removeTab(0);
     const PropertyNode* c_specs = contentProp_->getSafeProperty(CONTEXT_SPECS);
     for (PropertyNode* c = c_specs->firstChild(); c ; c = c->nextSibling())
         addContent(c);
     updateContextButtons();
-    connect(contentTabWidget_, SIGNAL(currentChanged(QWidget*)),
+    connect(contentTabWidget_, SIGNAL(currentChanged(int)),
             SLOT(updateContextButtons()));
     
     qApp->installEventFilter(this);
@@ -124,15 +124,15 @@ CustomContentDialog::CustomContentDialog(CustomNameChecker* nameChecker,
 void CustomContentDialog::updateContextButtons()
 {
     removeContentButton_->setEnabled(1 < contentTabWidget_->count());
-    moveLeftButton_->setEnabled(contentTabWidget_->currentPageIndex() > 0);
-    moveRightButton_->setEnabled(contentTabWidget_->currentPageIndex() < 
+    moveLeftButton_->setEnabled(contentTabWidget_->currentIndex() > 0);
+    moveRightButton_->setEnabled(contentTabWidget_->currentIndex() < 
                                  contentTabWidget_->count() - 1);
 }
 
 void CustomContentDialog::on_addContentButton__clicked()
 {
     addContent(0);
-    contentTabWidget_->setCurrentPage(contentTabWidget_->count() - 1);
+    contentTabWidget_->setCurrentIndex(contentTabWidget_->count() - 1);
     updateContextButtons();
 }
 
@@ -145,39 +145,36 @@ void CustomContentDialog::on_removeContentButton__clicked()
             tr("Are you sure you want to remove current context tab?"),
             tr("&Remove"), tr("&Cancel")))
         return;
-    const int idx = contentTabWidget_->currentPageIndex();
-    contentTabWidget_->removePage(contentTabWidget_->currentPage());
+    const int idx = contentTabWidget_->currentIndex();
+    contentTabWidget_->removeTab(idx);
     for (int i = idx; i < contentTabWidget_->count(); i++) 
-        contentTabWidget_->setTabLabel(contentTabWidget_->page(i), 
-                                       String::number(i + 1));
+        contentTabWidget_->setTabText(i, String::number(i + 1));
     updateContextButtons();
 }
 
 void CustomContentDialog::on_moveLeftButton__clicked()
 {
-    const int idx = contentTabWidget_->currentPageIndex();
+    const int idx = contentTabWidget_->currentIndex();
     if (idx < 1)
         return;
-    QWidget* widget = contentTabWidget_->currentPage();
-    contentTabWidget_->removePage(widget);
-    contentTabWidget_->insertTab(widget, String::number(idx), idx - 1);
-    contentTabWidget_->setTabLabel(contentTabWidget_->page(idx), 
-                                   String::number(idx + 1));
-    contentTabWidget_->setCurrentPage(idx - 1);
+    QWidget* widget = contentTabWidget_->currentWidget();
+    contentTabWidget_->removeTab(idx);
+    contentTabWidget_->insertTab(idx - 1, widget, String::number(idx));
+    contentTabWidget_->setTabText(idx, String::number(idx + 1));
+    contentTabWidget_->setCurrentIndex(idx - 1);
     updateContextButtons();
 }
 
 void CustomContentDialog::on_moveRightButton__clicked()
 {
-    const int idx = contentTabWidget_->currentPageIndex();
+    const int idx = contentTabWidget_->currentIndex();
     if (idx >= contentTabWidget_->count())
         return;
-    QWidget* widget = contentTabWidget_->currentPage();
-    contentTabWidget_->removePage(widget);
-    contentTabWidget_->insertTab(widget, String::number(idx + 2), idx + 1);
-    contentTabWidget_->setTabLabel(contentTabWidget_->page(idx), 
-                                   String::number(idx + 1));
-    contentTabWidget_->setCurrentPage(idx + 1);
+    QWidget* widget = contentTabWidget_->currentWidget();
+    contentTabWidget_->removeTab(idx);
+    contentTabWidget_->insertTab(idx + 1, widget, String::number(idx + 2));
+    contentTabWidget_->setTabText(idx, String::number(idx + 1));
+    contentTabWidget_->setCurrentIndex(idx + 1);
     updateContextButtons();
 }
 
@@ -200,39 +197,51 @@ bool CustomContentDialog::isValidLocation(const String& xpathLoc) const
 void CustomContentDialog::addContent(PropertyNode* content)
 {
     QWidget* widget = new QWidget(contentTabWidget_);
-    QLayout* v_layout = new QVBoxLayout(widget, 11, 6);
-    QTextEdit* text_edit = new QTextEdit(widget, CONTENT_TEXT_EDIT);
-    text_edit->setTextFormat(Qt::PlainText);
-    v_layout->add(text_edit);
+    QVBoxLayout* v_layout = new QVBoxLayout(widget);
+    v_layout->setContentsMargins(11, 11, 11, 11);
+    v_layout->setSpacing(6);
+    QTextEdit* text_edit = new QTextEdit(widget);
+    text_edit->setObjectName(CONTENT_TEXT_EDIT);
+    text_edit->setAcceptRichText(false);
+    v_layout->addWidget(text_edit);
 
-    QLayout* pattern_layout = new QHBoxLayout(v_layout, 6);
-    pattern_layout->add(new QLabel(tr("If matches:"), widget));
-    QLineEdit* pattern_edit = new QLineEdit(widget, PATTERN_LINE_EDIT);
-    pattern_layout->add(pattern_edit);
-    QLabel* pattern_label = new QLabel(widget, INVALID_PATTERN_LABEL);
+    QHBoxLayout* pattern_layout = new QHBoxLayout;
+    pattern_layout->setSpacing(6);
+    v_layout->addLayout(pattern_layout);
+    pattern_layout->addWidget(new QLabel(tr("If matches:"), widget));
+    QLineEdit* pattern_edit = new QLineEdit(widget);
+    pattern_edit->setObjectName(PATTERN_LINE_EDIT);
+    pattern_layout->addWidget(pattern_edit);
+    QLabel* pattern_label = new QLabel(widget);
+    pattern_label->setObjectName(INVALID_PATTERN_LABEL);
     pattern_label->setPixmap(
         Sui::icon_provider().getPixmap(NOTR("modified_attribute")));
     pattern_label->setToolTip( 
         tr("Context must either be a valid XSLT pattern or empty"));
-    pattern_layout->add(pattern_label);
+    pattern_layout->addWidget(pattern_label);
 
-    QLayout* xpath_layout = new QHBoxLayout(v_layout, 6);
-    xpath_layout->add(new QLabel(tr("Position:"), widget));
-    QComboBox* loc_combo = new QComboBox(widget, LOCATION_COMBO);
-    loc_combo->insertItem(location_inscription(INSERT_AFTER_), INSERT_AFTER_);
-    loc_combo->insertItem(location_inscription(INSERT_BEFORE_), 
-                          INSERT_BEFORE_);
-    loc_combo->insertItem(location_inscription(APPEND_TO_), APPEND_TO_);
-    loc_combo->setCurrentItem(APPEND_TO_);
-    xpath_layout->add(loc_combo);
-    xpath_layout->add(new QLabel(tr("Node:"), widget));
-    QLineEdit* loc_edit = new QLineEdit(widget, LOCATION_LINE_EDIT);
-    xpath_layout->add(loc_edit);
-    QLabel* loc_label = new QLabel(widget, INVALID_LOCATION_LABEL);
+    QHBoxLayout* xpath_layout = new QHBoxLayout;
+    xpath_layout->setSpacing(6);
+    v_layout->addLayout(xpath_layout);
+    xpath_layout->addWidget(new QLabel(tr("Position:"), widget));
+    QComboBox* loc_combo = new QComboBox(widget);
+    loc_combo->setObjectName(LOCATION_COMBO);
+    loc_combo->insertItem(INSERT_AFTER_, location_inscription(INSERT_AFTER_));
+    loc_combo->insertItem(INSERT_BEFORE_,
+                          location_inscription(INSERT_BEFORE_));
+    loc_combo->insertItem(APPEND_TO_, location_inscription(APPEND_TO_));
+    loc_combo->setCurrentIndex(APPEND_TO_);
+    xpath_layout->addWidget(loc_combo);
+    xpath_layout->addWidget(new QLabel(tr("Node:"), widget));
+    QLineEdit* loc_edit = new QLineEdit(widget);
+    loc_edit->setObjectName(LOCATION_LINE_EDIT);
+    xpath_layout->addWidget(loc_edit);
+    QLabel* loc_label = new QLabel(widget);
+    loc_label->setObjectName(INVALID_LOCATION_LABEL);
     loc_label->setPixmap(Sui::icon_provider().getPixmap(NOTR("modified_attribute")));
     loc_label->setToolTip(
         tr("Must either be a valid XPATH expression or empty"));
-    xpath_layout->add(loc_label);
+    xpath_layout->addWidget(loc_label);
 
     if (content) {
         text_edit->setPlainText(
@@ -244,7 +253,7 @@ void CustomContentDialog::addContent(PropertyNode* content)
         RelativeLocation loc = 
             location(content->getSafeProperty(REL_LOCATION)->getString());
         if (CURRENT_POS_ != loc)
-            loc_combo->setCurrentItem(loc);
+            loc_combo->setCurrentIndex(loc);
     }
     pattern_label->setVisible(!isValidPattern(pattern_edit->text()));
     loc_label->setVisible(!isValidLocation(loc_edit->text()));
@@ -260,27 +269,27 @@ void CustomContentDialog::addContent(PropertyNode* content)
 
 void CustomContentDialog::patternChanged()
 {
-    QWidget* page = contentTabWidget_->currentPage();
+    QWidget* page = contentTabWidget_->currentWidget();
     if (!page)
         return;
-    QObject* pattern_edit = page->child(PATTERN_LINE_EDIT, NOTR("QLineEdit"));
+    QObject* pattern_edit = page->findChild<QLineEdit*>(PATTERN_LINE_EDIT);
     String pattern = (pattern_edit) 
         ? String(static_cast<QLineEdit*>(pattern_edit)->text()) : String();
-    QObject* label = page->child(INVALID_PATTERN_LABEL, NOTR("QLabel"));
+    QObject* label = page->findChild<QLabel*>(INVALID_PATTERN_LABEL);
     static_cast<QWidget*>(label)->setVisible(!isValidPattern(pattern));
 }
 
 void CustomContentDialog::locationChanged()
 {
-    QWidget* page = contentTabWidget_->currentPage();
+    QWidget* page = contentTabWidget_->currentWidget();
     if (!page)
         return;
-    QObject* loc_edit = page->child(LOCATION_LINE_EDIT, NOTR("QLineEdit"));
+    QObject* loc_edit = page->findChild<QLineEdit*>(LOCATION_LINE_EDIT);
     String expr = (loc_edit) 
         ? String(static_cast<QLineEdit*>(loc_edit)->text()) : String();
-    QObject* label = page->child(INVALID_LOCATION_LABEL, NOTR("QLabel"));
+    QObject* label = page->findChild<QLabel*>(INVALID_LOCATION_LABEL);
     static_cast<QWidget*>(label)->setVisible(!isValidLocation(expr));
-    QObject* loc_combo = page->child(LOCATION_COMBO, NOTR("QComboBox"));
+    QObject* loc_combo = page->findChild<QComboBox*>(LOCATION_COMBO);
     if (loc_combo) 
         static_cast<QWidget*>(loc_combo)->setEnabled(!expr.isEmpty());
 }
@@ -298,8 +307,8 @@ void CustomContentDialog::on_browseIconButton__clicked()
         icpath,
         tr("Images (*.png *.xpm *.jpg);;All Files (*)"));
     if (!path.isEmpty()) {
-        iconComboBox_->insertItem(Sui::icon_provider().getPixmap(path), path);
-        iconComboBox_->setCurrentItem(iconComboBox_->count() - 1);
+        iconComboBox_->addItem(Sui::icon_provider().getPixmap(path), path);
+        iconComboBox_->setCurrentIndex(iconComboBox_->count() - 1);
     }
 }
 
@@ -308,12 +317,11 @@ bool CustomContentDialog::eventFilter(QObject*, QEvent *e)
     switch (e->type()) {
         case QEvent::KeyPress:
         case QEvent::KeyRelease:
-        case QEvent::Accel:
-        case QEvent::AccelOverride: {
+        case QEvent::ShortcutOverride: {
             QKeyEvent* ke = static_cast<QKeyEvent*>(e);
             if (focusWidget() == hotKeyLineEdit_ && 
-                ((ke->state() & Qt::ControlButton) || 
-                 (ke->state() & Qt::AltButton) ||
+                ((ke->modifiers() & Qt::ControlModifier) || 
+                 (ke->modifiers() & Qt::AltModifier) ||
                  (ke->key() == Qt::Key_Control) ||
                  (ke->key() == Qt::Key_Alt) ) ) {
                 bool is_real = true;
@@ -333,30 +341,30 @@ bool CustomContentDialog::eventFilter(QObject*, QEvent *e)
                     k = Qt::Key_A;
                     k |= modifier;
                 }
-                if (!ke->state() && !is_real && !modifier) {
+                if (!ke->modifiers() && !is_real && !modifier) {
                     return false;
                 }
                 if (e->type() != QEvent::KeyRelease) {
-                    if (ke->state() & Qt::ControlButton)
+                    if (ke->modifiers() & Qt::ControlModifier)
                         k |= Qt::CTRL;
-                    if (ke->state() & Qt::AltButton)
+                    if (ke->modifiers() & Qt::AltModifier)
                         k |= Qt::ALT;
-                    if (ke->state() & Qt::ShiftButton) 
+                    if (ke->modifiers() & Qt::ShiftModifier) 
                         k |= Qt::SHIFT;
-                    if (ke->state() & Qt::MetaButton)
+                    if (ke->modifiers() & Qt::MetaModifier)
                         k |= Qt::META;
                         
-                    QString seq = QKeySequence(k);
+                    QString seq = QKeySequence(k).toString();
                     hotKeyLineEdit_->setText(modifier 
                         ? seq.left(seq.length() - 1) : seq);
                 }
                 else if (!is_real && hotKeyLineEdit_->text().right(1) == "+") {
                     QString seq;
                     if (modifier) {
-                        seq = QString(QKeySequence(k));
+                        seq = QKeySequence(k).toString();
                         seq = seq.left(seq.length() - 1);
                         QString text = hotKeyLineEdit_->text();
-                        if (0 <= text.find(seq))
+                        if (0 <= text.indexOf(seq))
                             seq = text.replace(seq, "");
                         if (NOTR("Shift+") == seq) 
                             seq = NOTR("");
@@ -471,24 +479,24 @@ void CustomContentDialog::on_okButton__clicked()
     c_specs->removeAllChildren();
     for (int i = 0; i < contentTabWidget_->count(); i++) {
         PropertyNode* content = new PropertyNode(CONTENT);
-        QWidget* page = contentTabWidget_->page(i);
-        QObject* text_edit = page->child(CONTENT_TEXT_EDIT, NOTR("QTextEdit"));
+        QWidget* page = contentTabWidget_->widget(i);
+        QObject* text_edit = page->findChild<QTextEdit*>(CONTENT_TEXT_EDIT);
         if (text_edit)
             content->makeDescendant(TEXT)->setString(
-                static_cast<QTextEdit*>(text_edit)->text());
+                static_cast<QTextEdit*>(text_edit)->toPlainText());
         QObject* pattern_edit = 
-            page->child(PATTERN_LINE_EDIT, NOTR("QLineEdit"));
+            page->findChild<QLineEdit*>(PATTERN_LINE_EDIT);
         if (pattern_edit)
             content->makeDescendant(PATTERN_STR)->setString(
                 static_cast<QLineEdit*>(pattern_edit)->text());
-        QObject* xpath_edit = page->child(LOCATION_LINE_EDIT, NOTR("QLineEdit"));
+        QObject* xpath_edit = page->findChild<QLineEdit*>(LOCATION_LINE_EDIT);
         if (xpath_edit)
             content->makeDescendant(XPATH_LOCATION)->setString(
                 static_cast<QLineEdit*>(xpath_edit)->text());
-        QObject* loc_combo = page->child(LOCATION_COMBO, NOTR("QComboBox"));
+        QObject* loc_combo = page->findChild<QComboBox*>(LOCATION_COMBO);
         if (loc_combo) {
             RelativeLocation loc =  (RelativeLocation)(
-                static_cast<QComboBox*>(loc_combo)->currentItem());
+                static_cast<QComboBox*>(loc_combo)->currentIndex());
             content->makeDescendant(REL_LOCATION)->setString(
                 location_string(loc));
         }

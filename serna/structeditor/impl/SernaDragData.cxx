@@ -43,6 +43,7 @@
 #include "structeditor/impl/debug_se.h"
 
 #include <QMimeData>
+#include <QDrag>
 #include <QByteArray>
 #include <QDataStream>
 #include <QDragMoveEvent>

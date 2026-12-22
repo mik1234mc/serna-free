@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<!-- DITA 1.1 DTDs (shipped with the DITA plugin) for building the help -->
+<catalog xmlns="urn:oasis:names:tc:entity:xmlns:xml:catalog" prefer="public">
+  <public publicId="-//OASIS//DTD DITA Topic//EN" uri="../dist/plugins/dita/DITA-OT1.3.1/dtd/topic.dtd"/>
+  <public publicId="-//OASIS//DTD DITA Task//EN" uri="../dist/plugins/dita/DITA-OT1.3.1/dtd/task.dtd"/>
+  <public publicId="-//OASIS//DTD DITA Concept//EN" uri="../dist/plugins/dita/DITA-OT1.3.1/dtd/concept.dtd"/>
+  <public publicId="-//OASIS//DTD DITA Reference//EN" uri="../dist/plugins/dita/DITA-OT1.3.1/dtd/reference.dtd"/>
+  <public publicId="-//OASIS//DTD DITA Map//EN" uri="../dist/plugins/dita/DITA-OT1.3.1/dtd/map.dtd"/>
+  <public publicId="-//OASIS//DTD DITA Composite//EN" uri="../dist/plugins/dita/DITA-OT1.3.1/dtd/ditabase.dtd"/>
+  <public publicId="-//OASIS//DTD DITA BookMap//EN" uri="../dist/plugins/dita/DITA-OT1.3.1/dtd/bookmap.dtd"/>
+  <public publicId="-//OASIS//DTD DITA Glossary//EN" uri="../dist/plugins/dita/DITA-OT1.3.1/dtd/glossary.dtd"/>
+</catalog>

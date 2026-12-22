@@ -64,16 +64,16 @@ for line in sys.stdin:
                      for x in line[len(mark):].split(',') ]
         if lhs.st_size and rhs.st_size:
             diff = pct(lhs.st_size, rhs.st_size)
-            print '\n'.join(["%s%s%s%s"]*3) % tuple([str(x).ljust(16) for x in \
+            print('\n'.join(["%s%s%s%s"]*3) % tuple([str(x).ljust(16) for x in \
                 (' ', lhs.st_name, rhs.st_name, 'diff(%)',
                  'bytes', lhs.st_size, rhs.st_size, diff,
                  'words', lhs.st_words, rhs.st_words,
-                    pct(lhs.st_words, rhs.st_words))])
-            print
+                    pct(lhs.st_words, rhs.st_words))]))
+            print()
             lhs.unlink()
             rhs.unlink()
             if diff > 1:
-                print >> sys.stderr, "Difference is %d%%" % diff
+                print("Difference is %d%%" % diff, file=sys.stderr)
                 sys.exit(-1)
 
 

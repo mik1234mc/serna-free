@@ -35,9 +35,11 @@ using namespace Common;
 
 NsColorDialog::NsColorDialog(QWidget* parent, PropertyNode* prop,
                              bool isDefault, const char* name)
-    : QDialog(parent, name, true),
+    : QDialog(parent),
       prop_(prop)
 {
+    setObjectName(name);
+    setModal(true);
     setupUi(this);
     if (isDefault)
         uriLineEdit_->hide();

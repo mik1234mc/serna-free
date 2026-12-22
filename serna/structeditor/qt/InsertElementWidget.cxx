@@ -166,7 +166,7 @@ static void setup_listview(QTreeView* view, QWidget* bindTo)
     view->setAllColumnsShowFocus(true);
 
     QHeaderView& header = *view->header();
-    header.setResizeMode(QHeaderView::Fixed);
+    header.setSectionResizeMode(QHeaderView::Fixed);
     QFontMetrics metrix(view->font());
     header.resizeSection(0, metrix.width("W") + 4);
     header.setStretchLastSection(true);
@@ -186,7 +186,7 @@ void InsertElementToolCommon::setupCommon(StructEditor* se,
     nameListWidget_ = nameList;
     nameEditWidget_ = nameEdit;
     insButton_      = insButton;
-    insButton_->setIconSet(
+    insButton_->setIcon(
         Sui::icon_provider().getIconSet(NOTR("insert_element")));
     nameListModel_ = new ElementListModel(this, se);
     nameListWidget_->setModel(nameListModel_);  
@@ -219,7 +219,7 @@ void InsertElementToolCommon::updateSelectionState(bool sel, bool hasCdata)
                 "Wrap Into Element") :
               QT_TRANSLATE_NOOP("InsertElementToolCommon",
                 "Insert Element"));
-    setCaption(item_->getTranslated(Sui::INSCRIPTION));
+    setWindowTitle(item_->getTranslated(Sui::INSCRIPTION));
     nameListModel_->setCdataState(hasCdata);
 }
 
@@ -234,7 +234,7 @@ void InsertElementToolCommon::nameChanged(const QString& text)
         lastEditText_ = text;
         return;
     }
-    QString matched = idx.data(Qt::DisplayRole).asString();
+    QString matched = idx.data(Qt::DisplayRole).toString();
     nameListWidget_->setCurrentIndex(idx);
     setText(matched);
     nameEditWidget_->setSelection(text.length(),
@@ -266,7 +266,7 @@ void InsertElementToolCommon::currentChanged(const QModelIndex& i,
 {
     if (i.isValid()) {
         QModelIndex new_idx = nameListModel_->index(i.row(), 1);
-        setText(new_idx.data(Qt::DisplayRole).asString());
+        setText(new_idx.data(Qt::DisplayRole).toString());
         nameEditWidget_->selectAll();
     }
 }
@@ -276,7 +276,7 @@ bool InsertElementToolCommon::eventFilter(QObject*, QEvent* event)
     if (event->type() != QEvent::KeyPress)
         return false;
     QKeyEvent* kev = static_cast<QKeyEvent*>(event);
-    if (kev->state() & Qt::AltButton) {
+    if (kev->modifiers() & Qt::AltModifier) {
         if (kev->key() < '1' || kev->key() > '5')
             return false;
         currentChanged(nameListModel_->index(kev->key() - '1', 1),
@@ -284,13 +284,13 @@ bool InsertElementToolCommon::eventFilter(QObject*, QEvent* event)
         insertClicked();
         return true;
     }
-    if (kev->state() & (Qt::ControlButton|Qt::MetaButton|Qt::ShiftButton))
+    if (kev->modifiers() & (Qt::ControlModifier|Qt::MetaModifier|Qt::ShiftModifier))
         return false;
     switch (kev->key()) {
         case Qt::Key_Up:
         case Qt::Key_Down:
-        case Qt::Key_Prior:
-        case Qt::Key_Next:
+        case Qt::Key_PageUp:
+        case Qt::Key_PageDown:
         {
             QApplication::sendEvent(nameListWidget_, kev);
             nameEditWidget_->setFocus();
@@ -354,7 +354,7 @@ void InsertElementTool::setup(QWidget* setupWidget, StructEditor* se)
 {
     setupUi(setupWidget);
     setupCommon(se, nameList_, nameEdit_, insertToolButton_);
-    elemHelpButton_->setIconSet(
+    elemHelpButton_->setIcon(
         Sui::icon_provider().getIconSet(ELEM_HELP_ICON));
     connect(elemHelpButton_, SIGNAL(clicked()), this, SLOT(elemHelp()));
 }
@@ -429,7 +429,7 @@ RenameElementDialog::RenameElementDialog(QWidget* parent,
     setModal(true);
     RenameElementDialogBase::setupUi(this);
     renameTool_ = new RenameTool(this, se);
-    setCaption(elemList->getSafeProperty(CAPTION)->getString());
+    setWindowTitle(elemList->getSafeProperty(CAPTION)->getString());
     // hack - need to pass nonconst ptr
     renameTool_->setElementList(elemList->copy(true)); 
     renameTool_->updateElementList();
@@ -541,9 +541,12 @@ QVariant ElementListModel::data(const QModelIndex& index, int role) const
 
 void ElementListModel::fillElemList()
 {
+    beginResetModel();
     items_.clear();
-    if (!elemList_) 
-        return reset();
+    if (!elemList_) {
+        endResetModel();
+        return;
+    }
     const PropertyNode* elem = elemList_->getProperty(RECENT_ELEMENTS);
     if (elem)
         elem = elem->firstChild();
@@ -556,7 +559,7 @@ void ElementListModel::fillElemList()
     for (; elem; elem = elem->nextSibling()) 
         if (!hasCdata_ || elem->getProperty("mixed"))
             items_.push_back(ElementItem(elem->name(), -1));
-    reset();
+    endResetModel();
 }
 
 void ElementListModel::setCdataState(bool hasCdata)

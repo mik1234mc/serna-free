@@ -80,7 +80,7 @@ public:
     PropertyNode    pluginProperties() const;
 
     /// Build all plugin executors from the plugin file description
-    /// (taken from .spd file). If \a autoRegister is TRUE, then all
+    /// (taken from .spd file). If \a autoRegister is true, then all
     /// UI actions described in ui/uiActions will be automatically
     /// registered for local execution (via executeUiEvent()).
     void            buildPluginExecutors(bool autoRegister = false);

@@ -37,16 +37,16 @@ def get_appver(ver_file):
                 appver = line.strip()
                 break
     except:
-        print >> sys.stderr, "Can't read appver from file '%s'" % ver_file
+        print("Can't read appver from file '%s'" % ver_file, file=sys.stderr)
         sys.exit(1)
 
     if appver is None:
-        print >> sys.stderr, "File '%s' doesn't contain a valid appver" % ver_file
+        print("File '%s' doesn't contain a valid appver" % ver_file, file=sys.stderr)
         sys.exit(1)
 
     mobj = re.match("^([^\.]+)\.([^\.]+)\.(.*)$", appver)
     if mobj is None:
-        print >> sys.stderr, "Invalid appver '%s' in file '%s'" % (appver, ver_file)
+        print("Invalid appver '%s' in file '%s'" % (appver, ver_file), file=sys.stderr)
         sys.exit(1)
     return mobj.group(1, 2, 3), mobj.group(0)
 
@@ -63,9 +63,9 @@ def gen_info(out_file, ver_file):
             ver_dict[numvalkey] = 0
 
     ver_dict["APP_VERSION"] = '.'.join([ver_dict["APP_VER_" + x + "_TAG"] \
-                                        for x in "MAJOR", "MINOR", "PATCH"])
+                                        for x in ("MAJOR", "MINOR", "PATCH")])
     ver_dict["VERSION_ID"] = '.'.join([ver_dict["APP_VER_" + x + "_TAG"] \
-                                        for x in "MAJOR", "MINOR"])
+                                        for x in ("MAJOR", "MINOR")])
     bld_date = time.strftime("%Y%m%d", time.localtime())
     ver_dict["APP_BUILD_DATE"] = bld_date
     bld_stime = time.strptime(bld_date, "%Y%m%d")
@@ -75,20 +75,20 @@ def gen_info(out_file, ver_file):
     if os.path.exists(out_file) and os.path.isfile(out_file):
         prev_dict = read_info(out_file)
         equal = True
-        for k in ver_dict.keys():
+        for k in list(ver_dict.keys()):
             if not k in prev_dict or str(ver_dict[k]) != prev_dict[k]:
                 equal = False
                 break
         if equal:
             return
-    out_fobj = file(out_file, "w+")
-    for k, v in ver_dict.iteritems():
-        print >> out_fobj, k, '=', v
+    out_fobj = open(out_file, "w+")
+    for k, v in ver_dict.items():
+        print(k, '=', v, file=out_fobj)
 
 def is_older(target, dep):
     if not os.path.exists(target):
         return True
-    t_mtime, d_mtime = [ os.stat(x).st_mtime for x in target, dep ]
+    t_mtime, d_mtime = [ os.stat(x).st_mtime for x in (target, dep) ]
     if d_mtime > t_mtime:
         return True
     return False
@@ -133,7 +133,7 @@ const unsigned int APP_VER_PATCH = %(APP_VER_PATCH)s;
 %(export)sextern const char APP_BUILD_DATE[]   = "%(APP_BUILD_DATE)s";
 """
     ver_list = [ int(ver_dict["APP_VER_" + x]) for x in
-                 "MAJOR", "MINOR", "PATCH" ]
+                 ("MAJOR", "MINOR", "PATCH") ]
     ver_dict["RELEASE_TYPE"] = "\n#define SERNA_RELEASE 0x%02d%03d%03d\n" % \
         (ver_list[0], ver_list[1], ver_list[2])
 
@@ -157,7 +157,7 @@ def read_info(ver_file):
     return ver_dict
 
 def usage():
-    print >> sys.stderr,"\nUsage: appver.py <gen_file> ((<ver_file> <module>) | <info_file>)"
+    print("\nUsage: appver.py <gen_file> ((<ver_file> <module>) | <info_file>)", file=sys.stderr)
     sys.exit(1)
 
 if len(sys.argv) < 2:
@@ -171,7 +171,7 @@ if ".txt" != ext:
     if len(sys.argv) < 3:
         usage()
     module = sys.argv[3]
-    cpp, hpp = [ basename + x for x in ".cpp", ".hpp" ]
+    cpp, hpp = [ basename + x for x in (".cpp", ".hpp") ]
     if is_older(cpp, ver_file) or is_older(hpp, ver_file):
         gen_sources(basename, read_info(ver_file), module)
 else:

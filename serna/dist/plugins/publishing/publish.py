@@ -27,19 +27,19 @@
 ## This file is provided AS IS with NO WARRANTY OF ANY KIND, INCLUDING THE
 ## WARRANTY OF DESIGN, MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
 ## 
-from PyQt4.QtGui            import QApplication, QMessageBox, QMainWindow, \
+from PyQt5.QtWidgets        import QApplication, QMessageBox, QMainWindow, \
                                    QFileDialog
-from PyQt4.QtCore           import QFileInfo, QUrl
-from PublishingPlugin       import PublishingPlugin
+from PyQt5.QtCore           import QFileInfo, QUrl
+from .PublishingPlugin       import PublishingPlugin
 
-from XSernaApi              import *
+from .XSernaApi              import *
 
 import os
 
 dataDir = os.environ.get('SERNA_DATA_DIR', '')
 
 SernaConfig.SernaConfig.init(**{'vars/dita_ot_dir': \
-        os.path.join(dataDir, r"plugins\dita\DITA-OT1.4")})
+        os.path.join(dataDir, "plugins", "dita", "DITA-OT1.3.1")})
 
 from publishers import DocbookPublisher, DitaPublisher
 
@@ -47,7 +47,6 @@ DocbookPublisher.register_creators(dataDir + 'plugins/docbook')
 DitaPublisher.register_creators(dataDir + 'plugins/dita')
 
 import sys, getopt
-import sip
 
 xsd = xslt = catalogs = None
 propFile = dsiFile = None

@@ -124,7 +124,7 @@ PluginsTabWidget::PluginsTabWidget(Common::PropertyNode* props)
     appPtn_(props->makeDescendant(App::APP))
 {
     setupUi(this);
-    pluginsListView_->header()->setResizeMode(QHeaderView::Stretch);
+    pluginsListView_->header()->setSectionResizeMode(QHeaderView::Stretch);
 
     PropertyNode* ptn = pluginDesc_->firstChild();
     for (; ptn; ptn = ptn->nextSibling()) 

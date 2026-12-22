@@ -51,17 +51,17 @@ void DavQIODevice::close()
     QIODevice::close();
 }
 
-Q_INT64 DavQIODevice::size() const
+qint64 DavQIODevice::size() const
 {
     return handle_->size();
 }
     
-Q_INT64 DavQIODevice::pos() const
+qint64 DavQIODevice::pos() const
 {
     return handle_->position();
 }
 
-bool DavQIODevice::seek(Q_INT64 pos)
+bool DavQIODevice::seek(qint64 pos)
 {
     QIODevice::seek(pos);
     DDBG << "DavQIODev: seek to=" << pos << std::endl;
@@ -73,7 +73,7 @@ bool DavQIODevice::isSequential() const
     return false;
 }
 
-Q_INT64 DavQIODevice::readData(char* data, Q_INT64 maxlen)
+qint64 DavQIODevice::readData(char* data, qint64 maxlen)
 {
     DDBG << "DavQIODev: readblock, maxlen=" << maxlen << " bytes\n";
     uint readBytes = 0;
@@ -83,7 +83,7 @@ Q_INT64 DavQIODevice::readData(char* data, Q_INT64 maxlen)
     return readBytes;
 }
 
-Q_INT64 DavQIODevice::writeData(const char* data, Q_INT64 len)
+qint64 DavQIODevice::writeData(const char* data, qint64 len)
 {
     DDBG << "DavQIODev: writeblock, len=" << len << std::endl;
     uint writtenBytes = 0;

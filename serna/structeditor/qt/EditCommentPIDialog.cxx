@@ -89,8 +89,8 @@ public:
 
     virtual bool    isValid() const
     {
-        if (dataEdit_->text().contains("--") ||
-            QString('-') == dataEdit_->text().simplifyWhiteSpace().right(1)) {
+        if (dataEdit_->toPlainText().contains("--") ||
+            QString('-') == dataEdit_->toPlainText().simplified().right(1)) {
             se_->sernaDoc()->showMessageBox(
                 SernaDoc::MB_WARNING, tr("Invalid COMMENT contents"),
                 tr("Invalid comment contents: must not contain\n"
@@ -132,7 +132,7 @@ public:
                 tr("&Ok"));
             return false;
         }
-        if (dataEdit_->text().contains("?>")) {
+        if (dataEdit_->toPlainText().contains("?>")) {
             se_->sernaDoc()->showMessageBox(
                 SernaDoc::MB_WARNING, tr("Invalid PI contents"),
                 tr("Invalid PI contents: \"?>\" is not allowed."), tr("&Ok"));
@@ -172,7 +172,7 @@ EditCommentPIDialog::EditCommentPIDialog(StructEditor* se, PropertyNode* props)
     connect(new QShortcut(QKeySequence(Qt::Key_F1), helpButton_),
             SIGNAL(activated()), this, SLOT(on_helpButton__clicked()));
 
-    setCaption(props_->getSafeProperty("caption")->getString());
+    setWindowTitle(props_->getSafeProperty("caption")->getString());
     dataEdit_->setPlainText(props_->getSafeProperty("data")->getString());
     if (props_->getProperty("is-readonly")) {
         dataEdit_->setReadOnly(true);
@@ -186,7 +186,7 @@ EditCommentPIDialog::EditCommentPIDialog(StructEditor* se, PropertyNode* props)
 
 void EditCommentPIDialog::on_okButton__clicked()
 {
-    if (dataEdit_->text().isEmpty()) {
+    if (dataEdit_->toPlainText().isEmpty()) {
         if (1 == se_->sernaDoc()->showMessageBox(
                 SernaDoc::MB_WARNING, tr("Content field is empty"),
                 tr("Content field is empty.\nIs this OK?"),
@@ -201,7 +201,7 @@ bool EditCommentPIDialog::execute()
 {
     if (exec() != QDialog::Accepted)
         return false;
-    props_->makeDescendant("data")->setString(dataEdit_->text());
+    props_->makeDescendant("data")->setString(dataEdit_->toPlainText());
     props_->makeDescendant("target")->setString(targetEdit_->text());
     return true;
 }

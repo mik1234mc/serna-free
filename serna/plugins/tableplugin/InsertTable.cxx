@@ -78,8 +78,8 @@ static void insert_table(TablePlugin* plugin, PropertyNode* result)
         String val = result->getSafeProperty("frame")->getString();
         String fvals = frame_values(plugin);
         if (!fvals.isEmpty()) {
-            QStringList lst = QStringList::split(',', fvals);
-            val = lst[val.toInt()].stripWhiteSpace();
+            QStringList lst = QString(fvals).split(',', Qt::SkipEmptyParts);
+            val = lst[val.toInt()].trimmed();
         }
         if (!border_name(plugin).isEmpty()) {
             if (val != NOTR("none")) {

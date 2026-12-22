@@ -72,7 +72,8 @@ void ContentListItem::update()
 {
     setIcon(0, Sui::icon_provider().getPixmap(action_->get(ICON)));
     setText(1, action_->get(NAME));
-    setText(2, QKeySequence(action_->getTranslated(HOT_KEY)));
+    setText(2, QKeySequence(action_->getTranslated(HOT_KEY)).toString(
+        QKeySequence::NativeText));
     setText(3, action_->getTranslated(INSCRIPTION));
 }
 
@@ -89,10 +90,10 @@ CustomContentListDialog::CustomContentListDialog(StructEditor* se,
         SIGNAL(activated()), this, SLOT(on_helpButton__clicked()));
     QHeaderView& header = *contentListView_->header();
     header.setStretchLastSection(true);
-    header.setResizeMode(0, QHeaderView::ResizeToContents);
-    header.setResizeMode(1, QHeaderView::ResizeToContents);
-    header.setResizeMode(2, QHeaderView::ResizeToContents);
-    header.setResizeMode(3, QHeaderView::Stretch);
+    header.setSectionResizeMode(0, QHeaderView::ResizeToContents);
+    header.setSectionResizeMode(1, QHeaderView::ResizeToContents);
+    header.setSectionResizeMode(2, QHeaderView::ResizeToContents);
+    header.setSectionResizeMode(3, QHeaderView::Stretch);
     contentListView_->setAllColumnsShowFocus(true);
     for (ActionIterator i = plugin_->actionList().begin();
          i != plugin_->actionList().end(); i++)

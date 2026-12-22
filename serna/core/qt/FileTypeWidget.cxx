@@ -100,7 +100,7 @@ FileTypeWidget::FileTypeWidget(PropertyNode* props)
     : fileTypes_(props->makeDescendant(TYPE_LIST))
 {
     setupUi(this);
-    fileTypeListView_->header()->setResizeMode(QHeaderView::Stretch);
+    fileTypeListView_->header()->setSectionResizeMode(QHeaderView::Stretch);
     for (PropertyNode* n = fileTypes_->firstChild(); n; n = n->nextSibling()) {
         if (TYPE == n->name()) 
             fileTypeListView_->addTopLevelItem(new FileTypeItem(n));

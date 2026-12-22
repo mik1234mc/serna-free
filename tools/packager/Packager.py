@@ -142,7 +142,7 @@ class AppArgParser(ArgParser.Parser):
                  min = None, max = None):
         self.callerFunc = callerFunc
         self.app = app
-        ArgParser.Parser.__init__(self, list = string.split(args),
+        ArgParser.Parser.__init__(self, list = (args).split(),
                                   flags = flags, min = min, max = max)
 
     def do_wrongOption(self, option):
@@ -225,9 +225,9 @@ class Impl(AppRunner.App, Interface):
         self.distDir = dist_dir
         self.srcDir = src_dir
         if sys.platform[:3] == "win":
-            string.replace(version, ".", "_")
+            (version).replace(".", "_")
         if version:
-            self.packageDir = string.join((pack_name, "-", version), "")
+            self.packageDir = "".join((pack_name, "-", version))
         else:
             self.packageDir = pack_name
         self.packType = pack_type
@@ -243,10 +243,10 @@ class Impl(AppRunner.App, Interface):
                 fd = open(manifest, "r")
                 self.prepareDistTree()
                 self.runFile(fd)
-            except IOError, e:
+            except IOError as e:
                 raise ExportFileError(manifest, e.strerror)
             self.makePackage()
-        except Exception, x:
+        except Exception as x:
             self.outputException(x)
             return self.cmdErr
 
@@ -265,13 +265,13 @@ class Impl(AppRunner.App, Interface):
             tar_file = "%s/%s.tgz" % (self.distDir, self.packageDir)
             if os.path.exists(tar_file):
                 os.remove(tar_file)
-            print "Tarring %s..." % tar_file 
+            print(("Tarring %s..." % tar_file)) 
             os.system("tar -C %s -czf %s %s" % (self.distDir,
                                                 tar_file,
                                                 self.packageDir))
         else:
             zip_file = "%s.zip" % (self.packageDir)
-            print "Zipping %s... in %s" % (zip_file, self.distDir)
+            print(("Zipping %s... in %s" % (zip_file, self.distDir)))
             cur_dir = os.getcwd()
             os.chdir(self.distDir)
             if os.path.exists(zip_file):
@@ -285,18 +285,18 @@ class Impl(AppRunner.App, Interface):
         if os.path.isdir(packDir):
             try:
                 shutil.rmtree(packDir)
-                print "REMOVED TREE"
-            except OSError, e:
+                print("REMOVED TREE")
+            except OSError as e:
                 raise DistDirRemove(packDir, str(e))
         try:
             os.makedirs(packDir)
-        except OSError, e:
+        except OSError as e:
             raise DistDirCreate(packDir, str(e))
 
     def addExclusion(self, exclusion):
-        print "Adding Exclusion %s" % exclusion
+        print(("Adding Exclusion %s" % exclusion))
         self.exclusions[exclusion[0]] = exclusion[1:]
-        print "Have %s" % self.exclusions
+        print(("Have %s" % self.exclusions))
 
     def copy(self, exclusions, files, path):
         """
@@ -315,22 +315,22 @@ class Impl(AppRunner.App, Interface):
 
         # Analysing exclusions
         for i in exclusions:
-            if i not in self.exclusions.keys():
+            if i not in list(self.exclusions.keys()):
                 raise InvalidExclusion(i)
         if Impl.excl not in exclusions:
             exclusions.append(Impl.excl) # Global exclusion is always there
         if self.srcDir:
-            path = string.replace(path, "%src%", self.srcDir)            
-        print "\nCopying:%s\nExcluding %s\nFrom path %s\nTo %s" % (files,
+            path = (path).replace("%src%", self.srcDir)            
+        print(("\nCopying:%s\nExcluding %s\nFrom path %s\nTo %s" % (files,
                                                                    exclusions,
                                                                    path,
-                                                                   destination)
+                                                                   destination)))
         # Find all the files in the given path
         path = os.path.abspath(path)
         if not os.path.isdir(path):
-            print "Path", path, os.path.isdir(path), os.curdir
+            print(("Path", path, os.path.isdir(path), os.curdir))
             raise WrongSearchPath(path)
-        if path not in self.pathCache.keys():
+        if path not in list(self.pathCache.keys()):
             self.pathCache[path] = findall(path)
         #print "Found in %s:\n%s" % (path, self.pathCache[path])
 
@@ -355,16 +355,16 @@ class Impl(AppRunner.App, Interface):
         # If no requested files really found: error
         for f in files:
             is_match = 0
-            for i in requested_files.keys():                
+            for i in list(requested_files.keys()):                
                 if fnmatch.fnmatch(i, f):
                     is_match = 1
             if not is_match:
                 raise FilesNotFound(f, path)
-        if len(requested_files.keys()) == 0:
+        if len(list(requested_files.keys())) == 0:
             raise FilesNotFound(files, path)
 
         # Check before copying if file already exist!..
-        requested_files = requested_files.keys()
+        requested_files = list(requested_files.keys())
         #print "REQUESTED:", requested_files
         for i in requested_files:
             copy_path = os.path.join(destination, i)
@@ -372,7 +372,7 @@ class Impl(AppRunner.App, Interface):
             if os.path.isdir(copy_path):
                 raise CopyToDir(copy_path)
             original = os.path.join(path, i)
-            print "%s -> \t\t %s" % (original, tree_path)
+            print(("%s -> \t\t %s" % (original, tree_path)))
             dest_dir = os.path.dirname(copy_path)
             if not os.path.exists(dest_dir):
                 os.makedirs(dest_dir)
@@ -382,7 +382,7 @@ class Impl(AppRunner.App, Interface):
             shutil.copymode(original, copy_path)
 
     def execute(self, script, args):
-        print "NOT Executing %s with args %s" % (script, args)
+        print(("NOT Executing %s with args %s" % (script, args)))
 
     def copyToDist(self, file, destination):
         # destination i

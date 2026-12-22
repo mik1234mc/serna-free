@@ -5,5 +5,5 @@ TEMPLATE = 3rd
 
 options = package=qscintilla buildtype=configure
 
-VERSION = 2.4
+VERSION = system
 SUBDIRS = $$VERSION

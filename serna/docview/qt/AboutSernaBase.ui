@@ -24,8 +24,8 @@
       <string>About Serna</string>
     </property>
     <layout class="QGridLayout" >
-      <property name="resizeMode" >
-        <enum>Fixed</enum>
+      <property name="sizeConstraint" >
+        <enum>QLayout::SetFixedSize</enum>
       </property>
       <item rowspan="1" row="0" column="0" colspan="2" >
         <widget class="QLabel" name="logo_" >
@@ -106,9 +106,6 @@
           <property name="lineWidth" >
             <number>1</number>
           </property>
-          <property name="textFormat" >
-            <enum>Qt::AutoText</enum>
-          </property>
         </widget>
       </item>
       <item rowspan="1" row="2" column="0" colspan="2" >
@@ -129,9 +126,6 @@
           </property>
           <property name="lineWidth" >
             <number>1</number>
-          </property>
-          <property name="textFormat" >
-            <enum>Qt::RichText</enum>
           </property>
         </widget>
       </item>

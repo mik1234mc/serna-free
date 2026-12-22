@@ -41,18 +41,19 @@ try:
         llp = "LD_LIBRARY_PATH"
         if sys.platform == "darwin":
             llp = "DYLD_LIBRARY_PATH"
-        os.environ[llp] = "/usr/lib:/usr/local/lib:%s" % os.environ[llp]
+        os.environ[llp] = "/usr/lib:/usr/local/lib:%s" % os.environ.get(llp, "")
     os.chdir(srcdir)
-    print srcdir, os.getcwd()
-    svn = Popen("svn info .", shell=True, stdout=PIPE, stderr=STDOUT, 
+    print(srcdir, os.getcwd())
+    svn = Popen("svn info .", shell=True, stdout=PIPE, stderr=STDOUT,
+                universal_newlines=True,
                 close_fds=True)
     for line in svn.stdout:
         if line.startswith("Revision: "):
             rev = line.rstrip().split(' ', 2)[1].strip()
             break
             
-except Exception, e:
-    print >> sys.stderr, "SVN ERROR: ", str(e)
+except Exception as e:
+    print("SVN ERROR: ", str(e), file=sys.stderr)
     pass
 
 os.chdir(cwd)

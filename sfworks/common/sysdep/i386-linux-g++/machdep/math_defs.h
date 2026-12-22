@@ -26,35 +26,11 @@
 // 
 // This file is provided AS IS with NO WARRANTY OF ANY KIND, INCLUDING THE
 // WARRANTY OF DESIGN, MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
-// 
-/*! Definitions of i386-specific point arithmetics things
+/*! Same as the generic GCC/Linux definitions
  */
-#ifndef I386_GCC_MATH_DEFS_H_
-#define I386_GCC_MATH_DEFS_H_
+#ifndef I386_LINUX_GPP_MATH_DEFS_H_
+#define I386_LINUX_GPP_MATH_DEFS_H_
 
+#include "../../generic-linux-g++/machdep/math_defs.h"
 
-#include <math.h>
-
-#ifdef __linux__
-# include <bits/nan.h>
-#else // __linux__
-# ifdef __FreeBSD__
-#  define NAN \
-     (__extension__(( \
-      union { unsigned __l __attribute__((__mode__(__SI__))); float __d; }) \
-        { __l: 0x7fc00000UL }).__d)
-# else // __FreeBSD__
-#  error "NaN is not defined for your platform"
-# endif // __FreeBSD__
-#endif // __linux__
-
-inline bool is_undef(float v)  { return isnan(v); }
-inline bool is_undef(double v) { return isnan(v); }
-
-inline void set_undef(float& v)  { v = NAN; }
-inline void set_undef(double& v) { v = NAN; }
-
-inline void set_undef(float* v, unsigned n)  { while(n--) *v++ = NAN; }
-inline void set_undef(double* v, unsigned n) { while(n--) *v++ = NAN; }
-
-#endif // I386_GCC_MATH_DEFS_H_
+#endif // I386_LINUX_GPP_MATH_DEFS_H_

@@ -76,7 +76,7 @@ PropertySyncher* PropertySyncher::make(PropertyNode* property, QWidget* widget)
         return new ButtonSyncher(property,
             static_cast<QAbstractButton*>(widget));
     DBG(UI.TEST)
-        << "no PropertySyncher for " << widget->className() << std::endl;
+        << "no PropertySyncher for " << widget->metaObject()->className() << std::endl;
     return 0;
 }
 
@@ -151,13 +151,13 @@ TextEditSyncher::TextEditSyncher(PropertyNode* property, QTextEdit* textEdit)
 
 void TextEditSyncher::textChanged()
 {
-    if (property_->getString() != textEdit_->text())
-        property_->setString(textEdit_->text());
+    if (property_->getString() != textEdit_->toPlainText())
+        property_->setString(textEdit_->toPlainText());
 }
 
 void TextEditSyncher::syncProperty(PropertyNode*)
 {
-    if (textEdit_->text() != property_->getString())
+    if (textEdit_->toPlainText() != property_->getString())
         textEdit_->setText(property_->getString());
 }
 
@@ -177,13 +177,13 @@ ButtonSyncher::ButtonSyncher(PropertyNode* property, QAbstractButton* button)
 
 void ButtonSyncher::toggled(bool)
 {
-    if (property_->getBool() != button_->isOn())
-        property_->setBool(button_->isOn());
+    if (property_->getBool() != button_->isChecked())
+        property_->setBool(button_->isChecked());
 }
 
 void ButtonSyncher::syncProperty(PropertyNode*)
 {
-    if (button_->isOn() != property_->getBool())
+    if (button_->isChecked() != property_->getBool())
         button_->toggle();
 }
 
@@ -236,7 +236,7 @@ void SelectorSyncher::addSelector(const String& value, QAbstractButton* button)
     if (selectorMap_->end() == selectorMap_->find(value)) {
         (*selectorMap_)[value] = button;
         buttonGroup_->addButton(button);
-        if (button->isOn() != (property_->getString() == value))
+        if (button->isChecked() != (property_->getString() == value))
             button->toggle();
         connect(button, SIGNAL(toggled(bool)), this, SLOT(toggled(bool)));
     }
@@ -248,7 +248,7 @@ void SelectorSyncher::toggled(bool on)
         return;
     for (SelectorMap::const_iterator i = selectorMap_->begin();
          i != selectorMap_->end(); i++) {
-        if ((*i).second->isOn()) {
+        if ((*i).second->isChecked()) {
             if (property_->getString() != (*i).first)
                 property_->setString((*i).first);
             break;
@@ -259,7 +259,7 @@ void SelectorSyncher::toggled(bool on)
 void SelectorSyncher::syncProperty(PropertyNode*)
 {
     SelectorMap::const_iterator i = selectorMap_->find(property_->getString());
-    if (i != selectorMap_->end() && !(*i).second->isOn())
+    if (i != selectorMap_->end() && !(*i).second->isChecked())
         (*i).second->toggle();
 }
 
@@ -353,7 +353,7 @@ void PixmapSyncher::syncProperty(PropertyNode*)
         currentState_ = i;
         label_->setPixmap(Sui::icon_provider().getPixmap(states_[i].pixmap_));
         if (!states_[i].tooltip_.isEmpty())
-            QToolTip::add(label_, states_[i].tooltip_);
+            label_->setToolTip(states_[i].tooltip_);
     }
 }
 
@@ -414,10 +414,10 @@ void SpinnerSyncher::syncProperty(PropertyNode*)
 {
     if (spinner_->value() != property_->getInt()) {
         int value = property_->getInt();
-        if (spinner_->minValue() > value)
-            value = spinner_->minValue();
-        if (spinner_->maxValue() < value)
-            value = spinner_->maxValue();
+        if (spinner_->minimum() > value)
+            value = spinner_->minimum();
+        if (spinner_->maximum() < value)
+            value = spinner_->maximum();
         spinner_->setValue(value);
     }
 }

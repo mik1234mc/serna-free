@@ -79,40 +79,42 @@ nstring String::utf8() const
     return COMMON_NS::utf8(*this);
 }
 
-int String::find(value_type c, int ind, bool cs) const
-{
-    return QSREF(*this).find(c, ind, cs);
-}
-
-int String::find(const char* s, int ind, bool cs) const
-{
-    return QSREF(*this).find(s, ind, cs);
-}
-
-int String::find(const String& s, int ind, bool cs) const
-{
-    return QSREF(*this).find(QSREF(s), ind, cs);
-}
-
-int String::findRev(value_type c, int ind, bool cs) const
-{
-    return QSREF(*this).findRev(c, ind, cs);
-}
-
-int String::findRev(const char* s, int ind, bool cs) const
-{
-    return QSREF(*this).findRev(s, ind, cs);
-}
-
-int String::findRev(const String& s, int ind, bool cs) const
-{
-    return QSREF(*this).findRev(QSREF(s), ind, cs);
-}
-
 static inline Qt::CaseSensitivity is_cs(bool cs)
 {
     return cs ? Qt::CaseSensitive : Qt::CaseInsensitive;
 }
+
+int String::find(value_type c, int ind, bool cs) const
+{
+    return QSREF(*this).indexOf(c, ind, is_cs(cs));
+}
+
+int String::find(const char* s, int ind, bool cs) const
+{
+    return QSREF(*this).indexOf(s, ind, is_cs(cs));
+}
+
+int String::find(const String& s, int ind, bool cs) const
+{
+    return QSREF(*this).indexOf(QSREF(s), ind, is_cs(cs));
+}
+
+int String::findRev(value_type c, int ind, bool cs) const
+{
+    return QSREF(*this).lastIndexOf(c, ind, is_cs(cs));
+}
+
+int String::findRev(const char* s, int ind, bool cs) const
+{
+    return QSREF(*this).lastIndexOf(s, ind, is_cs(cs));
+}
+
+int String::findRev(const String& s, int ind, bool cs) const
+{
+    return QSREF(*this).lastIndexOf(QSREF(s), ind, is_cs(cs));
+}
+
+
 
 int String::contains(value_type c, bool cs) const
 {

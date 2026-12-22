@@ -30,7 +30,7 @@
 
 import os
 
-from PyQt4 import uic
+from PyQt5 import uic
 
 __uiDir = os.path.join(os.path.dirname(__file__), 'ui')
 
@@ -42,4 +42,4 @@ def build_ui_widgets(widget):
     """
     if not widget.endswith('.ui'):
         widget += '.ui'
-    return uic.loadUiType(unicode(os.path.join(__uiDir, widget)))
+    return uic.loadUiType(str(os.path.join(__uiDir, widget)))

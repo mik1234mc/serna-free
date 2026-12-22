@@ -33,7 +33,7 @@ import sys, os, re
 from subprocess import *
 
 def usage():
-    print >> sys.stderr, "Usage: %s <rpm_source_spec> <rpm_spec> <source_binaries_listfile>"
+    print("Usage: %s <rpm_source_spec> <rpm_spec> <source_binaries_listfile>", file=sys.stderr)
     sys.exit(-1)
     
 if len(sys.argv) < 4:
@@ -56,11 +56,11 @@ def replstring(m_obj, vardict):
         while nsubs > 0:
             path, nsubs = path_re.subn(lambda x, d=vardict: expand_path(x, d), path)
         if os.path.exists(path):
-            return file(path, "r").read()
+            return open(path, "r").read()
     elif name in vardict:
         return vardict[name]
-    print >> sys.stderr, "%s: Cannot expand variable '%s' in file '%s'" % \
-        (os.path.abspath(sys.argv[0]), m_obj.group(), os.path.abspath(sys.argv[1]))
+    print("%s: Cannot expand variable '%s' in file '%s'" % \
+        (os.path.abspath(sys.argv[0]), m_obj.group(), os.path.abspath(sys.argv[1])), file=sys.stderr)
     sys.exit(-1)
 
 def expand(line, dict = os.environ):
@@ -68,7 +68,7 @@ def expand(line, dict = os.environ):
 
 def run(cmd, to_stdout = None):
     proc = Popen(cmd, shell=True, stdin=PIPE, stdout=PIPE, 
-                 stderr=PIPE, close_fds=True)
+                 stderr=PIPE, close_fds=True, universal_newlines=True)
     
     if not to_stdout is None:
         proc.stdin.write(to_stdout)
@@ -80,12 +80,12 @@ def run(cmd, to_stdout = None):
         errors = proc.stderr.read()
     status = proc.wait()
     if 0 > status:
-        print >> sys.stderr, "'%s' command exited abnormally" % cmd
+        print("'%s' command exited abnormally" % cmd, file=sys.stderr)
         sys.exit(status)
     
     if 0 != status:
-        print >> sys.stderr, "'%s' command returned %d, its stderr output = '%s'" \
-            % (cmd, status, errors)
+        print("'%s' command returned %d, its stderr output = '%s'" \
+            % (cmd, status, errors), file=sys.stderr)
         sys.exit(status)
         
     return out
@@ -102,7 +102,7 @@ class RpmSpec:
         if not os.path.exists(rpmspec):
             return False
         
-        rpmfile = file(rpmspec, "r")
+        rpmfile = open(rpmspec, "r")
         for rawline in rpmfile:
             line = rawline.strip()
             if 0 == len(line):
@@ -123,37 +123,37 @@ class RpmSpec:
         if "Requires" in self.hdr_dict:
             return
         if not os.path.exists(binlistfile):
-            print >> sys.stderr, "Binaries list file '%s' does not exist" % binlistfile
+            print("Binaries list file '%s' does not exist" % binlistfile, file=sys.stderr)
             sys.exit(-1)
             
-        binlist = [ x for x in file(binlistfile, "r") ]
+        binlist = [ x for x in open(binlistfile, "r") ]
         if 0 == len(binlist):
-            print >> sys.stderr, "%s: empty list of binary files" % os.path.abspath(binlistfile)
+            print("%s: empty list of binary files" % os.path.abspath(binlistfile), file=sys.stderr)
             sys.exit(-1)
 
         binaries = '\n'.join(binlist)
         reqlist = run(r'/usr/lib/rpm/find-requires', binaries).split()
         provlist = run(r'/usr/lib/rpm/find-provides', binaries).split()
-	file("provlist.txt", "w+").write('\n'.join(provlist))
-	file("reqlist.txt", "w+").write('\n'.join(reqlist))
+        open("provlist.txt", "w+").write('\n'.join(provlist))
+        open("reqlist.txt", "w+").write('\n'.join(reqlist))
         provdict = dict( [ [x,1] for x in provlist ])
         newreqlist = [ x for x in reqlist if not x in provdict ]
         if 0 == len(newreqlist):
-            print >> sys.stderr, "%s: empty list of required libraries" % os.path.abspath(binlistfile)
+            print("%s: empty list of required libraries" % os.path.abspath(binlistfile), file=sys.stderr)
             sys.exit(-1)
         self.hdr_dict["Requires"] = ' '.join(newreqlist)
         self.header.append("Requires")
         
     def dump(self, outfile):
-        dumpfile = file(outfile, "w")
+        dumpfile = open(outfile, "w")
         for n in self.header:
-            print >> dumpfile, "%s: %s" % (n, self.hdr_dict[n])
-        print >> dumpfile, "\n", self.body
+            print("%s: %s" % (n, self.hdr_dict[n]), file=dumpfile)
+        print("\n", self.body, file=dumpfile)
 
 rpmspec = RpmSpec();
 if rpmspec.read(sys.argv[1]):
 #    rpmspec.find_requires(sys.argv[3])
     rpmspec.dump(sys.argv[2])
 else:
-    print >> sys.stderr, "Invalid rpm spec file '%s'" % sys.argv[1]
+    print("Invalid rpm spec file '%s'" % sys.argv[1], file=sys.stderr)
     sys.exit(-1)

@@ -29,10 +29,10 @@
 ## 
 import os, sys, re
 
-from ui             import build_ui_widgets
-from PyQt4          import QtCore
-from PyQt4.QtCore   import Qt, QProcess, QTimer, QTimeLine
-from PyQt4.QtGui    import QGroupBox, QTextEdit, QVBoxLayout, QHBoxLayout, \
+from .ui             import build_ui_widgets
+from PyQt5          import QtCore
+from PyQt5.QtCore   import Qt, QProcess, QTimer, QTimeLine
+from PyQt5.QtWidgets import QGroupBox, QTextEdit, QVBoxLayout, QHBoxLayout, \
                            QGridLayout, QSpacerItem, QSizePolicy
 from utils          import dump_ptree, PublishException
 from SernaApi       import XpathExpr, Grove
@@ -48,14 +48,13 @@ class ProgressDialog(Ui_ProgressDialog, DialogBase):
 
         self._publisher = publisher
         self._plugin = plugin
-	self._parent = parentWidget
+        self._parent = parentWidget
         self._cancelled = False
         self._timeline = QTimeLine(1000*60, self)
         self._timeline.setFrameRange(0, 2*60)
         self._timeline.setLoopCount(0)
         self.progressBar_.setRange(0, 60)
-        self.connect(self._timeline, QtCore.SIGNAL("frameChanged(int)"),
-                     self.updateProgressBar)
+        self._timeline.frameChanged.connect(self.updateProgressBar)
 
         self.outputGroupBox_ = QGroupBox("Script output", None)
 
@@ -113,9 +112,8 @@ class ProgressDialog(Ui_ProgressDialog, DialogBase):
         self.progressLabel_.setText("Cancelling...")
         self._publisher.cancel()
         self._cancelled = True
-        QTimer.singleShot(5*1000, self, QtCore.SLOT("_kill()"))
+        QTimer.singleShot(5*1000, self._cancel)
 
-    @QtCore.pyqtSignature("_kill()")
     def _cancel(self):
         self._parent.update()
         self._publisher.cancel(True)
@@ -141,7 +139,7 @@ class ProgressDialog(Ui_ProgressDialog, DialogBase):
             self.progressLabel_.setText("Publishing completed")
 
     def __findOutput(self):
-        output_exists = os.path.exists(unicode(self._outFile))
+        output_exists = os.path.exists(str(self._outFile))
         if not output_exists:
             output_exists = self.__findInSubdir()
         if not(output_exists) and ('Dita' in self._publisher.__str__()) :
@@ -161,7 +159,7 @@ class ProgressDialog(Ui_ProgressDialog, DialogBase):
             output_filename = output_re.search(log).group("outputFilename")
         if not output_filename:
             return False
-        real_dst_dir = os.path.dirname(unicode(output_filename))
+        real_dst_dir = os.path.dirname(str(output_filename))
         dst_filename = os.path.join(real_dst_dir, os.path.basename(self._outFile))
         os.rename(output_filename, dst_filename)
         output_exists = os.path.exists(dst_filename)
@@ -176,7 +174,7 @@ class ProgressDialog(Ui_ProgressDialog, DialogBase):
         grove = Grove.buildGroveFromFile(src_uri)
         xpath_value = XpathExpr("//self::processing-instruction('dbhtml')").eval(grove.document())
         dbhtml_pi = xpath_value.getNodeSet().firstNode()
-        str_ = unicode(dbhtml_pi.asGrovePi().data())
+        str_ = str(dbhtml_pi.asGrovePi().data())
         filename_re = re.compile('filename="(?P<filename>.*?\n?.*?)"')
         dir_re = re.compile('dir="(?P<dir>.*?\n?.*?)"')
         if None != filename_re.search(str_):
@@ -193,14 +191,14 @@ class ProgressDialog(Ui_ProgressDialog, DialogBase):
         return False
 
     def __findInSubdir(self):
-        output_filename = unicode(self._outFile)
-	filename_ = os.path.basename(output_filename)
+        output_filename = str(self._outFile)
+        filename_ = os.path.basename(output_filename)
         dir_ = os.path.dirname(output_filename)
-	folder_name = os.path.basename(dir_)
-	output_filename = os.path.join(dir_, folder_name, filename_)
-	output_exists = os.path.exists(output_filename)
-	if output_exists:
-	    self._outFile = output_filename
+        folder_name = os.path.basename(dir_)
+        output_filename = os.path.join(dir_, folder_name, filename_)
+        output_exists = os.path.exists(output_filename)
+        if output_exists:
+            self._outFile = output_filename
             self._parent.setOutputFilePath(self._outFile)
             return True
         return False
@@ -221,6 +219,6 @@ class ProgressDialog(Ui_ProgressDialog, DialogBase):
             self.progressBar_.setValue(self.progressBar_.minimum() + 1)
             self._publisher.publish(self, dsi, outFile)
             self._timeline.start()
-        except PublishException, pe:
+        except PublishException as pe:
             self.updatePublisherOutput(pe.getErrorString())
         return self.exec_()

@@ -145,7 +145,7 @@ XsltParamsDialog::XsltParamsDialog(StructEditor* se, PropertyNode* params,
 
     int cur_idx = 0;
     int i = 0;
-    paramsComboBox_->insertItem(tr(DEF_COMBO));
+    paramsComboBox_->addItem(tr(DEF_COMBO));
     PropertyNode* p = paramsCopy_->firstChild();
     for (; p; p = p->nextSibling(), i++) {
         String name = p->getProperty(NAME)->getString();
@@ -156,11 +156,11 @@ XsltParamsDialog::XsltParamsDialog(StructEditor* se, PropertyNode* params,
             curSet_ = p;
             cur_idx = i + 1;
         }
-        paramsComboBox_->insertItem(name);
+        paramsComboBox_->addItem(name);
     }
     setModal(true);
     show();
-    paramsComboBox_->setCurrentItem(cur_idx);
+    paramsComboBox_->setCurrentIndex(cur_idx);
     paramSetChanged();
 }
 
@@ -233,8 +233,8 @@ void XsltParamsDialog::clone(bool isNew)
         pn->appendChild(curSet_->makeDescendant(PARAMS)->copy(true));
     paramsCopy_->appendChild(pn.pointer());
     curSet_ = pn.pointer();
-    paramsComboBox_->insertItem(name);
-    paramsComboBox_->setCurrentItem(paramsComboBox_->count() - 1);
+    paramsComboBox_->addItem(name);
+    paramsComboBox_->setCurrentIndex(paramsComboBox_->count() - 1);
     paramSetChanged();
 }
 
@@ -257,7 +257,7 @@ void XsltParamsDialog::on_editButton__clicked()
     PropertyNode* prop = item->property();
     EditParamDialog dialog(prop, this);
     if (QDialog::Accepted == dialog.exec()) {
-        String value = dialog.valueEdit_->text();
+        String value = dialog.valueEdit_->toPlainText();
         PropertyNodePtr pn = prop;
         if (!item->belongsToSet()) {
             pn = prop->copy(true);
@@ -300,7 +300,7 @@ void XsltParamsDialog::on_deleteButton__clicked()
             tr("Are you sure you want to delete XSLT Parameter Set?"),
             tr("&Delete"), tr("&Cancel"))) {
         curSet_->remove();
-        paramsComboBox_->removeItem(paramsComboBox_->currentItem());
+        paramsComboBox_->removeItem(paramsComboBox_->currentIndex());
         paramSetChanged();
     }
 }

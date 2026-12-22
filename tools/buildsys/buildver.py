@@ -30,8 +30,8 @@
 import sys, time, os
 
 if len(sys.argv) < 7:
-    print >> sys.stderr,"\nUsage: buildver.py <gen_file> <ver_file>",
-    print >> sys.stderr, "<module_name> <product_name> <major> <minor> <patch>\n"
+    print("\nUsage: buildver.py <gen_file> <ver_file>", end=' ', file=sys.stderr)
+    print("<module_name> <product_name> <major> <minor> <patch>\n", file=sys.stderr)
     sys.exit(1)
 
 buildver, ver_file, module_name, product_name, major, minor, patch = sys.argv[1:8]
@@ -66,7 +66,7 @@ class BuildVer:
         if self.module_name_ and self.product_name_ and self.major_ and self.minor_ and self.patch_:
             fobj = open(self.basename_ + ".hpp", "w+")
 
-            print >> fobj, """#ifndef _VERSION_H\n#define _VERSION_H\n
+            print("""#ifndef _VERSION_H\n#define _VERSION_H\n
 # define MODULE_NAME \t\t"%(module_name_)s"
 # define MODULE_PRODUCT_NAME \t"%(product_name_)s"\n
 # define VERSION_MAJOR\t\t%(major_)s
@@ -80,18 +80,18 @@ class BuildVer:
 %(extern_)s const char modulename[];
 %(extern_)s const char productname[];\n
 #endif // RC_INVOKED"
-#endif // _VERSION_H""" % self.__dict__
+#endif // _VERSION_H""" % self.__dict__, file=fobj)
         else:
             sys.exit(1)
 
     def dump_cpp(self):
         if self.module_name_ and self.product_name_ and self.major_ and self.minor_ and self.patch_:
             fobj = open(self.basename_ + ".cpp", "w+")
-            print >> fobj, """#include "buildver.hpp"\n
+            print("""#include "buildver.hpp"\n
 const char buildver[]    = "%(major_)s.%(minor_)s.%(patch_)s";
 const char builddate[]   = "%(builddate_)s";
 const char modulename[]  = "%(module_name_)s";
-const char productname[] = "%(product_name_)s";\n""" % self.__dict__
+const char productname[] = "%(product_name_)s";\n""" % self.__dict__, file=fobj)
         else:
             sys.exit(1)
 

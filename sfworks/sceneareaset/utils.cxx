@@ -63,7 +63,9 @@ QGraphicsRectItem* make_scene_rect(QGraphicsScene* scene, const CRect& rect,
                                    const Rgb& color, double z)
 {
     QGraphicsRectItem* item = 
-        new QGraphicsRectItem(adjusted_qrect(rect), 0, scene);
+        new QGraphicsRectItem(adjusted_qrect(rect));
+    if (scene)
+        scene->addItem(item);
     if (!color.isTransparent_)
         item->setBrush(QBrush(qColor(color)));
     item->setPen(QPen(qColor(color)));

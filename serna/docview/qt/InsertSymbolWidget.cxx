@@ -72,7 +72,7 @@ QWidget* InsertSymbolItem::makeWidget(QWidget* parent, Type)
 
 void InsertSymbolDialog::grabFocus()
 {
-    setActiveWindow();
+    activateWindow();
 }
 
 InsertSymbolDialog::InsertSymbolDialog(QWidget* parent,
@@ -107,7 +107,7 @@ InsertSymbolDialog::InsertSymbolDialog(QWidget* parent,
     QLineEdit* combo_lineedit = new QLineEdit(this);
     combo_lineedit->setReadOnly(true);
     rangeBox_->setLineEdit(combo_lineedit);
-    rangeBox_->setInsertionPolicy(QComboBox::NoInsert);
+    rangeBox_->setInsertPolicy(QComboBox::NoInsert);
     rangeBox_->view()->setTextElideMode(Qt::ElideNone);
 
     QFontDatabase fdb;
@@ -117,7 +117,7 @@ InsertSymbolDialog::InsertSymbolDialog(QWidget* parent,
         QString text(unicode_ranges[i]);
         if (text[0] == '#')
             continue;
-        int pos = text.find("; ");
+        int pos = text.indexOf("; ");
         if (pos < 9)
             continue;
         QString diapason = text.left(pos);
@@ -135,7 +135,7 @@ InsertSymbolDialog::InsertSymbolDialog(QWidget* parent,
         }
     }
     else {
-        QStringList f = QStringList::split(" ", symbols);
+        QStringList f = symbols.qstring().split(" ", Qt::SkipEmptyParts);
         for(i = 0; i < (int)f.size(); ++i) {
             bool ok;
             ushort sym = f[i].toUShort(&ok, 16);
@@ -147,7 +147,7 @@ InsertSymbolDialog::InsertSymbolDialog(QWidget* parent,
     symbolGrid_->setUnicodeTable(&symbols_);
     favoritesGrid_->setUnicodeTable(&favorites_);
     favoritesGrid_->setAutoSizes(true);
-    fontBox_->insertStringList(families);
+    fontBox_->addItems(families);
 
     connect(symbolGrid_, SIGNAL(activated()), SLOT(symbolActivated()));
     connect(symbolGrid_, SIGNAL(doubleClicked()), SLOT(insertSymbol()));
@@ -189,10 +189,10 @@ InsertSymbolDialog::InsertSymbolDialog(QWidget* parent,
         getProperty(APP_INSERT_SYMBOL_FONT)->getString();
     if (font_name.isEmpty())
         font_name = NOTR("Serif");
-    fontBox_->setCurrentItem(0);
+    fontBox_->setCurrentIndex(0);
     for (i = 0; i < fontBox_->count(); ++i) {
-        if (font_name == fontBox_->text(i)) {
-            fontBox_->setCurrentItem(i);
+        if (font_name == fontBox_->itemText(i)) {
+            fontBox_->setCurrentIndex(i);
             break;
         }
     } 
@@ -228,9 +228,9 @@ void InsertSymbolDialog::symbolActivated()
     rangeEdit_->setText(QString().sprintf( NOTR("%.4X"), symbol));
     bool ok;
     for (int i = 1; i < rangeBox_->count(); ++i) {
-        ushort rsymbol = rangeBox_->text(i).left(4).toUShort(&ok, 16);
+        ushort rsymbol = rangeBox_->itemText(i).left(4).toUShort(&ok, 16);
         if (ok && symbol < rsymbol) {
-            rangeBox_->setCurrentItem(i-1);
+            rangeBox_->setCurrentIndex(i-1);
             rangeBox_->lineEdit()->setText(rangeBox_->currentText().mid(5));
             return;
         }
@@ -273,9 +273,9 @@ void InsertSymbolDialog::postponedFontCalc()
             rangeBox_->removeItem(0);
             bool ok;
             for (int i = 1; i < rangeBox_->count(); ++i) {
-                ushort rsymbol = rangeBox_->text(i).left(4).toUShort(&ok, 16);
+                ushort rsymbol = rangeBox_->itemText(i).left(4).toUShort(&ok, 16);
                 if (ok && lastSymbol_ < rsymbol) {
-                    rangeBox_->setCurrentItem(i-1);
+                    rangeBox_->setCurrentIndex(i-1);
                     scriptChanged(rangeBox_->currentText());
                     lastSymbol_ = -1;
                     return;
@@ -289,7 +289,8 @@ void InsertSymbolDialog::postponedFontCalc()
         return;
     }
     fillOneRange(symbols_);
-    timer_->start(0, true);
+    timer_->setSingleShot(true);
+    timer_->start(0);
 }
 
 
@@ -308,7 +309,7 @@ void InsertSymbolDialog::fillOneRange(UnicodeTable& table)
         QString prep;
         prep = prep.sprintf( NOTR("%.4X "), table[old_size]);
         prep += currentRange_->script();
-        rangeBox_->insertItem(prep);
+        rangeBox_->addItem(prep);
     }
     ++currentRange_;
 }
@@ -354,12 +355,12 @@ void InsertSymbolDialog::on_fontBox__activated(const QString& name)
         symbolGrid_->activateSymbol(lastSymbol_);
         QString rng = rangeBox_->currentText();
         rangeBox_->clear();
-        rangeBox_->insertItem(rng);
+        rangeBox_->addItem(rng);
         rangeBox_->lineEdit()->setText(rng);
         currentRange_ = ranges_.begin();
     }
     else {
-        rangeBox_->setCurrentItem(0);
+        rangeBox_->setCurrentIndex(0);
         scriptChanged(rangeBox_->currentText());
     }
     postponedFontCalc();

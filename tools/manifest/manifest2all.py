@@ -33,8 +33,8 @@ import sys, string, getopt, os, re, manifest, shutil
 import subprocess, py_compile
 
 def usage():
-    print >> sys.stderr, "usage: " + sys.argv[0],
-    print >> sys.stderr, "-t {rpm|iss} [-v name=value] <manifest> [<outfile>]"
+    print("usage: " + sys.argv[0], end=' ', file=sys.stderr)
+    print("-t {rpm|iss} [-v name=value] <manifest> [<outfile>]", file=sys.stderr)
     sys.exit(1)
 
 env_re = re.compile(r"\$\{(?P<name>[^\}]+)\}")
@@ -70,7 +70,8 @@ def print_strip_cmd(srcname, outfile):
         
     cmd = "file " + fullpath
     filecmd = subprocess.Popen(cmd, shell=True, stdout=subprocess.PIPE, 
-                               stderr=subprocess.STDOUT, close_fds=True)
+                               stderr=subprocess.STDOUT, close_fds=True,
+                               universal_newlines=True)
     res = filecmd.stdout.read()
 
     if sys.platform.startswith("linux"):
@@ -84,25 +85,25 @@ def print_strip_cmd(srcname, outfile):
             return
 
     strip_cmd = "\tstrip $(STRIP_FLAGS) $@"
-    print >> outfile, strip_cmd
+    print(strip_cmd, file=outfile)
 
 def update_sources(srclistfile, sources):
     sources.sort()
     if os.path.isfile(srclistfile):
-        oldsources = [x.strip() for x in file(srclistfile, "r")]
+        oldsources = [x.strip() for x in open(srclistfile, "r")]
         oldsources.sort()
         if oldsources == sources:
             return
 
-    file(srclistfile, "w+").write('\n'.join(sources))
+    open(srclistfile, "w+").write('\n'.join(sources))
 
 isWin32 = sys.platform.startswith('win32')
 rpmCompilesPyFiles = False
 
 def print_install(outfile, item, is_prog=False):
-    srcfile, dstfile = [ item[x] for x in 'src', 'dst' ]
-    srcfp, dstfp = [ os.path.join(item[x[0]], x[1]) for x in ('srcdir', srcfile), 
-                                                             ('dstdir', dstfile) ]
+    srcfile, dstfile = [ item[x] for x in ('src', 'dst') ]
+    srcfp, dstfp = [ os.path.join(item[x[0]], x[1]) for x in (('srcdir', srcfile), 
+                                                             ('dstdir', dstfile)) ]
     if isWin32:
         srcfp, dstfp = [ os.path.normpath(fixmacro(x)) \
                          for x in (srcfp, dstfp) ]
@@ -111,34 +112,34 @@ def print_install(outfile, item, is_prog=False):
         mode = '755'
     if 'symlink' in item and not isWin32:
         if os.path.isabs(srcfile) or srcfile.startswith('$'):
-            print >> outfile, "%s: %s" % (dstfp, srcfp)
+            print("%s: %s" % (dstfp, srcfp), file=outfile)
         else:
             srcfile = os.path.join(item['dstdir'], srcfile)
             srcfile = os.path.normpath(srcfile)
-            print >> outfile, "%s: %s" % (dstfp, srcfile)
+            print("%s: %s" % (dstfp, srcfile), file=outfile)
             srcfile = item['src']
-        print >> outfile, "\trm -f %s" % dstfp
-        print >> outfile, "\tln -s %s %s" % (srcfile, dstfp)
+        print("\trm -f %s" % dstfp, file=outfile)
+        print("\tln -s %s %s" % (srcfile, dstfp), file=outfile)
     else:
         tmpdst = dstfp.lower()
         if tmpdst.endswith(".pyc") or tmpdst.endswith(".pyo"):
             pysource, tmpdst = srcfp[:-1], dstfp[:-1]
-            print >> outfile, "%s: %s" % (dstfp, pysource)
+            print("%s: %s" % (dstfp, pysource), file=outfile)
             srcpath = os.path.basename(pysource)
-            print >> outfile, "\t%s -c 'import py_compile; py_compile.compile(%s)'" % \
+            print("\t%s -c 'import py_compile; py_compile.compile(%s)'" % \
                               (sys.executable, '"%s", "%s", "%s", %s' % \
-                                               (pysource, dstfp, srcpath, "True"))
+                                               (pysource, dstfp, srcpath, "True")), file=outfile)
             if not isWin32:
-                print >> outfile, "\tchmod %s $@" % mode
+                print("\tchmod %s $@" % mode, file=outfile)
         else:
-            print >> outfile, "%s: %s" % (dstfp, srcfp)
+            print("%s: %s" % (dstfp, srcfp), file=outfile)
             if not isWin32:
-                print >> outfile, "\tcp $^ $@; chmod %s $@" % mode
+                print("\tcp $^ $@; chmod %s $@" % mode, file=outfile)
                 if is_prog:
                     print_strip_cmd(srcfp, outfile)
             else:
-                print >> outfile, "\tcopy /b $** $@"
-    print >> outfile
+                print("\tcopy /b $** $@", file=outfile)
+    print(file=outfile)
     return srcfp
 
 def dump_makefile(items, outfile):
@@ -150,17 +151,17 @@ def dump_makefile(items, outfile):
     prolog += "all: all-default\n"
     if isWin32:
         prolog = prolog.replace('?=', '=')
-    print >> outfile, prolog
+    print(prolog, file=outfile)
     all = []
     sources = []
     progs = items.get_programs()
-    for dst, src in progs.items():
+    for dst, src in list(progs.items()):
         all.append(dst)
         srcfp = print_install(outfile, src, True)
         sources.append(expand_env(srcfp))
 
     data = items.get_data()
-    for dst, src in data.items():
+    for dst, src in list(data.items()):
         all.append(dst)
         srcfp = print_install(outfile, src)
         sources.append(expand_env(srcfp))
@@ -176,9 +177,9 @@ def dump_makefile(items, outfile):
     else:
         makedirs = "$(_DESTDIRS)"
 #        makedirs = "for d in $@; do [ -d $$d ] || mkdir -p $$d; done"
-    print >> outfile, "_ALL      = \t%s\n" % (' \\\n\t\t'.join(all))
-    print >> outfile, "_DESTDIRS = \t%s\n" % (' \\\n\t\t'.join(dirlist))
-    print >> outfile, """
+    print("_ALL      = \t%s\n" % (' \\\n\t\t'.join(all)), file=outfile)
+    print("_DESTDIRS = \t%s\n" % (' \\\n\t\t'.join(dirlist)), file=outfile)
+    print("""
 all-default: install
 
 install: makedirs $(_ALL)
@@ -189,27 +190,27 @@ $(_DESTDIRS):
 	-for d in $@; do [ -d $$d ] || mkdir -p $$d; done
 
 .PHONY: all install all-default makedirs
-""" % makedirs
+""" % makedirs, file=outfile)
     return dirlist, all, sources
 
 def dump_rpm_makefile(items, outfile):
     dirlist, all, sources = dump_makefile(items, outfile)
 
     cwd = os.path.abspath(os.path.curdir) + '/'
-    mft = file("MANIFEST.rpm", "w+")
+    mft = open("MANIFEST.rpm", "w+")
     mft.write('%dir '+'\n%dir '.join(dirlist)+'\n')
     compiledPyFiles = {}
     reallyAll = []
     for dstfile in all:
         if dstfile.endswith('.py') and rpmCompilesPyFiles:
-            for compiledPyFile in [ dstfile + x for x in 'c', 'o' ]:
+            for compiledPyFile in [ dstfile + x for x in ('c', 'o') ]:
                 if not compiledPyFile in compiledPyFiles:
                     reallyAll.append(compiledPyFile)
                     compiledPyFiles[compiledPyFile] = dstfile
         reallyAll.append(dstfile)
     mft.write('\n'.join(reallyAll))
     update_sources("MANIFEST.sources", sources)
-    print >> outfile, """
+    print("""
 MFT_DIR =  %s
 
 all-default: rpm-install
@@ -218,7 +219,7 @@ rpm-install: install $(MFT_DIR)MANIFEST
 
 $(MFT_DIR)MANIFEST: $(MFT_DIR)MANIFEST.rpm
 	sed -e 's@\($${inst_prefix}\)@/$(rpm_prefix)@' $^ > $@
-""" % cwd
+""" % cwd, file=outfile)
 
 repls = {}    
 iss_dst_re = re.compile(r"^\{[^\}]+\}(?P<dstsfx>.*)$")
@@ -229,44 +230,44 @@ def dump_iss_script(items, outfile):
     vdict = items.get_variables()
     for v in required:
         if (not v in vdict):
-            print >> sys.stderr, "Variable %s is not set" % v
+            print("Variable %s is not set" % v, file=sys.stderr)
             sys.exit(2)
     script = open(vdict["iss_template"]).read()
-    for pat, substKey in repls.iteritems():
+    for pat, substKey in repls.items():
         script = script.replace("@%s@" % pat, vdict[substKey])
 
-    print >> outfile, script
-    print >> outfile, "[Files]"
+    print(script, file=outfile)
+    print("[Files]", file=outfile)
     progs = items.get_programs()
     data = items.get_data()
-    for dst, src in progs.items() + data.items():
+    for dst, src in list(progs.items()) + list(data.items()):
         if 'symlink' in src:
             continue
         m_obj = iss_dst_re.match(dst)
         if m_obj is None:
             continue
         srcfp = os.path.join(src['srcdir'], src['src'])
-        print >> sys.stderr, dst, srcfp
+        print(dst, srcfp, file=sys.stderr)
         tmpsrc = "dist" + m_obj.group("dstsfx")
         tmpsrc_dir = os.path.split(tmpsrc)[0]
         dstdir = os.path.normpath(os.path.split(dst)[0])
         if not os.path.exists(tmpsrc_dir):
-            os.makedirs(tmpsrc_dir, 0755)
-        srcfp, tmpsrc, dstdir = [x.replace('/', os.sep) for x in srcfp, tmpsrc, dstdir]
-        srcfp, tmpsrc = [os.path.normpath(x) for x in srcfp, tmpsrc]
+            os.makedirs(tmpsrc_dir, 0o755)
+        srcfp, tmpsrc, dstdir = [x.replace('/', os.sep) for x in (srcfp, tmpsrc, dstdir)]
+        srcfp, tmpsrc = [os.path.normpath(x) for x in (srcfp, tmpsrc)]
         pysource = tmpsrc.lower()
         if pysource.endswith(".pyc") or pysource.endswith(".pyo"):
             pysource = srcfp[:-1]
             py_compile.compile(pysource, tmpsrc, os.path.basename(pysource), True)
         else:
             shutil.copyfile(srcfp, tmpsrc)
-        print >> outfile, 'Source: "%s"; Destdir : "%s"; Flags: ignoreversion' % (tmpsrc, dstdir)
+        print('Source: "%s"; Destdir : "%s"; Flags: ignoreversion' % (tmpsrc, dstdir), file=outfile)
 
 def dump_manifest(items, outfile):
     progs = items.get_programs()
     data = items.get_data()
-    for dst, src in progs.items() + data.items():
-        print >> outfile, expand_env(dst)
+    for dst, src in list(progs.items()) + list(data.items()):
+        print(expand_env(dst), file=outfile)
 
 dumpers = { 'iss' : dump_iss_script, \
             'rpm' : dump_rpm_makefile, \

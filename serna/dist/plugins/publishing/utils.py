@@ -33,7 +33,7 @@ class PropIter(object):
 
     def __iter__(self): return self
 
-    def next(self):
+    def __next__(self):
         if self._child:
             rv = self._child
             self._child = self._child.nextSibling()
@@ -41,8 +41,8 @@ class PropIter(object):
         raise StopIteration
 
 def dump_ptree(node, indent=0):
-    print ' ' * indent + "%s: '%s'" % (unicode(node.name()),
-                                       unicode(node.getString()))
+    print(' ' * indent + "%s: '%s'" % (str(node.name()),
+                                       str(node.getString())))
     child = node.firstChild()
     while child:
         dump_ptree(child, indent + 2)
@@ -57,7 +57,7 @@ class Value(object):
 
     def __getattr__(self, name):
         dct = self.__dict__["_dict"]
-        if dct.has_key(name):
+        if name in dct:
             return dct[name]
         elif hasattr(dct, name):
             return getattr(dct, name)
@@ -76,12 +76,12 @@ class Value(object):
         self.__dict__["_dict"].update(mapping)
 
     def dump(self, indent=0):
-        for k, v in self.attrs().iteritems():
+        for k, v in self.attrs().items():
             if hasattr(v, 'dump'):
-                print "%s%s:" % (' ' * indent, k)
+                print("%s%s:" % (' ' * indent, k))
                 v.dump(indent + 2)
             else:
-                print "%s%s: '%s'" % (' ' * indent, k, str(v))
+                print("%s%s: '%s'" % (' ' * indent, k, str(v)))
 
     __getitem__ = __getattr__
     __setitem__ = __setattr__
@@ -115,7 +115,7 @@ class Factory(object):
         self._creators = {}
 
     def __iter__(self):
-        return self._creators.itervalues()
+        return iter(self._creators.values())
 
     def addCreator(self, creator, tag=None):
         try:
@@ -151,10 +151,10 @@ class Factory(object):
         return None
 
     def dump(self):
-        print "Factory:"
-        for k, v in self._creators.iteritems():
+        print("Factory:")
+        for k, v in self._creators.items():
             if hasattr(v, 'dump'):
-                print "  For tag '%s':" % str(k)
+                print("  For tag '%s':" % str(k))
                 v.dump(4)
 
 from types import ListType, TupleType, DictType
@@ -166,7 +166,7 @@ def isSequence(arg):
     return isinstance(arg, ListType) or isinstance(arg, TupleType)
 
 def isString(arg):
-    return isinstance(arg, basestring)
+    return isinstance(arg, str)
 
 import os
 
@@ -195,7 +195,7 @@ def set_java_home(path):
     os.environ["JAVA_HOME"] = path
 
 def quote(s):
-    return unicode('"%s"' % s.strip('"'))
+    return str('"%s"' % s.strip('"'))
 
 def find_file_in_path(fname, paths):
     isWin32 = ('win32' == sys.platform)
@@ -229,7 +229,7 @@ def find_script(fname, localVars=None):
             localVars = PropertyNode()
         resolvedFname = SernaConfig.resolveResource('', '', fname, localVars)
         if resolvedFname:
-            fname = unicode(resolvedFname)
+            fname = str(resolvedFname)
 
     fname = os.path.normpath(fname)
     paths = []
@@ -266,9 +266,8 @@ def find_script(fname, localVars=None):
 
     return os.path.normpath(fname)
 
-from PyQt4          import  QtCore
-from PyQt4.QtCore   import  QObject, QProcess, QFileInfo, QIODevice, \
-                            QStringList
+from PyQt5          import  QtCore
+from PyQt5.QtCore   import  QObject, QProcess, QFileInfo, QIODevice
 import locale, codecs, os, sys
 
 def augment_value(value, prop):
@@ -276,14 +275,11 @@ def augment_value(value, prop):
     for pn in PropIter(prop):
         if pn.firstChild():
             continue
-        name, length = to_ascii(unicode(pn.name()))
-        value[name] = unicode(pn.getString())
+        name, length = to_ascii(str(pn.name()))
+        value[name] = str(pn.getString())
 
 def dict2qlst(env):
-    qlst = QStringList()
-    for k, v in env.iteritems():
-        qlst << "%s=%s" % (k, v)
-    return qlst
+    return ["%s=%s" % (k, v) for k, v in env.items()]
 
 class ScriptRunner(QObject):
     def __init__(self, caller, parent=None, env=None, addEnv=None):
@@ -333,11 +329,8 @@ class ScriptRunner(QObject):
 
         self._proc.setEnvironment(envList)
         self._proc.setProcessChannelMode(QProcess.MergedChannels)
-        QObject.connect(self._proc, QtCore.SIGNAL("readyReadStandardOutput()"),
-                        self.readScriptOutput)
-        QObject.connect(self._proc, QtCore.SIGNAL("finished(int, " \
-                                                  "QProcess::ExitStatus)"),
-                        self.scriptFinished)
+        self._proc.readyReadStandardOutput.connect(self.readScriptOutput)
+        self._proc.finished.connect(self.scriptFinished)
 
         self._proc.start(script, args, QIODevice.ReadOnly)
 

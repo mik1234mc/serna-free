@@ -89,7 +89,7 @@ GroveResource* GroveResourceBuilder::build(Resource* parentResource,
     DDBG << "GRB: fr-url: " << fr->url() << std::endl;
     GrovePtr grove = builder->buildGroveFromFile(fr->url(), false);
     if (grove.isNull() || !grove->document()->documentElement())
-        return false;
+        return 0;
     DDBG << "GRB: return non-null grove\n";
     grove->setTopSysid(fr->url());
     GroveResource* gr = new GroveResource(fr->url(), grove.pointer());

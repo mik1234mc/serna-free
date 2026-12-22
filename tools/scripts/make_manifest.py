@@ -1,4 +1,4 @@
-#!/usr/bin/python
+#!/usr/bin/env python3
 ## 
 ## Copyright(c) 2009 Syntext, Inc. All Rights Reserved.
 ## Contact: info@syntext.com, http://www.syntext.com
@@ -60,7 +60,7 @@ skip = [sys.argv[0], "CVS", ".svn"]
 
 def main():
     global destination_path
-    print "Manifest Index Tool ver. %s Copyright (c) 2003 Syntext, Inc." % version_string
+    print("Manifest Index Tool ver. %s Copyright (c) 2003 Syntext, Inc." % version_string)
     # Check for required arguments
     if len(sys.argv) < 2:
         getUsageStderr(); return 1
@@ -76,17 +76,17 @@ def main():
             if option in ("-u", ):
                 global install_prefix
                 install_prefix = unix_install_prefix
-                print "Using unix install prefix: %s" % install_prefix
+                print("Using unix install prefix: %s" % install_prefix)
             if option in ("-s", ):
                 global source_path
                 source_path = argument
-                print "Using source path: %s" % source_path
+                print("Using source path: %s" % source_path)
             if option in ("-d", ):
                 destination_path = argument
-                print "Using destination path: %s" % destination_path
+                print("Using destination path: %s" % destination_path)
 
         install_prefix = os.path.join(install_prefix, destination_path)
-        print "Using install path: %s" % install_prefix
+        print("Using install path: %s" % install_prefix)
 
         # Building for all tasks required in turn
         for mft_filename in args:
@@ -94,9 +94,9 @@ def main():
             mft_file = open(mft_filename, "w")
             mft_file.write(getDirectoryManifest())
             mft_file.close()
-            print "Manifest template saved as: %s" % mft_filename
+            print("Manifest template saved as: %s" % mft_filename)
 
-    except getopt.GetoptError, e:
+    except getopt.GetoptError as e:
         getUsageStderr()
         return 1
 
@@ -105,7 +105,7 @@ def getDirectoryManifest(directory='.'):
     manifest = ""
 
     for top, dirs, files in os.walk(directory):
-        print top
+        print(top)
         for d in dirs:
             if d in skip:
                 del dirs[dirs.index(d)]
@@ -113,7 +113,7 @@ def getDirectoryManifest(directory='.'):
             if f in skip:
                 del files[files.index(f)]
         dst_dir, src_dir = [ os.path.join(x, top).replace('\\', '/').rstrip('/') \
-                                 for x in install_prefix, source_path ]
+                                 for x in (install_prefix, source_path) ]
         header = "data:%s:%s\n    " % (dst_dir, src_dir)
         header += "\n    ".join(files) + "\n\n"
         manifest += header
@@ -121,13 +121,13 @@ def getDirectoryManifest(directory='.'):
     return manifest
 
 def getUsage():
-    print usage_string % os.path.split(sys.argv[0])[1]
+    print(usage_string % os.path.split(sys.argv[0])[1])
 
 def getUsageStderr():
-    print >> sys.stderr, usage_string % os.path.split(sys.argv[0])[1]
+    print(usage_string % os.path.split(sys.argv[0])[1], file=sys.stderr)
 
 def getVersion():
-    print version_string
+    print(version_string)
 
 if __name__ == "__main__":
     sys.exit(main())

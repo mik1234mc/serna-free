@@ -54,8 +54,10 @@ using namespace Formatter;
 SelectionRect::SelectionRect(const QRectF& r, const Rgb& textColor,
                              const Rgb& contColor, QGraphicsScene* scene,
                              double z)
-    : QGraphicsRectItem(r, 0, scene), rect_(r)
+    : QGraphicsRectItem(r, 0), rect_(r)
 {
+    if (scene)
+        scene->addItem(this);
     bool is_cont_c = ((textColor.r_ + textColor.g_ + textColor.b_) >
                        (contColor.r_ + contColor.g_ + contColor.b_));
     color_ = is_cont_c ? contColor : textColor;
@@ -280,7 +282,7 @@ QPixmap ComboBoxAreaView::grabWidget() const
 {    
     const ComboBoxArea* a = static_cast<const ComboBoxArea*>(area());
     QComboBox combo;
-    combo.insertItem(a->text());
+    combo.addItem(a->text());
     combo.setEditable(a->isEditable());
     combo.setEnabled(a->isEnabled());
     return do_grab(&combo);

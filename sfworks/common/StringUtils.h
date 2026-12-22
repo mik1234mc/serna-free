@@ -42,6 +42,17 @@
 
 COMMON_NS_BEGIN
 
+// defined in StringCmp.h; declared here so that two-phase lookup finds
+// them from the templates below (ADL does not cover char/QChar pointers)
+COMMON_EXPIMP int compare(const Char*, unsigned, const char*);
+COMMON_EXPIMP int compare(const Char*, unsigned, const Char*);
+COMMON_EXPIMP int compare(const char*, unsigned, const Char*);
+COMMON_EXPIMP int compare(const char*, unsigned, const char*);
+COMMON_EXPIMP int compare(const Char*, unsigned, const char*, unsigned);
+COMMON_EXPIMP int compare(const char*, unsigned, const Char*, unsigned);
+COMMON_EXPIMP int compare(const Char*, unsigned, const Char*, unsigned);
+COMMON_EXPIMP int compare(const char*, unsigned, const char*, unsigned);
+
 template<typename StrType> struct string_traits {
     typedef typename StrType::value_type        CharType;
     typedef typename StrType::iterator          IterType;

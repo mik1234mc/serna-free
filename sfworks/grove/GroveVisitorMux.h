@@ -35,6 +35,7 @@
 
 #include "grove/grove_exports.h"
 #include "grove/grove_defs.h"
+#include <stdint.h>
 #include "common/RefCntPtr.h"
 #include "common/RadixTree.h"
 #include "grove/GroveVisitor.h"
@@ -124,7 +125,7 @@ private:
 
 inline int32 GroveVisitorMux::phash(const Node* p)
 {
-    return (((int32)p >> 6) & hmask);
+    return ((int32)((intptr_t)p >> 6) & hmask);
 }
 
 inline GroveVisitorMux::gvListItem::gvListItem(GroveVisitorBase* gv,

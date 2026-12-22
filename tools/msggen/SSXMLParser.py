@@ -86,12 +86,12 @@ class SSXMLParser( xml.sax.xmlreader.XMLReader):
         self._cont_handler.characters( text)
 
     def parse( self, source):
-        if type( source) is types.StringType:
-            src = open( source, "r").read()
+        if type( source) is bytes:
+            src = open( source, "r", encoding="utf-8").read()
         elif type( source) is types.FileType:
             src = source.read()
         else:
-        	raise TypeError
+                raise TypeError
 
         self.eof_ = len( src)
         self.pos_ = 0
@@ -113,4 +113,4 @@ class SSXMLParser( xml.sax.xmlreader.XMLReader):
         return
 
 def create_parser():
-	return SSXMLParser()
+        return SSXMLParser()

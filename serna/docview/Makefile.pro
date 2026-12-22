@@ -29,7 +29,7 @@ LIBS +=	        $(CLIB_LIB)/common \
 
 dynamic:LIBS +=	$(CLIB_LIB)/proputils
 
-USE             = QtCore QtGui QtNetwork QtAssistantClient
+USE             = QtCore QtGui QtNetwork
 
 HEADERS_PATTERN = \
                   .h$ \

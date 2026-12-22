@@ -67,7 +67,7 @@ public:
     /// Set URL property
     void    set(const UrlProperty, const SString& value);
     
-    /// Returns TRUE if URL is valid
+    /// Returns true if URL is valid
     bool    isValid() const;
     
     /// Check if the URL is a local file
@@ -96,7 +96,7 @@ public:
     /// Returns URL which points to the parent (upper) path
     Url     upperUrl() const;
     
-    /// Returns TRUE if both URL's point to the same location
+    /// Returns true if both URL's point to the same location
     bool    operator==(const Url& other) const;
     
     ///

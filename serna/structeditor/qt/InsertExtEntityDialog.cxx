@@ -130,7 +130,7 @@ InsertExtEntityDialogImpl::InsertExtEntityDialogImpl(
         NOTR("external_entity_internal_subset"));
 
     const EntityDeclSet* eds = get_current_grove(se)->entityDecls();
-    setCaption(caption() + " (" + get_docname(se).qstring() + ")");
+    setWindowTitle(windowTitle() + " (" + get_docname(se).qstring() + ")");
 
     const EntityReferenceStart* ers = pos.getErs();
     EntityDeclSet::iterator iter = eds->begin();

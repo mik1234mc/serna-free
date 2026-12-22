@@ -1,71 +1,61 @@
 #
-# Qt template
+# Qt template: use the Qt 5 installed on the system (e.g. the Debian
+# packages qtbase5-dev, libqt5svg5-dev, qttools5-dev, qttools5-dev-tools).
+#
+# The Qt 4 module names used throughout the build (QtCore, QtGui, ...) are
+# kept as package names and mapped onto the corresponding Qt 5 modules.
 #
 #${
     IncludeTemplate("3rd/pkg-utils");
-    my $third_dir = Project("THIRD_DIR");
+    my $third_dir = expand_path(Project("THIRD_DIR"));
 
-    my @modules = qw/QtCore QtGui QtNetwork QtXml QtHelp QtAssistantClient
-                     QtSql QtSvg Qt3Support QtCLucene QtWebKit/;
-    my @tools = qw/qmake lupdate lrelease uic moc rcc assistant linguist
-                   qhelpgenerator qcollectiongenerator/;
+    #! Serna package name => pkg-config modules
+    my %modules = (
+        QtCore    => 'Qt5Core',
+        QtGui     => 'Qt5Gui Qt5Widgets Qt5PrintSupport',
+        QtNetwork => 'Qt5Network',
+        QtXml     => 'Qt5Xml',
+        QtSql     => 'Qt5Sql',
+        QtSvg     => 'Qt5Svg',
+        QtHelp    => 'Qt5Help',
+    );
+    my @tools = qw/qmake lupdate lrelease uic moc rcc assistant
+                   qhelpgenerator/;
 
-    my %package = ( NAME => "Qt" );
-    foreach (@tools) {
-        $package{uc($_)} = normpath("$third_dir/bin/$_");
+    my $core = find_package('Qt5Core');
+    tmake_error("Can't find Qt 5 (pkg-config Qt5Core), install qtbase5-dev")
+        unless $core;
+
+    my %package = ( NAME => "Qt", SYSTEM => 1 );
+    my $host_bins = `pkg-config --variable=host_bins Qt5Core`;
+    chomp $host_bins;
+    my @pathlist = split(':', $ENV{'PATH'});
+    unshift @pathlist, $host_bins if $host_bins;
+    foreach my $t (@tools) {
+        my ($tool) = find_file_in_path($t, @pathlist);
+        ($tool) = find_file_in_path("$t-qt5", @pathlist) unless $tool;
+        unless ($tool) {
+            #! assistant and qhelpgenerator are only needed for the help
+            tmake_error("Can't find the Qt 5 tool $t") unless
+                $t eq 'assistant' || $t eq 'qhelpgenerator';
+            next;
+        }
+        write_script("$third_dir/bin/$t", "exec $tool ".'"$@"');
+        $package{uc($t)} = normpath("$third_dir/bin/$t");
     }
     write_package("$third_dir/lib/Qt.pkg", \%package);
 
-    if (Config("syspkg") || Config("syspkgonly")) {
-        foreach (@modules) {
-            my $pkg = find_package($_);
-            if ($_ eq 'QtAssistantClient') {
-                $pkg->{"INCLUDES"} =~ s/QtAssistantClient/QtAssistant/g;
-            }
-            tmake_error("Can't find $_ package") if Config("syspkgonly") && !$pkg;
-            write_package("$third_dir/lib/$_.pkg", $pkg);
-        }
-        my @pathlist = split($is_unix ? ':' : ';', $ENV{'PATH'});
-        foreach (@tools) {
-            my ($tool) = find_file_in_path($_, @pathlist);
-            unless ($tool) {
-                ($tool) = find_file_in_path("$_-qt4", @pathlist);
-            }
-            tmake_error("Can't find $_") if Config("syspkgonly") && !$tool;
-            write_script("$third_dir/bin/$_", "exec $tool ".'"$@"');
-            $package{uc($_)} = normpath("$third_dir/bin/$_");
-        }
-        write_file("$third_dir/qt/MANIFEST", '');
-        Project("TMAKE_TEMPLATE=");
-        return;
+    foreach my $name (sort keys %modules) {
+        my $pkg = find_package($modules{$name});
+        tmake_error("Can't find the Qt 5 module(s) $modules{$name}")
+            unless $pkg || $name eq 'QtHelp';
+        next unless $pkg;
+        $pkg->{'NAME'} = $name;
+        #! Qt 5 is built with -reduce-relocations: code using it must be
+        #! compiled as position independent code
+        $pkg->{'CFLAGS'} = join(' ', grep { $_ } ($pkg->{'CFLAGS'}, '-fPIC'));
+        write_package("$third_dir/lib/$name.pkg", $pkg);
     }
-
-    my $dbgsfx = 'd' if Config("debug");
-    foreach (@modules) {
-        my %pkg = ( NAME => $_ );
-        $pkg{"INCLUDES"} = "\$(THIRD_DIR)/qt/include/$_ \$(THIRD_DIR)/qt/include";
-        if ($_ eq 'QtAssistantClient') {
-            $pkg{"INCLUDES"} =~ s/QtAssistantClient/QtAssistant/g;
-        }
-        $pkg{"CFLAGS"} = '-DQT_SHARED';
-        if ($is_unix) {
-            $pkg{"LIBS"} = $_;
-            $pkg{"LFLAGS"}   = '-L$(THIRD_DIR)/lib';
-        }
-        else {
-            $pkg{"LIBS"}     = "\$(THIRD_DIR)\\lib\\$_${dbgsfx}4.lib";
-        }
-        write_package("$third_dir/lib/$_.pkg", \%pkg);
-    }
-
-    Project("FILETOOLS = PERL");
-    IncludeTemplate("filetools");
-    Project('QCONFIG_CPP = src/corelib/global/qconfig.cpp');
-    Project('QCONFIG_PL  = $(top_srcdir)/qconfig.pl');
-    my $postcfg = '$(PERL) -- $(QCONFIG_PL) $(QCONFIG_CPP)';
-    while ($postcfg =~ /\$\(\w+\)/) {
-        $postcfg =~ s/\$\((\w+)\)/$project{$1}/g;
-    }
-    Project("PACKAGE_POSTCONFIG = $postcfg");
+    write_file("$third_dir/qt/MANIFEST", '');
+    Project("TMAKE_TEMPLATE=");
 #$}
-QMAKESPEC	= #$ Expand("QMAKESPEC");

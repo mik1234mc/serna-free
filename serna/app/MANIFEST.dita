@@ -1,4 +1,4 @@
-include:${THIRD_DIR}/dita-ot/MANIFEST
+include:MANIFEST.dita-ot
 
 data:${inst_prefix}/${serna}/plugins/dita:${top_srcdir}/${apps_serna}/dist/plugins/dita
     dita-scc.ent
@@ -14,7 +14,7 @@ data:${inst_prefix}/${serna}/plugins/dita:${top_srcdir}/${apps_serna}/dist/plugi
     publishing.spd
     __init__.py
     
-data:${inst_prefix}/${serna}/plugins/dita/DITA-OT1.4:${top_srcdir}/${apps_serna}/dist/plugins/dita/publishing
+data:${inst_prefix}/${serna}/plugins/dita/DITA-OT1.3.1:${top_srcdir}/${apps_serna}/dist/plugins/dita/publishing
     build_dita2fo.xml
     build_with_fo.xml
 

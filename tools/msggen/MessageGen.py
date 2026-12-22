@@ -55,30 +55,30 @@ def unicode_bytes(char):
 def dump_message( module_id, msg_id, message):
     mod_msg = str(module_id) + "_" + str(msg_id)
     array = "sv" + mod_msg
-    print "\t" + WCHAR_T, array, "[] = {",
+    print("\t" + WCHAR_T, array, "[] = {", end=' ')
     for char in message:
-        print "0x%02x%02x," % unicode_bytes( char),
-    print "0 };"
-    print "\tCoreMessageFetcher::_msg msg%s = { %d, %s};" % (mod_msg, len( message), array)
+        print("0x%02x%02x," % unicode_bytes( char), end=' ')
+    print("0 };")
+    print("\tCoreMessageFetcher::_msg msg%s = { %d, %s};" % (mod_msg, len( message), array))
     return "msg" + mod_msg
 
 def dump_message2( module_id, msg_id, message):
     mod_msg = str(module_id) + "_" + str(msg_id)
     array = "sv" + mod_msg
-    print "static const " + "CompiledInStrings::UCharType", array, "[] = {",
-    unicode_message = unicode(message, 'utf-8')
+    print("static const " + "CompiledInStrings::UCharType", array, "[] = {", end=' ')
+    unicode_message = message
     for char in unicode_message:
-        print "0x%02x%02x," % unicode_bytes(char),
-    print "0 };"
-    print "static const CompiledInStrings::_msg msg%s = { %d, %s};" % (mod_msg, len( message), array)
+        print("0x%02x%02x," % unicode_bytes(char), end=' ')
+    print("0 };")
+    print("static const CompiledInStrings::_msg msg%s = { %d, %s};" % (mod_msg, len( message), array))
     return "msg" + mod_msg
 
 def printStartNamespace( name = ""):
-    print "namespace %s {" % (name.strip())
+    print("namespace %s {" % (name.strip()))
 #    print "USING_COMMON_NS"
 
 def printEndNamespace( name = ""):
-    print "} // namespace %s\n" % (name)
+    print("} // namespace %s\n" % (name))
 
 class DuplicateIdError( Exception):
     def __init__( self, msg_id, msg_name):
@@ -104,7 +104,7 @@ class GenBase:
 
     def startMessage( self, msg_id, msg_name):
         self.msg_id_ = msg_id
-        if self.msg_map_.has_key( msg_id):
+        if msg_id in self.msg_map_:
             raise DuplicateIdError( msg_id, msg_name)
         else:
             self.msg_map_[msg_id] = 1
@@ -124,44 +124,44 @@ class CppGen( GenBase):
         GenBase.__init__( self, lang)
 
     def startModule( self, mod_id, mod_name):
-        print copyright
-        print "#include <common/MessageUtils.h>\n"
+        print(copyright)
+        print("#include <common/MessageUtils.h>\n")
         printStartNamespace()
         GenBase.startModule( self, mod_id, mod_name)
 
     def endModule( self):
-        msg_ids = self.msg_pointers_.keys()
+        msg_ids = list(self.msg_pointers_.keys())
         highest_id = max( msg_ids)
         if highest_id != len(msg_ids):
-            print >> sys.stderr, "Warning: non-contiguous message identifiers"
+            print("Warning: non-contiguous message identifiers", file=sys.stderr)
 
-        msgv, seg, cmf_reg = map( lambda x, y=str(self.module_id_): x + y, ("msgv", "seg", "cmf_reg"))
-        print "\n\tCoreMessageFetcher::_msg* %s[] = {" % (msgv),
-        for msg_id in xrange(1, highest_id+1):
-            if self.msg_pointers_.has_key( msg_id):
-                print "&%s," % ( self.msg_pointers_[msg_id]),
+        msgv, seg, cmf_reg = list(map( lambda x, y=str(self.module_id_): x + y, ("msgv", "seg", "cmf_reg")))
+        print("\n\tCoreMessageFetcher::_msg* %s[] = {" % (msgv), end=' ')
+        for msg_id in range(1, highest_id+1):
+            if msg_id in self.msg_pointers_:
+                print("&%s," % ( self.msg_pointers_[msg_id]), end=' ')
             else:
-                print "0,",
+                print("0,", end=' ')
 
-        print "0 };"
-        print "\tCoreMessageFetcher::_seg",
-        print "%s = { %d, %s};\n" % (seg, highest_id, msgv)
-        print "\tconst CoreMessageFetcher::Registrar",
-        print "%s( %d, &%s);\n" % ( cmf_reg, self.module_id_, seg)
+        print("0 };")
+        print("\tCoreMessageFetcher::_seg", end=' ')
+        print("%s = { %d, %s};\n" % (seg, highest_id, msgv))
+        print("\tconst CoreMessageFetcher::Registrar", end=' ')
+        print("%s( %d, &%s);\n" % ( cmf_reg, self.module_id_, seg))
         printEndNamespace()
         printStartNamespace( self.module_name_)
         dllexport = ""
         if sys.platform == "win32": dllexport = "__declspec(dllexport) "
-        print "\t", dllexport + "void cmf_handle" + str(self.module_id_) + "() {}"
+        print("\t", dllexport + "void cmf_handle" + str(self.module_id_) + "() {}")
         printEndNamespace( self.module_name_)
-        print "// END OF AUTOMAgICALLY GENERATED FILE"
+        print("// END OF AUTOMAgICALLY GENERATED FILE")
 
     def endMessage( self, name):
         self.msg_pointers_[self.msg_id_] = dump_message( self.module_id_, self.msg_id_, self.text_[self.lang_].strip())
         self.text_ = {}
 
     def messageText( self, text, lang = "EN"):
-        if self.text_.has_key( lang):
+        if lang in self.text_:
             self.text_[lang] += text
         else:
             self.text_[lang] = text
@@ -173,27 +173,27 @@ class HeaderGen( GenBase):
     def startModule( self, mod_id, mod_name):
         GenBase.startModule( self, mod_id, mod_name)
 
-        print r"#ifndef " + self.module_name_ + "_MSGGEN"
-        print r"#define " + self.module_name_ + "_MSGGEN\n"
-        print copyright
+        print(r"#ifndef " + self.module_name_ + "_MSGGEN")
+        print(r"#define " + self.module_name_ + "_MSGGEN\n")
+        print(copyright)
         printStartNamespace( self.module_name_)
-        print "\tenum MessageId {"
-        print "\t\tRESERVED_ELEMENT = 0, // Used in algorithm implementation and must be 0"
+        print("\tenum MessageId {")
+        print("\t\tRESERVED_ELEMENT = 0, // Used in algorithm implementation and must be 0")
 
     def endModule( self):
-        print "\t\tnMessages\n\t};"
-	cmf_handle_func = "cmf_handle" + str( self.module_id_)
-	print "\tvoid", cmf_handle_func + "();"
+        print("\t\tnMessages\n\t};")
+        cmf_handle_func = "cmf_handle" + str( self.module_id_)
+        print("\tvoid", cmf_handle_func + "();")
         printEndNamespace( self.module_name_)
         printStartNamespace()
-	print "\ttypedef void (*pf_cmf) (void);";
-	print "\tconst pf_cmf", cmf_handle_func, "= " + self.module_name_ + "::" + cmf_handle_func + ";"
+        print("\ttypedef void (*pf_cmf) (void);");
+        print("\tconst pf_cmf", cmf_handle_func, "= " + self.module_name_ + "::" + cmf_handle_func + ";")
         printEndNamespace()
-        print "// END OF AUTOMAgICALLY GENERATED FILE"
-        print r"#endif // " + self.module_name_ + "_MSGGEN\n"
+        print("// END OF AUTOMAgICALLY GENERATED FILE")
+        print(r"#endif // " + self.module_name_ + "_MSGGEN\n")
 
     def startMessage( self, msg_id, msg_name):
-        print "\t\t%s = 0x%02x%04x," % ( msg_name, self.module_id_, msg_id)
+        print("\t\t%s = 0x%02x%04x," % ( msg_name, self.module_id_, msg_id))
 
 class NextIdGen( GenBase):
     def __init__( self, lang = "EN"):
@@ -204,7 +204,7 @@ class NextIdGen( GenBase):
         self.max_msg_id_ = max( self.max_msg_id_, msg_id)
 
     def endModule( self):
-        print >> sys.stderr, self.max_msg_id_ + 1
+        print(self.max_msg_id_ + 1, file=sys.stderr)
 
 try:
     import xml.sax.handler
@@ -244,9 +244,9 @@ class MSGParser:
         module_name = os.path.split( os.path.splitext( name)[0])[1]
         msg_id = 0
         module_started = 0
-        for line in open( name, "r").readlines():
+        for line in open( name, "r", encoding="utf-8").readlines():
             line = line.rstrip()
-	    if 0 == len( line): continue
+            if 0 == len( line): continue
             if line[0] == '#':
                 continue
             elif line[0] in string.digits:

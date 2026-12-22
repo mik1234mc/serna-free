@@ -51,8 +51,10 @@ class MmlInlineObject : public SceneInlineObject,
 public:
     MmlInlineObject(QGraphicsScene* scene,
                     const InlineObjectData& data)
-        : QGraphicsRectItem(0, scene)
+        : QGraphicsRectItem(0)
     {
+        if (scene)
+            scene->addItem(this);
         QtMmlDocument::setFontName(QtMmlWidget::NormalFont, data.fontFamily_);
         QtMmlDocument::setBaseFontPointSize(int(data.fontSize_));
         //MmlRenderer::setPaintDevice(scene->views()[0]);

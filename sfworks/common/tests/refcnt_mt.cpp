@@ -74,7 +74,7 @@ bool start = false;
 int thread_count;
 
 #ifdef _WIN32
-HANDLE starter = CreateEvent(0, TRUE, FALSE, 0);
+HANDLE starter = CreateEvent(0, true, false, 0);
 #else
 pthread_mutex_t starter_mtx = PTHREAD_MUTEX_INITIALIZER;
 pthread_cond_t  starter     = PTHREAD_COND_INITIALIZER;
@@ -125,7 +125,7 @@ public:
     {
         bool ok = true;
 #ifdef _WIN32
-        ok = (WAIT_FAILED != WaitForMultipleObjects(nthreads, (HANDLE*)thrp, TRUE, INFINITE));
+        ok = (WAIT_FAILED != WaitForMultipleObjects(nthreads, (HANDLE*)thrp, true, INFINITE));
 #else
         pthread_mutex_lock(&starter_mtx);
         while (0 < thread_count)

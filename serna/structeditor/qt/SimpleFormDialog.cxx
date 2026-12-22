@@ -148,7 +148,7 @@ static bool edit_combo_box(StructEditor* structEditor, const Area* a,
         combo->view()->setAttribute(Qt::WA_NoMousePropagation, true);
         qApp->postEvent(combo, new QMouseEvent(
                             QEvent::MouseButtonPress, QPoint(5, 5), 
-                           Qt::LeftButton, Qt::LeftButton));
+                           Qt::LeftButton, Qt::LeftButton, Qt::NoModifier));
     }
     bool ok = false;
     //! Execute combo box in separate event loop
@@ -184,7 +184,7 @@ static bool edit_line_edit(StructEditor* structEditor, const Area* a,
     if (isMouse) 
         qApp->postEvent(line_edit, new QMouseEvent(
                             QEvent::MouseButtonPress, QPoint(0, 0), 
-                            Qt::LeftButton, Qt::LeftButton));
+                            Qt::LeftButton, Qt::LeftButton, Qt::NoModifier));
     bool ok = false;
     //! Execute line_edit box in separate event loop
     if (QDialog::Accepted == line_edit->exec() && 
@@ -281,7 +281,8 @@ SeComboBox::SeComboBox(QWidget* parent, const QRect& geometry,
     : QComboBox(parent),
       geometry_(geometry)
 {
-    reparent(parent, Qt::WType_Popup , geometry.topLeft());
+    setParent(parent, Qt::Popup);
+    move(geometry.topLeft());
     setFixedSize(geometry_.size());
 
     connect(new QShortcut(QKeySequence(Qt::Key_Escape), this),
@@ -290,12 +291,12 @@ SeComboBox::SeComboBox(QWidget* parent, const QRect& geometry,
             SLOT(select(const QString&)));
     bool curr_value_exists = false;
     for (uint c = 0; c < valueList.size(); c++) {
-        insertItem(valueList[c]);
+        addItem(valueList[c]);
         if (valueList[c] == currentValue)
             curr_value_exists = true;
     }
     if (!curr_value_exists)
-        insertItem(currentValue);
+        addItem(currentValue);
     setCurrentText(currentValue);
 }
 
@@ -366,7 +367,8 @@ SeLineEdit::SeLineEdit(QWidget* parent, const QRect& geometry,
                        const String& currentValue, int cursorPos) 
     : QLineEdit(currentValue, parent), accepted_(false)
 {
-    reparent(parent, Qt::WType_Popup , geometry.topLeft());
+    setParent(parent, Qt::Popup);
+    move(geometry.topLeft());
     setFixedSize(geometry.size());
 
     connect(new QShortcut(QKeySequence(Qt::Key_Escape), this),

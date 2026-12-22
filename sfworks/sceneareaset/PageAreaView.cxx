@@ -66,7 +66,7 @@ PageAreaView::PageAreaView(const Area* area,
         watermark_->setPen(QPen(QColor(Qt::lightGray)));
         watermark_->setText(sv->watermark());
         watermark_->setZValue(10000000);    // show on top of everything
-        watermark_->rotate(-90);
+        watermark_->setRotation(watermark_->rotation() - 90);
         watermark_->show();
     }
     updateGeometry();

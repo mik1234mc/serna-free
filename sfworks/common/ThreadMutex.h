@@ -43,7 +43,7 @@
 #include "common/common_defs.h"
 #include "common/common_types.h"
 
-#include <QBasicAtomicInt>
+#include <QAtomicInt>
 
 #ifdef MULTI_THREADED
 # ifdef _WIN32

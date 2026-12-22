@@ -23,7 +23,7 @@ INCLUDEPATH +=  \
                 $(CLIB_SRC); \
                 $(top_srcdir)/sfworks; \
 
-USE  = QtCore QtGui QtAssistantClient
+USE  = QtCore QtGui
 
 LIBS += \
            $(CLIB_LIB)/grove \

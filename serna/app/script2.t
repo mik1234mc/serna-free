@@ -63,9 +63,11 @@ SERNA_WRAPPER := $(top_builddir)/serna/bin/serna.sh
 
 $(VARSCRIPT): $(srcdir)/script2.t $(SH_ENV) $(TCSH_ENV) $(SERNA_WRAPPER)
 	@echo $(SETENV) SERNA_DATA_DIR$(EQ)$(top_srcdir)/serna/dist > $@
+#$ DisableOutput() if Config("syspkg") || Config("syspkgonly");
 	@echo $(SETENV) PYTHONHOME$(EQ)'$(THIRD_DIR)/python/install' >> $@
 	@echo $(SETENV) JAVA_HOME$(EQ)'$(JAVA_HOME)' >> $@
 	@echo $(SETENV) QT_PLUGIN_PATH$(EQ)'$(THIRD_DIR)/qt/plugins' >> $@
+#$ EnableOutput() if Config("syspkg") || Config("syspkgonly");
 	@echo $(SETENV) AXF4_HOME$(EQ)/usr/XSLFormatterV4 >> $@
 	@echo $(SETENV) AXF4_ETC_FOLDER$(EQ)'$${AXF4_HOME}/etc' >> $@
 	@echo $(SETENV) AXF4_FONT_CONFIGFILE$(EQ)'$${AXF4_ETC_FOLDER}/font-config.xml' >> $@
@@ -76,7 +78,7 @@ $(VARSCRIPT): $(srcdir)/script2.t $(SH_ENV) $(TCSH_ENV) $(SERNA_WRAPPER)
 	@echo $(SETENV) AXF4_HYPDIC_FOLDER$(EQ)'$${AXF4_ETC_FOLDER}/hyphenation' >> $@
 	@echo $(SETENV) AXF4_DMC_TBLPATH$(EQ)'$${AXF4_HOME}/sdata/base2' >> $@
 	@echo 'test `basename $${SHELL}` = tcsh && source $(TCSH_ENV)' >> $@
-	@echo 'test `basename $${SHELL}` != tcsh && source $(SH_ENV)' >> $@
+	@echo 'test `basename $${SHELL}` != tcsh && . $(SH_ENV)' >> $@
 	chmod 755 $@
 	
 $(SERNA_WRAPPER):

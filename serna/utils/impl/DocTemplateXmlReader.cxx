@@ -207,7 +207,7 @@ XmlReader::XmlReader(const String& filename, bool dt)
         }
     }
     QFileInfo fi(filename);
-    root()->makeDescendant(TEMPLATE_PATH, fi.absFilePath());
+    root()->makeDescendant(TEMPLATE_PATH, fi.absoluteFilePath());
 }
 
 XmlReader::~XmlReader()
@@ -285,10 +285,10 @@ static void process_templates_subdir(PropertyNode* root,
     processed.insert(dirpath);
     QDir pdir(dirpath);
     QString filter(NOTR("*.sdt"));
-    QStringList qsl = pdir.entryList(filter,
+    QStringList qsl = pdir.entryList(QStringList(filter),
         QDir::Files | QDir::Readable, QDir::Name);
     for (QStringList::iterator qit = qsl.begin(); qit != qsl.end(); ++qit)
-        process_template(dirpath, pdir.absFilePath(*qit), root);
+        process_template(dirpath, pdir.absoluteFilePath(*qit), root);
 }
 
 static void process_templates_dir(PropertyNode* root,
@@ -304,7 +304,7 @@ static void process_templates_dir(PropertyNode* root,
         for (; dit != dirs.end(); ++dit) {
             if (dit->fileName() == "." || dit->fileName() == "..")
                 continue;
-            process_templates_subdir(root, dit->absFilePath(), processed);
+            process_templates_subdir(root, dit->absoluteFilePath(), processed);
         }
     }
 }
@@ -383,7 +383,7 @@ bool DocTemplateHolder::findMatched(Common::PropertyNode* putTo,
             int score = 0;
             if (!extGuess.isEmpty() && !filename.isEmpty()) {
                 QRegExp qreg(extGuess);
-                if (qreg.isValid() && qreg.search(filename) >= 0) {
+                if (qreg.isValid() && qreg.indexIn(filename) >= 0) {
                     ++score;
                     DBG(UTILS.DT) << "DTM: " << category->name()
                         << "/" << tmpl->name() << " matched extGuess<"
@@ -392,7 +392,7 @@ bool DocTemplateHolder::findMatched(Common::PropertyNode* putTo,
             }
             if (!guessString.isEmpty() && !doctype.isEmpty()) {
                 QRegExp qreg(guessString);
-                if (qreg.isValid() && qreg.search(doctype) >= 0) {
+                if (qreg.isValid() && qreg.indexIn(doctype) >= 0) {
                     score += 2;
                     score *= 2;
                     DBG(UTILS.DT) << "DTM: " << category->name()
@@ -402,7 +402,7 @@ bool DocTemplateHolder::findMatched(Common::PropertyNode* putTo,
             }
             if (!rootGuess.isEmpty() && !rootElement.isEmpty()) {
                 QRegExp qreg(rootGuess);
-                if (qreg.isValid() && qreg.search(rootElement) >= 0) {
+                if (qreg.isValid() && qreg.indexIn(rootElement) >= 0) {
                     DBG(UTILS.DT) << "DTM: " << category->name()
                         << "/" << tmpl->name() << " matched rootelem-guess<"
                         << rootGuess << ">\n";
@@ -411,7 +411,7 @@ bool DocTemplateHolder::findMatched(Common::PropertyNode* putTo,
             }
             if (!sguess.isEmpty() && !nons_schema.isEmpty()) {
                 QRegExp qreg(sguess);
-                if (qreg.isValid() && qreg.search(nons_schema) >= 0) {
+                if (qreg.isValid() && qreg.indexIn(nons_schema) >= 0) {
                     DBG(UTILS.DT) << "DTM: " << category->name()
                         << "/" << tmpl->name() << " matched nons-schema-guess<"
                         << sguess << ">\n";

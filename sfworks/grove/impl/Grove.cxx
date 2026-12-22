@@ -302,7 +302,7 @@ bool Grove::saveAsXmlString(Common::String& saveTo,
 
 typedef std::map<String, bool> ReadonlyCheckMap;
 
-// returns TRUE if resurce must be read-only
+// returns true if resurce must be read-only
 static bool do_lock_resource(const String& url, const Grove* grove)
 {
     if (grove->groveBuilder()->flags() & GroveBuilder::doLocks)

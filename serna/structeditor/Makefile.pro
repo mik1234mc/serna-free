@@ -40,7 +40,7 @@ LIBS =  \
 sceneareaset:LIBS  += $(CLIB_LIB)/sceneareaset
 canvasareaset:LIBS += $(CLIB_LIB)/canvasareaset
 
-USE              = QtCore QtGui Qt3Support QtXml QtNetwork
+USE              = QtCore QtGui QtXml QtNetwork
 
 HEADERS_PATTERN =   \.h$ \
                     qt/.*\.h$ \

@@ -28,7 +28,7 @@
 ## WARRANTY OF DESIGN, MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
 ## 
 from SernaApi import *
-from PyQt4.QtGui import QDialog
+from PyQt5.QtWidgets import QDialog
 
 Ui_InsertAddressDialog, DialogBase = \
     load_qt_uitype(__file__, "InsertAddressDialog.ui")
@@ -75,10 +75,10 @@ class InsertAddress(DocumentPlugin):
                 # We get the text value of the node by evaluating its
                 # XPath string value. Note, that the next expression
                 # is evaluated with the current node as context node.
-                line_edit = getattr(dialog, unicode(i.nodeName()) + "LineEdit")
+                line_edit = getattr(dialog, str(i.nodeName()) + "LineEdit")
                 if line_edit:
                     text = XpathExpr("string()").eval(i).getString()
-                    line_edit.setText(unicode(text))
+                    line_edit.setText(str(text))
         
         if QDialog.Accepted == dialog.exec_():
             self.acceptAddress(dialog)
@@ -103,7 +103,7 @@ class InsertAddress(DocumentPlugin):
         fragment.appendChild(address_element)
 
         for i in address:
-            text = unicode(getattr(dialog, i + "LineEdit").text())
+            text = str(getattr(dialog, i + "LineEdit").text())
             address_child = GroveElement(i)
             if len(text):
                 address_child.appendChild(GroveText(text))

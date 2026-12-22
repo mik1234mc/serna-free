@@ -43,16 +43,16 @@ revRegex = re.compile(r'r(?P<rev>\d+).*')
 
 def main(args):
     if len(args) == 1:
-        print usage
+        print(usage)
         return 1
 
     for path in args[1:]:
         entry = client.info(path)
         if entry == None:
-            print "Entry: ", path, " is not under SVN control"
+            print(("Entry: ", path, " is not under SVN control"))
             continue
         url = entry.url
-        print "URL:", url
+        print(("URL:", url))
 
         # The following portion is a workaround some pysvn bug
         # that does not want to fetch old revisions of PNG files
@@ -68,16 +68,16 @@ def main(args):
         #revisions = [i["revision"] for i in client.log(url)]
 
         if len(revisions) == 0:
-            print "File has no revisions"
+            print("File has no revisions")
             return 1
 
-        print "Previous Revisions:", len(revisions) - 1
+        print(("Previous Revisions:", len(revisions) - 1))
         url_basename = os.path.basename(url)
 
         for r in revisions[:-1]:
             filename = "r_" + str(r.number) + "_" + url_basename
-            print "Writing", filename
-            print "REV", client.update(url_basename, False, r).number
+            print(("Writing", filename))
+            print(("REV", client.update(url_basename, False, r).number))
             if os.path.exists(url_basename):
                 os.rename(url_basename, filename)
         client.update(url_basename, False)

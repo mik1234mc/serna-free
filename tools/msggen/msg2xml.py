@@ -34,7 +34,7 @@
 import sys, string, os
 
 def usage():
-    print >> sys.stderr, "Usage: " + sys.argv[0] + " source.msg"
+    print("Usage: " + sys.argv[0] + " source.msg", file=sys.stderr)
     sys.exit(-1)
 
 subst = [('&', "&amp;"),('"', "&quot;"),("'", "&apos;"),('<', "&lt;"),('>', "&gt;")]
@@ -42,31 +42,31 @@ msg_id = 0
 comment = None
 
 if len( sys.argv) < 2:
-	usage()
+        usage()
 if not os.access( sys.argv[1], os.F_OK | os.R_OK):
-	print >> sys.stderr, sys.argv[1], "is not readable or doesn't exist"
-	usage()
+        print(sys.argv[1], "is not readable or doesn't exist", file=sys.stderr)
+        usage()
 
 try:
     module_name = os.path.splitext( os.path.split( sys.argv[1])[1])[0]
-    sys.stdout = open( module_name + ".xml", "w+")
+    sys.stdout = open( module_name + ".xml", "w+", encoding="utf-8")
 
-    print '<?xml version="1.0"?>'
+    print('<?xml version="1.0"?>')
 
-    for line in open( sys.argv[1], "r").readlines():
+    for line in open( sys.argv[1], "r", encoding="utf-8").readlines():
         line = line.rstrip()
         if line[0] == '#':
             if comment is None:
-                print "<!--"
+                print("<!--")
                 comment = 1
-            print line[1:]
+            print(line[1:])
             continue
         elif not comment is None:
             comment = None
-            print "-->"
+            print("-->")
             
         if line[0] in string.digits:
-            print '<messages moduleId="' + line + '" module="' + module_name + '">'
+            print('<messages moduleId="' + line + '" module="' + module_name + '">')
             continue
 
         msg_name, msg_text = line.split(None, 1)
@@ -74,12 +74,12 @@ try:
             msg_text = msg_text.replace( rep, sub);
 
         msg_id += 1
-        print "\t",     '<message id="' + str(msg_id) + '" textid="' + msg_name + '">'
-        print "\t\t",   '<text lang="EN">'
-        print "\t\t\t", msg_text
-        print "\t\t",   '</text>'
-        print "\t",     '</message>'
+        print("\t",     '<message id="' + str(msg_id) + '" textid="' + msg_name + '">')
+        print("\t\t",   '<text lang="EN">')
+        print("\t\t\t", msg_text)
+        print("\t\t",   '</text>')
+        print("\t",     '</message>')
 
-    print '</messages>'
+    print('</messages>')
 except:
-	raise
+        raise

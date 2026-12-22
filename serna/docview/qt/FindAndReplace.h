@@ -138,7 +138,7 @@ public:
 
     TAB* currentTab() const
     {
-        return static_cast<TAB*>(tabWidget_->currentPage());
+        return static_cast<TAB*>(tabWidget_->currentWidget());
     }
     virtual void    grabFocus()
     {
@@ -149,12 +149,12 @@ public:
     }
     void showPage(int idx)
     {
-        tabWidget_->showPage(tabWidget_->page(idx));
+        tabWidget_->setCurrentWidget(tabWidget_->widget(idx));
         currentTab()->findLineEdit_->setFocus();
     }
     virtual void    focusStateChanged(bool v)
     {
-        static_cast<TAB*>(tabWidget_->currentPage())->setFocusState(v);
+        static_cast<TAB*>(tabWidget_->currentWidget())->setFocusState(v);
     }
     virtual void modeChanged(int i)
     {
@@ -163,7 +163,7 @@ public:
         finder_->findProps()->
             makeDescendant(Find::SEARCH_TYPE)->
                 setString(Find::find_mode_names[i]);
-        currentTab()->searchIn_->setCurrentItem(i);
+        currentTab()->searchIn_->setCurrentIndex(i);
         if (Find::is_matchcase_disabled(Find::find_mode_names[i])) {
             currentTab()->matchCase_->setEnabled(false);
             finder_->findProps()->makeDescendant(Find::MATCH_CASE)->
@@ -174,16 +174,16 @@ public:
     virtual void tabChanged()
     {
         focusStateChanged(true);
-        bool isReplace = !!tabWidget_->currentPageIndex();
+        bool isReplace = !!tabWidget_->currentIndex();
         int idx = isReplace ?
-            findTab_->searchIn_->currentItem() :
-            replaceTab_->searchIn_->currentItem();
+            findTab_->searchIn_->currentIndex() :
+            replaceTab_->searchIn_->currentIndex();
         if (isReplace && idx >= replaceTab_->searchIn_->count())
             idx = 0;
         if (finder_->findProps())
             finder_->findProps()->makeDescendant
                 (Find::REPLACE_MODE)->setBool(isReplace);
-        if (!firstShow_ && currentTab()->searchIn_->currentItem() != idx)
+        if (!firstShow_ && currentTab()->searchIn_->currentIndex() != idx)
             modeChanged(idx);
         firstShow_ = 0;
     }

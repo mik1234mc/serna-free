@@ -258,7 +258,7 @@ bool List::validate(Schema* schema, const GroveLib::Node* o,
     }
 
     bool valid = false;
-    QStringList list = QStringList::split(' ', source.qstring());
+    QStringList list = source.qstring().split(' ', Qt::SkipEmptyParts);
 
     for (uint i = 0; i < list.count(); i++) {
         String token = getTrimmed(schema, o, list[i]);

@@ -95,7 +95,7 @@ static void set_qt_property(QAction* act, const PropertyNode* pn)
 {
     if (pn->name().left(3) != NOTR("qt:"))
         return;
-    act->setProperty(QString(pn->name().mid(3)), 
+    act->setProperty(QString(pn->name().mid(3)).toLatin1().constData(), 
         QVariant(QString(pn->getString())));
 }
 

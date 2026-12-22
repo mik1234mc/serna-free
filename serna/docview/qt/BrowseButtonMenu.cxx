@@ -78,11 +78,12 @@ BrowseButtonMenu::BrowseButtonMenu(SernaDoc* doc,
         connect(browseMenu_, SIGNAL(triggered(QAction*)),
             this, SLOT(browse(QAction*)));
         if (button->inherits(NOTR("QPushButton"))) {
-            static_cast<QPushButton*>(button)->setPopup(browseMenu_);
+            static_cast<QPushButton*>(button)->setMenu(browseMenu_);
         }
         else if (button->inherits(NOTR("QToolButton"))) {
-            static_cast<QToolButton*>(button)->setPopup(browseMenu_);
-            static_cast<QToolButton*>(button)->setPopupDelay(0);
+            static_cast<QToolButton*>(button)->setMenu(browseMenu_);
+            static_cast<QToolButton*>(button)->setPopupMode(
+                QToolButton::InstantPopup);
         }
     } else
         connect(button_, SIGNAL(clicked()), this, SLOT(browse()));
@@ -101,7 +102,7 @@ void BrowseButtonMenu::selectUrl(const String& url)
 
 void BrowseButtonMenu::browse()
 {
-    if (!browseMenu_.isNull() && 0 != browseMenu_->count()) {
+    if (!browseMenu_.isNull() && !browseMenu_->actions().isEmpty()) {
         QAction* action = browseMenu_->defaultAction();
         if (action) 
             return browse(action);

@@ -76,7 +76,7 @@ void QtSyntaxHighlighter::highlightBlock(const QString& text)
     if (1 == endStateOfLastPara)
         cur_ = &tagContent_;
     else if (2 == endStateOfLastPara) {
-        int comment_end = text.find("-->", 0);
+        int comment_end = text.indexOf("-->", 0);
         if (0 > comment_end) {
             set_format(0, text.length(), comment_);
             RET(2);
@@ -86,7 +86,7 @@ void QtSyntaxHighlighter::highlightBlock(const QString& text)
         from = comment_end + 3;
     }
     else if (3 == endStateOfLastPara) {
-        int pi_end = text.find("?>", 0);
+        int pi_end = text.indexOf("?>", 0);
         if (0 > pi_end) {
             set_format(0, text.length(), pi_);
             RET(3);
@@ -96,7 +96,7 @@ void QtSyntaxHighlighter::highlightBlock(const QString& text)
         from = pi_end + 2;
     }
     else if (4 == endStateOfLastPara) {
-        int prolog_end = text.find(PROLOG_CLOSE_SYMBOL, 0);
+        int prolog_end = text.indexOf(PROLOG_CLOSE_SYMBOL, 0);
         if (0 > prolog_end) {
             set_format(0, text.length(), prolog_);
             RET(4);
@@ -119,7 +119,7 @@ void QtSyntaxHighlighter::highlightBlock(const QString& text)
             }
             else if (i + 3 < length && "<!--" == text.mid(i,4)) {
                 cur_ = &comment_;
-                int comment_end = text.find("-->", i);
+                int comment_end = text.indexOf("-->", i);
                 if (0 > comment_end) {
                     set_format(i, text.length(), comment_);
                     RET(2);
@@ -131,7 +131,7 @@ void QtSyntaxHighlighter::highlightBlock(const QString& text)
             }
             else if (i + 1 < length && "<?" == text.mid(i,2)) {
                 cur_ = &pi_;
-                int pi_end = text.find("?>", i);
+                int pi_end = text.indexOf("?>", i);
                 if (0 > pi_end) {
                     set_format(i, text.length(), pi_);
                     RET(3);
@@ -143,11 +143,11 @@ void QtSyntaxHighlighter::highlightBlock(const QString& text)
             }
             else if (i + 8 < length && NOTR("<!DOCTYPE") == text.mid(i,9)) {
                 cur_ = &prolog_;
-                if (0 <= text.find("[", i))
+                if (0 <= text.indexOf("[", i))
                     PROLOG_CLOSE_SYMBOL = "]>";
                 else
                     PROLOG_CLOSE_SYMBOL = ">";
-                int prolog_end = text.find(PROLOG_CLOSE_SYMBOL, i);
+                int prolog_end = text.indexOf(PROLOG_CLOSE_SYMBOL, i);
                 if (0 > prolog_end) {
                     set_format(i, text.length(), prolog_);
                     RET(4);

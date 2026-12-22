@@ -263,7 +263,7 @@ DocumentLookWidget::DocumentLookWidget(PropertyNode* prop)
         color_map->appendChild(default_prop.pointer());
         new NsColorItem(namespaceListView_, default_prop.pointer());
     }
-    namespaceListView_->header()->setResizeMode(QHeaderView::Stretch);
+    namespaceListView_->header()->setSectionResizeMode(QHeaderView::Stretch);
 }
 
 void  DocumentLookWidget::on_addUriButton__clicked()
@@ -330,7 +330,7 @@ void DocumentLookWidget::on_namespaceListView__itemSelectionChanged()
 void DocumentLookWidget::on_chooseColorEven__clicked()
 {
     QColor color = QColorDialog::getColor(
-        colorEven_->paletteBackgroundColor(),this, NOTR("color dialog"));
+        colorEven_->palette().color(colorEven_->backgroundRole()), this);
     if (color.isValid())
         prop_->makeDescendant(DocLook::EVEN_COLOR)->setString(
             color_str(color));
@@ -339,7 +339,7 @@ void DocumentLookWidget::on_chooseColorEven__clicked()
 void DocumentLookWidget::on_chooseColorOdd__clicked()
 {
     QColor color = QColorDialog::getColor
-        (colorOdd_->paletteBackgroundColor(), this, NOTR("color dialog"));
+        (colorOdd_->palette().color(colorOdd_->backgroundRole()), this);
     if (color.isValid())
         prop_->makeDescendant(DocLook::ODD_COLOR)->setString(color_str(color));
 }

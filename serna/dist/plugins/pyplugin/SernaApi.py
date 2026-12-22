@@ -27,16 +27,49 @@
 ## This file is provided AS IS with NO WARRANTY OF ANY KIND, INCLUDING THE
 ## WARRANTY OF DESIGN, MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
 ## 
+import  sys
+import  os
+
+def _prefer_distribution_pyqt5():
+    """SernaApiCore and PyQt5 must use the same Qt libraries as Serna
+    itself. PyQt5 wheels installed with pip (into ~/.local or
+    /usr/local) bundle their own Qt build and cannot be loaded into
+    Serna, so the PyQt5 of the Linux distribution is preferred."""
+    if not sys.platform.startswith("linux"):
+        return
+    distdir = "/usr/lib/python3/dist-packages"
+    if not os.path.isdir(os.path.join(distdir, "PyQt5")):
+        return
+    import site
+    usersite = getattr(site, "USER_SITE", None)
+    if usersite in sys.path:
+        sys.path.remove(usersite)
+    if distdir in sys.path:
+        sys.path.remove(distdir)
+    # before /usr/local/lib/python3.X/dist-packages and the like, but
+    # after the plugin directories and the standard library
+    pos = len(sys.path)
+    for i, p in enumerate(sys.path):
+        if p.rstrip("/").endswith("-packages"):
+            pos = i
+            break
+    sys.path.insert(pos, distdir)
+
+_prefer_distribution_pyqt5()
+
 import  SernaApiCore
 from    SernaApiCore    import *
-import  sys, sip
+try:
+    from PyQt5 import sip
+except ImportError:
+    import sip
 
 def plugin_path(plugin, path = None):
     tdir = Url(plugin.sernaDoc().getDsi().getSafeProperty("template-path").\
         getString()).upperUrl().asString()
     if path == None:
         return tdir
-    return unicode(Url(tdir).combineDir2Path(Url(path)).asString()) 
+    return str(Url(tdir).combineDir2Path(Url(path)).asString()) 
 
 #
 # This class redirects Python stdout/stderr to the temporary section
@@ -66,14 +99,14 @@ if sys.stderr == sys.__stderr__:
 
 # Qt ui utilities
 
-import  PyQt4, PyQt4.uic
+import  PyQt5, PyQt5.uic
 
 def load_qt_uitype(base_path, ui_path):
-    path = unicode(Url(base_path).combinePath2Path(Url(ui_path)).asString())
-    return PyQt4.uic.loadUiType(path)
+    path = str(Url(base_path).combinePath2Path(Url(ui_path)).asString())
+    return PyQt5.uic.loadUiType(path)
 
 build_ui_widget = load_qt_uitype
 
 def load_qt_widget(base_path, ui_path, baseinstance = None):
-    path = unicode(Url(base_path).combinePath2Path(Url(ui_path)).asString())
-    return PyQt4.uic.loadUi(path, baseinstance)
+    path = str(Url(base_path).combinePath2Path(Url(ui_path)).asString())
+    return PyQt5.uic.loadUi(path, baseinstance)

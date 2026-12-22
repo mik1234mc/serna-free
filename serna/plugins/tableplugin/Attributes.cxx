@@ -86,7 +86,7 @@ static void insert_separator(TablePlugin* plugin, const String& batchName,
     TableAttrsBatchCommand* batch = new TableAttrsBatchCommand(plugin);
     batch->setInfo(batchName);
     GroveCommandEventData gcmd(batch);
-    QStringList values = QStringList::split(',', valueList);
+    QStringList values = QString(valueList).split(',', Qt::SkipEmptyParts);
     Element* elem = static_cast<Element*>(node);
     Attr* attr = elem->attrs().getAttribute(attrName);
     bool executed = false;
@@ -156,8 +156,8 @@ void TableFrameAll::execute()
     String val = NOTR("all");
     String fvals = frame_values(plugin());
     if (!fvals.isEmpty()) {
-        QStringList lst = QStringList::split(',', fvals);
-        val = lst[0].stripWhiteSpace();
+        QStringList lst = QString(fvals).split(',', Qt::SkipEmptyParts);
+        val = lst[0].trimmed();
     }
     insert_separator(plugin(), QT_TRANSLATE_NOOP("GroveEditor",
         "Set Table Frame: All"),
@@ -169,8 +169,8 @@ void TableFrameBottom::execute()
     String val = NOTR("bottom");
     String fvals = frame_values(plugin());
     if (!fvals.isEmpty()) {
-        QStringList lst = QStringList::split(',', fvals);
-        val = lst[1].stripWhiteSpace();
+        QStringList lst = QString(fvals).split(',', Qt::SkipEmptyParts);
+        val = lst[1].trimmed();
     }
     insert_separator(plugin(), QT_TRANSLATE_NOOP("GroveEditor",
         "Set Table Frame: Bottom"), table_name(plugin()), 
@@ -181,8 +181,8 @@ void TableFrameNone::execute()
     String val = NOTR("none");
     String fvals = frame_values(plugin());
     if (!fvals.isEmpty()) {
-        QStringList lst = QStringList::split(',', fvals);
-        val = lst[5].stripWhiteSpace();
+        QStringList lst = QString(fvals).split(',', Qt::SkipEmptyParts);
+        val = lst[5].trimmed();
     }
     if (!border_name(plugin()).isEmpty()) {
         insert_separator(plugin(), QT_TRANSLATE_NOOP("GroveEditor",
@@ -199,8 +199,8 @@ void TableFrameSides::execute()
     String val = NOTR("sides");
     String fvals = frame_values(plugin());
     if (!fvals.isEmpty()) {
-        QStringList lst = QStringList::split(',', fvals);
-        val = lst[2].stripWhiteSpace();
+        QStringList lst = QString(fvals).split(',', Qt::SkipEmptyParts);
+        val = lst[2].trimmed();
     }
     insert_separator(plugin(), QT_TRANSLATE_NOOP("GroveEditor",
         "Set Table Frame: Sides"), table_name(plugin()),
@@ -211,8 +211,8 @@ void TableFrameTop::execute()
     String val = NOTR("top");
     String fvals = frame_values(plugin());
     if (!fvals.isEmpty()) {
-        QStringList lst = QStringList::split(',', fvals);
-        val = lst[3].stripWhiteSpace();
+        QStringList lst = QString(fvals).split(',', Qt::SkipEmptyParts);
+        val = lst[3].trimmed();
     }
     insert_separator(plugin(), QT_TRANSLATE_NOOP("GroveEditor",
         "Set Table Frame: Top"), table_name(plugin()),
@@ -223,8 +223,8 @@ void TableFrameTopBot::execute()
     String val = NOTR("topbot");
     String fvals = frame_values(plugin());
     if (!fvals.isEmpty()) {
-        QStringList lst = QStringList::split(',', fvals);
-        val = lst[4].stripWhiteSpace();
+        QStringList lst = QString(fvals).split(',', Qt::SkipEmptyParts);
+        val = lst[4].trimmed();
     }
     insert_separator(plugin(), QT_TRANSLATE_NOOP("GroveEditor",
         "Set Table Frame: Top and Bottom"), table_name(plugin()),

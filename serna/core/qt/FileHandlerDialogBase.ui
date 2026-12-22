@@ -16,8 +16,8 @@
       <string>File Handler</string>
     </property>
     <layout class="QGridLayout" >
-      <property name="resizeMode" >
-        <enum>Fixed</enum>
+      <property name="sizeConstraint" >
+        <enum>QLayout::SetFixedSize</enum>
       </property>
       <item row="2" column="2" >
         <spacer name="spacer2" >

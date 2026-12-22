@@ -72,7 +72,7 @@ public:
         : head_(p) {}
     ~SList() { clear(); }
 
-    /// Returns TRUE if list is empty
+    /// Returns true if list is empty
     bool  isEmpty() const { return !head_; }
 
     /// Pushes new element in front of the list

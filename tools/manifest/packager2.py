@@ -36,19 +36,19 @@ class NotFoundError(Exception):
     def file(self): return self.file_
 
 def usage():
-    print >> sys.stderr, """
+    print("""
 usage: %s -m <manifest> -n <package_name> {-v name=value}* -V <version> -d <distdir> [-N]
 -m filename        Manifest file name
 -n name            Package name
 -V version         Package version
 -v variable=value  List of variables
 -d dir             Dist directory (dist by default)
--N                 Do not pack tgz""" % (sys.argv[0])
+-N                 Do not pack tgz""" % (sys.argv[0]), file=sys.stderr)
     sys.exit(1)
     
 def mkdirp(dirs):
     for d in dirs:
-        try: os.makedirs(d, 0755)
+        try: os.makedirs(d, 0o755)
         except: pass
         
 def copy_items(pairs, mode, update=False):
@@ -65,7 +65,7 @@ def copy_items(pairs, mode, update=False):
     return dstfiles
         
 def is_source_present(items):
-    for src in items.get_programs().values() + items.get_data().values():
+    for src in list(items.get_programs().values()) + list(items.get_data().values()):
         srcfp = os.path.join(src['srcdir'], src['src'])
         if (not os.access(srcfp, os.R_OK)):
             raise NotFoundError(src)
@@ -80,10 +80,10 @@ def copy(items, var, update=False):
     mkdirp(items.get_destdirs())
 
     progs = items.get_programs()
-    dstfiles = copy_items(progs.items(), 0755, update)
+    dstfiles = copy_items(list(progs.items()), 0o755, update)
     
     data = items.get_data()
-    dstfiles += copy_items(data.items(), 0644, update)
+    dstfiles += copy_items(list(data.items()), 0o644, update)
     return dstfiles
         
 def pack(var):
@@ -95,7 +95,7 @@ def pack(var):
     cwd = os.getcwd()
     os.chdir(dstdir)
     cmd = "tar -czf %s --exclude %s *" % (pkg, pkg)
-    print cmd
+    print(cmd)
     os.system(cmd)
     os.chdir(cwd)
     
@@ -135,9 +135,9 @@ try:
         else:
             usage()
             
-    for k in var.keys():
+    for k in list(var.keys()):
         if (var[k] is None):
-            print >> sys.stderr, "You must specify", k, "variable"
+            print("You must specify", k, "variable", file=sys.stderr)
             usage()
 
     items.add_variable("inst_prefix=" + var["distdir"])
@@ -147,9 +147,9 @@ try:
         if dstfiles:
             dstfiles.sort()
             dst_manifest_fobj = open(destination_manifest, "wb")
-            print >> dst_manifest_fobj, '\n'.join(dstfiles)
+            print('\n'.join(dstfiles), file=dst_manifest_fobj)
         else:
-            print >> sys.stderr, "List of copied files is empty"
+            print("List of copied files is empty", file=sys.stderr)
             sys.exit(-1)
 
     pack(var)
@@ -158,8 +158,8 @@ try:
 except getopt.GetoptError:
     usage()
     pass
-except NotFoundError, e:
-    print >> sys.stderr, "Source file %s not found" % (e.file())
+except NotFoundError as e:
+    print("Source file %s not found" % (e.file()), file=sys.stderr)
     pass
 
 sys.exit(1)

@@ -79,13 +79,10 @@ dynamic:LIBS += \
 USE     =   \
             QtGui \
             QtCore \
-            Qt3Support \
             QtXml \
             QtNetwork \
             QtSvg \
             QtSql \
-            QtWebKit \
-            QtAssistantClient \
             sp \
             qtpropertybrowser \
             qtsingleapplication \
@@ -125,7 +122,6 @@ release:LIBS =  \
 #kdexecutor:LIBS +=$(THIRD_DIR)/lib/kdexecutor
 
 unix:LIBS    += $$RTLIBS
-unix:LIBS    += -lqscintilla2
 
 SOURCES_PATTERN *= .cxx$
 win32:SOURCES_PATTERN *= win32/\.cxx$

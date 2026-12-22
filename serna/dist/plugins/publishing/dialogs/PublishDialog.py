@@ -29,9 +29,9 @@
 ## 
 import os, sys
 
-from ui             import build_ui_widgets
-from PyQt4.QtCore   import Qt, QFileInfo
-from PyQt4.QtGui    import QApplication, QMessageBox, QFileDialog
+from .ui             import build_ui_widgets
+from PyQt5.QtCore   import Qt, QFileInfo
+from PyQt5.QtWidgets import QApplication, QMessageBox, QFileDialog
 from utils          import dump_ptree
 
 from dialogs.ProgressDialog import ProgressDialog
@@ -67,7 +67,7 @@ class PublishDialog(Ui_PublishDialog, DialogBase):
         sernaDoc = self._plugin.sernaDoc()
         dsi = sernaDoc.getDsi()
         srcPath = dsi.getProperty("doc-src").getString()
-        return unicode(QFileInfo(unicode(srcPath)).absoluteFilePath())
+        return str(QFileInfo(str(srcPath)).absoluteFilePath())
 
     def showDialog(self):
 
@@ -85,7 +85,7 @@ class PublishDialog(Ui_PublishDialog, DialogBase):
         curIdx = self.outputTypeCombo_.currentIndex()
         if -1 != curIdx:
             publisher = None
-            curTag = unicode(self.outputTypeCombo_.itemText(curIdx))
+            curTag = str(self.outputTypeCombo_.itemText(curIdx))
             if curTag in self._publishers:
                 return self._publishers[curTag]
             try:
@@ -105,11 +105,11 @@ class PublishDialog(Ui_PublishDialog, DialogBase):
             ext = '.out'
         elif not ext.startswith('.'):
             ext = '.' + ext
-        filepath = u"%s%s" % (name, ext)
+        filepath = "%s%s" % (name, ext)
         if not os.access(os.path.dirname(filepath), os.W_OK):
             fname = os.path.basename(name)
             home_path = os.environ.get('HOME')
-            filepath = os.path.join(home_path, unicode(fname))
+            filepath = os.path.join(home_path, str(fname))
             filepath += ext
         if os.path.exists(filepath):
             os.unlink(filepath)
@@ -136,7 +136,7 @@ class PublishDialog(Ui_PublishDialog, DialogBase):
         if not released:
             return
         curPublisher = self._getPublisher()
-        outFile = unicode(self.outputFileEdit_.text())
+        outFile = str(self.outputFileEdit_.text())
         progressDialog = ProgressDialog(curPublisher, self._plugin, self)
         result = progressDialog.publish(self._dsi, outFile)
 
@@ -166,9 +166,9 @@ class PublishDialog(Ui_PublishDialog, DialogBase):
                 inscription = '%s Files' % ext.upper()
             if not ext.startswith('.'):
                 ext = '.' + ext
-            extFilter = u"%s (*%s)" % (inscription, ext)
+            extFilter = "%s (*%s)" % (inscription, ext)
             filters.append(extFilter)
-        filters.append(u"All Files (*)")
+        filters.append("All Files (*)")
 
         outputFile = self.outputFileEdit_.text()
         if not outputFile:
@@ -176,7 +176,7 @@ class PublishDialog(Ui_PublishDialog, DialogBase):
         outputFile = QFileDialog.getSaveFileName(self,
                                                  "Choose output file",
                                                  outputFile,
-                                                 ';;'.join(filters))
+                                                 ';;'.join(filters))[0]
         if outputFile:
             self.outputFileEdit_.setText(outputFile)
 

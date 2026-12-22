@@ -30,7 +30,7 @@ GroveNode   operator[](int);
         else {
             for (unsigned int i = 0; i < sipCpp->size(); ++i) {
                 PyObject* inst = sipBuildResult(&sipIsErr, "N",
-                    new GroveNode((*sipCpp)[i].getRep()), sipClass_GroveNode); 
+                    new GroveNode((*sipCpp)[i].getRep()), sipType_GroveNode, NULL); 
                 PyList_SetItem(sipRes, i, inst);
             }
         }
@@ -96,7 +96,7 @@ XpathValue   operator[](int);
             for (unsigned int i = 0; i < sipCpp->size(); ++i) {
                 PyObject* inst = sipBuildResult(&sipIsErr, "N",
                     new XpathValue((*sipCpp)[i].getRep()), 
-                        sipClass_XpathValue); 
+                        sipType_XpathValue, NULL); 
                 PyList_SetItem(sipRes, i, inst);
             }
         }

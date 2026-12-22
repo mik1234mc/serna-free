@@ -93,13 +93,13 @@ void QtRootElementDialog::fillNameCombobox(bool showAll)
     const PropertyNode* node = get_first_elem(p_);
     for(; node; node = node->nextSibling()) {
         if (showAll || rootElems_.isEmpty()) {
-            nameComboBox_->insertItem(node->name());
+            nameComboBox_->addItem(node->name());
             continue;
         }
         COMMON_NS::StringTokenizer st(rootElems_);
         while (st) {
             if (st.next() == node->name()) {
-                nameComboBox_->insertItem(node->name());
+                nameComboBox_->addItem(node->name());
                 break;
             }
         }

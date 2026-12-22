@@ -106,18 +106,14 @@ static void add_path(QString textToAdd, PropertyNode* ptn)
 
 void XmlCatalogsWidget::on_addCatalogsButton__clicked()
 {
-    QStringList tmp(QFileDialog::getOpenFileNames(
-                        tr("All files (*)"), QString::null, this,
-                        tr("add catalog dialog"), tr("Choose catalog(s)")));
+    QStringList tmp(QFileDialog::getOpenFileNames(this, tr("Choose catalog(s)"), QString(), tr("All files (*)")));
     QString catalogs(tmp.join(QChar(PathName::PATH_SEP)));
     add_path(catalogs, props_->makeDescendant(XmlCatalogs::CAT_PATH));
 }
 
 void XmlCatalogsWidget::on_addDtdPathButton__clicked()
 {
-    QString dp(QFileDialog::getExistingDirectory(
-                   QString::null, this, tr("add dtd path dialog"),
-                   tr("Choose DTD path to add")));
+    QString dp(QFileDialog::getExistingDirectory(this, tr("Choose DTD path to add"), QString::null));
     add_path(dp, props_->makeDescendant(XmlCatalogs::DTD_PATH));
 }
 

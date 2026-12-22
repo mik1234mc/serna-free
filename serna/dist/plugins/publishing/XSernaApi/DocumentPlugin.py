@@ -28,8 +28,8 @@
 ## WARRANTY OF DESIGN, MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
 ## 
 from utils import Value, dump_ptree
-from PropertyNode import *
-from SernaDoc import *
+from .PropertyNode import *
+from .SernaDoc import *
 
 class DocumentPlugin(Value):
     def __init__(self, sernaDoc, props):
@@ -45,8 +45,8 @@ class DocumentPlugin(Value):
         pass
 
     def executeCommandEvent(self, eventName, property):
-        print "Got command event '%s'" % eventName
+        print("Got command event '%s'" % eventName)
         if property:
-            print "  With property:"
+            print("  With property:")
             dump_ptree(property, 4)
 

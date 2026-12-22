@@ -81,7 +81,7 @@ public:
     virtual CommandFlags flags() const;
 
     /// Executes command and adds to BatchCommand. If command execution
-    /// fails, then FALSE is returned.
+    /// fails, then false is returned.
     bool            executeAndAdd(const Command& command,
                                   bool refuseNull = true);
 

@@ -206,7 +206,7 @@ public:
     /// Otherwise returns the character itself.
     Char        upper() const;
 
-    /// Returns TRUE if the character is a mirrored character (should be 
+    /// Returns true if the character is a mirrored character (should be 
     /// reversed if the text direction is reversed).
     bool        mirrored() const;
 
@@ -227,36 +227,36 @@ public:
     /// Same as latin1()
     operator char() const { return latin1(); }
 
-    /// Returns TRUE if the character is the Unicode character 
-    /// 0x0000 (ASCII NUL). Otherwise returns FALSE.
+    /// Returns true if the character is the Unicode character 
+    /// 0x0000 (ASCII NUL). Otherwise returns false.
     bool isNull() const { return !ucs_; }
 
-    /// Returns TRUE if the character is a printable character. 
-    /// Otherwise returns FALSE.
+    /// Returns true if the character is a printable character. 
+    /// Otherwise returns false.
     bool isPrint() const;
 
-    /// Returns TRUE if the character is a punctuation mark.
+    /// Returns true if the character is a punctuation mark.
     bool isPunct() const;
 
-    /// Returns TRUE if the character is a separator character.
+    /// Returns true if the character is a separator character.
     bool isSpace() const;
 
-    /// Returns TRUE if the character is a mark.
+    /// Returns true if the character is a mark.
     bool isMark() const;
 
-    /// Returns TRUE if the character is a letter.
+    /// Returns true if the character is a letter.
     bool isLetter() const;
 
-    /// Returns TRUE if the character is a number.
+    /// Returns true if the character is a number.
     bool isNumber() const;
 
-    /// Returns TRUE if the character is a letter or number.
+    /// Returns true if the character is a letter or number.
     bool isLetterOrNumber() const;
 
-    /// Returns TRUE if the character is a decimal digit.
+    /// Returns true if the character is a decimal digit.
     bool isDigit() const;
 
-    /// Returns TRUE if the character is a symbol (Symbol_* categories).
+    /// Returns true if the character is a symbol (Symbol_* categories).
     bool isSymbol() const;
 
     /// Returns the cell (least significant byte) of the Unicode character.
@@ -265,25 +265,25 @@ public:
     /// Returns the row (most significant byte) of the Unicode character.
     unsigned char row() const { return ((unsigned char) (ucs_ >> 8) & 0xff); }
 
-    ///  Returns TRUE if the compared are the same Unicode characte
+    ///  Returns true if the compared are the same Unicode characte
     bool operator==(Char ch) const { return ch.ucs_ == ucs_; }
 
-    /// Returns TRUE if the compared are not the same Unicode character.
+    /// Returns true if the compared are not the same Unicode character.
     bool operator!=(Char ch) const { return !(*this == ch); }
 
-    /// Returns TRUE if the numeric Unicode value of the left is less than 
+    /// Returns true if the numeric Unicode value of the left is less than 
     /// that of the right or they are the same Unicode character
     bool operator<=(Char ch) const { return ucs_ <= ch.ucs_; }
 
-    /// Returns TRUE if the numeric Unicode value of the left is greater than 
+    /// Returns true if the numeric Unicode value of the left is greater than 
     /// that of the right or they are the same Unicode character
     bool operator>=(Char ch) const { return ucs_ >= ch.ucs_; }
 
-    /// Returns TRUE if the numeric Unicode value of the left is less than 
+    /// Returns true if the numeric Unicode value of the left is less than 
     /// that of the right.
     bool operator<(Char ch) const { return ucs_ < ch.ucs_; }
 
-    /// Returns TRUE if the numeric Unicode value of the left is greater than 
+    /// Returns true if the numeric Unicode value of the left is greater than 
     /// that of the right.
     bool operator>(Char ch) const { return ucs_ > ch.ucs_; }
 

@@ -65,7 +65,7 @@ void main()
         h[0] = (HANDLE)_beginthreadex( NULL, 0, &Bounce, (void*) &s1, 0, &tId);
         h[1] = (HANDLE)_beginthreadex( NULL, 0, &Bounce, (void*) &s2, 0, &tId);
 
-        WaitForMultipleObjects(2, h, TRUE, INFINITE);
+        WaitForMultipleObjects(2, h, true, INFINITE);
     }
 
     std::cout << "PASSED" << std::endl;

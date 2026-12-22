@@ -34,8 +34,38 @@
 #include <QWidget>
 #include <QGridLayout>
 #include <QVBoxLayout>
+#include <QEvent>
+#include <QChildEvent>
+#include <QPointer>
 
 using namespace Common;
+
+namespace {
+
+// Replacement for the Qt 3 QLayout::setAutoAdd(): adds the child widgets
+// of the layout's parent widget to the layout as they are created.
+class LayoutAutoAdder : public QObject {
+public:
+    LayoutAutoAdder(QWidget* widget, QLayout* layout)
+        : QObject(layout), layout_(layout)
+    {
+        widget->installEventFilter(this);
+    }
+    virtual bool eventFilter(QObject*, QEvent* e)
+    {
+        if (e->type() == QEvent::ChildPolished && layout_) {
+            QWidget* w = qobject_cast<QWidget*>(
+                static_cast<QChildEvent*>(e)->child());
+            if (w && !w->isWindow() && layout_->indexOf(w) < 0)
+                layout_->addWidget(w);
+        }
+        return false;
+    }
+private:
+    QPointer<QLayout> layout_;
+};
+
+} // namespace
 
 static const char* ORIENTATION  = "orientation";
 static const char* VERTICAL     = "vertical";
@@ -92,11 +122,11 @@ bool QtLayout::doAttach()
         widget_->show();
         parent_widget = widget_;
     }
-    layout_ = new QBoxLayout(parent_widget, direction());
+    layout_ = new QBoxLayout(direction(), parent_widget);
     layout_->setObjectName(NOTR("layout_") + get(NAME));
     layout_->setMargin(getInt(MARGIN));
     layout_->setSpacing(getInt(SPACING));
-    layout_->setAutoAdd(true);
+    new LayoutAutoAdder(parent_widget, layout_);
     return true;
 }
 
@@ -150,7 +180,7 @@ QtGridLayout::QtGridLayout(Action*, PropertyNode* props)
     int col_num = itemProps()->makeDescendant(COL_NUM)->getInt();
     if (1 > col_num)    
         col_num = 1;
-    layout_ = new QGridLayout(widget_, row_num, col_num);
+    layout_ = new QGridLayout(widget_);
     layout_->setObjectName(NOTR("layout_") + get(NAME));
     layout_->setMargin(getInt(MARGIN));
     layout_->setSpacing(getInt(SPACING));
@@ -176,7 +206,7 @@ QtGridWidget::QtGridWidget(Action*, PropertyNode* props)
     itemProps()->makeDescendant(COL_SPAN, "1", false);
 
     QLayout* layout = new QVBoxLayout(widget_);
-    layout->setAutoAdd(true);
+    new LayoutAutoAdder(widget_, layout);
     layout->setObjectName(NOTR("layout_") + get(NAME));
 }
 
@@ -194,8 +224,7 @@ bool QtGridWidget::doAttach()
         int col = getInt(COL);
         int row_span = getInt(ROW_SPAN);
         int col_span = getInt(COL_SPAN);
-        gridLayout_->addMultiCellWidget(widget_, row, row + row_span - 1, 
-                                        col, col + col_span - 1);
+        gridLayout_->addWidget(widget_, row, col, row_span, col_span);
     }
     return true;
 }
@@ -205,7 +234,7 @@ bool QtGridWidget::doDetach()
     if (widget_ && gridLayout_) {
         DBG(UI.TEST) << "QtGridWidget: detach" << std::endl;
         DBG_IF(UI.TEST) dump(false);
-        gridLayout_->remove(widget_);
+        gridLayout_->removeWidget(widget_);
         widget_->setParent(0);
     }
     return true;

@@ -27,9 +27,9 @@
 ## This file is provided AS IS with NO WARRANTY OF ANY KIND, INCLUDING THE
 ## WARRANTY OF DESIGN, MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
 ## 
-from ui             import build_ui_widgets
-from PyQt4.QtCore   import Qt
-from PyQt4.QtGui    import QApplication, QFileDialog
+from .ui             import build_ui_widgets
+from PyQt5.QtCore   import Qt
+from PyQt5.QtWidgets import QApplication, QFileDialog
 
 Ui_SimplePublishOptionsDialog, \
     SimpleDialogBase = build_ui_widgets("SimplePublishOptionsDialog.ui")
@@ -45,9 +45,9 @@ class SimplePublishOptionsDialog(Ui_SimplePublishOptionsDialog,
 
     def getProperty(self, prop):
         if 'script' == prop:
-            return unicode(self.scriptLineEdit_.text())
+            return str(self.scriptLineEdit_.text())
         elif 'stylesheet' == prop:
-            return unicode(self.xslLineEdit_.text())
+            return str(self.xslLineEdit_.text())
         return None
 
     def on_applyButton__clicked(self, released=True):
@@ -68,7 +68,7 @@ class SimplePublishOptionsDialog(Ui_SimplePublishOptionsDialog,
                                                 "Choose XSL script file",
                                                 xslScript,
                                                 "XSL files (*.xsl);;" \
-                                                "All files (*)")
+                                                "All files (*)")[0]
         if xslScript:
             self.xslLineEdit_.setText(xslScript)
         QApplication.setActiveWindow(self)
@@ -80,7 +80,7 @@ class SimplePublishOptionsDialog(Ui_SimplePublishOptionsDialog,
         script = self.scriptLineEdit_.text()
         script = QFileDialog.getOpenFileName(self,
                                              "Choose script file",
-                                             script, "All files (*)")
+                                             script, "All files (*)")[0]
         if script:
             self.scriptLineEdit_.setText(script)
         QApplication.setActiveWindow(self)

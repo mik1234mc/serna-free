@@ -139,15 +139,15 @@ def do_check(source):
                 
         if stop_skip.match(line):
             if not skip_flag:
-                print >> sys.stderr, "STOP_IGNORE_LITERALS encountered at "\
-                      "line %d when not skipping" % lineno
+                print("STOP_IGNORE_LITERALS encountered at "\
+                      "line %d when not skipping" % lineno, file=sys.stderr)
             skip_flag = 0
             continue
             
         if start_skip.match(line):
             if skip_flag:
-                print >> sys.stderr, "START_IGNORE_LITERALS encountered "\
-                      "twice at lines %d and %d", skip_flag, lineno
+                print("START_IGNORE_LITERALS encountered "\
+                      "twice at lines %d and %d", skip_flag, lineno, file=sys.stderr)
             skip_flag = lineno
             continue
             
@@ -186,12 +186,12 @@ def do_check(source):
     if cnt:
         for linenum, cols, linedump, complete_line in mismatches:
             columns = ','.join([ str(c) for c in cols ])
-            print "ERROR: Untranslated literal in %s:%d" % (source, linenum)
-            print "      ", linedump
+            print("ERROR: Untranslated literal in %s:%d" % (source, linenum))
+            print("      ", linedump)
         
     if 0 < skip_flag:
-        print >> sys.stderr, "Unmatched START_IGNORE_LITERALS in %s:%d" \
-                 % (source, skip_flag)
+        print("Unmatched START_IGNORE_LITERALS in %s:%d" \
+                 % (source, skip_flag), file=sys.stderr)
         
     return cnt
 
@@ -202,8 +202,8 @@ def pathgen(path):
     raise StopIteration
 
 if len(sys.argv) < 2:
-    print "\nUsage: %s <src1> [<src2>..<srcN>]" % sys.argv[0]
-    print """\
+    print("\nUsage: %s <src1> [<src2>..<srcN>]" % sys.argv[0])
+    print("""\
 The script checks source files for bare literals which do not appear
 as arguments for a set of special macros and functions
 
@@ -216,26 +216,26 @@ line.
 Currently all macro and function names that match the regular expression 
 %s
 exclude its bare literal arguments from being reported by this script
-""" % allowed_re.pattern
+""" % allowed_re.pattern)
     
 def check(src):
     if not src_re.match(src):
         return
         
     if not os.path.exists(src):
-        print >> sys.stderr, "Source file '%s' does not exist" % src
+        print("Source file '%s' does not exist" % src, file=sys.stderr)
         sys.exit(-1)
         
     start = datetime.datetime.now()
     cnt = do_check(src)
 
-print "\nStart checking translation of literals ..."
+print("\nStart checking translation of literals ...")
 file_count = 0
 
 for src in sys.argv[1:]:
 
     if '@' == src[0]:
-        for srcfile in file(src[1:], "r").read().strip().split():
+        for srcfile in open(src[1:], "r").read().strip().split():
             check(srcfile)
             file_count += 1
     elif os.path.isdir(src):
@@ -246,4 +246,4 @@ for src in sys.argv[1:]:
         check(src)
         file_count += 1
 
-print "End checking translation of literals. ", file_count, "file(s) checked\n"
+print("End checking translation of literals. ", file_count, "open(s) checked\n")

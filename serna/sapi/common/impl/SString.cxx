@@ -185,7 +185,7 @@ char* SString::toUtf8(char* buf, size_type maxlen) const
     if (maxlen > 0)
         --maxlen;
     QString qs((const QChar*) STR.unicode(), STR.length());
-    QByteArray qcs(qs.utf8());
+    QByteArray qcs(qs.toUtf8());
     int len = qcs.length() < (int)maxlen ? qcs.length() : maxlen;
     memcpy(buf, qcs.data(), len);
     buf[len] = 0;
@@ -205,7 +205,7 @@ char* SString::toLocal8Bit(char* buf, size_type maxlen) const
     if (maxlen > 0)
         --maxlen;
     QByteArray qcs =
-        QString((const QChar*) STR.unicode(), STR.length()).local8Bit();
+        QString((const QChar*) STR.unicode(), STR.length()).toLocal8Bit();
     int len = qcs.length() < (int)maxlen ? qcs.length() : maxlen;
     memcpy(buf, qcs.data(), len);
     buf[len] = 0;
@@ -723,11 +723,11 @@ std::ostream& operator<<(std::ostream& os, const SString& s)
 
 ////////////////////////////////////////////////////////////////////////
 
-const Char Char::null = QChar::null;
-const Char Char::replacement = QChar::replacement;
-const Char Char::byteOrderMark = QChar::byteOrderMark;
-const Char Char::byteOrderSwapped = QChar::byteOrderSwapped;
-const Char Char::nbsp = QChar::nbsp;
+const Char Char::null = QChar(QChar::Null);
+const Char Char::replacement = QChar(QChar::ReplacementCharacter);
+const Char Char::byteOrderMark = QChar(QChar::ByteOrderMark);
+const Char Char::byteOrderSwapped = QChar(QChar::ByteOrderSwapped);
+const Char Char::nbsp = QChar(QChar::Nbsp);
 
 Char::Char(const QChar& c)
     : ucs_(c.unicode())
@@ -742,7 +742,11 @@ Char::operator QChar() const
 #define CHAR_CVT(type, name) \
     Char::type Char::name() const { return (Char::type) QChar(ucs_).name(); }
 
-CHAR_CVT(Category,  category)
+// Qt5 dropped QChar::NoCategory (Mark_NonSpacing is 0 now); SAPI keeps it
+Char::Category Char::category() const
+{
+    return (Char::Category) (QChar(ucs_).category() + 1);
+}
 CHAR_CVT(Direction, direction)
 CHAR_CVT(Decomposition, decompositionTag)
 CHAR_CVT(Joining, joining)
@@ -756,9 +760,9 @@ unsigned char Char::combiningClass() const
     type Char::func() const { return QChar(ucs_).func(); }
 
 CHAR_FCVT(int, digitValue)
-CHAR_FCVT(Char, lower)
-CHAR_FCVT(Char, upper)
-CHAR_FCVT(bool, mirrored)
+Char Char::lower() const { return QChar(ucs_).toLower(); }
+Char Char::upper() const { return QChar(ucs_).toUpper(); }
+bool Char::mirrored() const { return QChar(ucs_).hasMirrored(); }
 CHAR_FCVT(Char, mirroredChar)
 CHAR_FCVT(bool, isPrint)
 CHAR_FCVT(bool, isPunct)

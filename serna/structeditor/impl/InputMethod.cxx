@@ -42,7 +42,6 @@
 #include "common/ScopeGuard.h"
 
 #include <QInputMethodEvent>
-#include <QInputContext>
 #include <QTextCharFormat>
 
 using namespace Common;

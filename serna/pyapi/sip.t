@@ -9,6 +9,11 @@
     my $sip_ver = (int(@sip_ver[0]) << 16) | (int(@sip_ver[1]) << 8) | int(@sip_ver[2]);
     my $pyqt_sipflags = get_package_info('pyqt', 'PYQT_SIP_FLAGS');
     Project("SIP_OPTIONS += $pyqt_sipflags");
+    #! PyQt5 >= 5.11 uses a private copy of sip (PyQt5.sip); generated
+    #! modules must refer to the same one
+    my $sip_modname = get_package_info('pyqt', 'SIP_MODULE_NAME');
+    Project("SIP_OPTIONS += -n $sip_modname")
+        if ($sip_modname && $sip_modname ne 'sip');
 #$}
 PYQT_DIR    = #$ ExpandPathName("PYQT_DIR");
 

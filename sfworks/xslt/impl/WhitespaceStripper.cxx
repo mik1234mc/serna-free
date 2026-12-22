@@ -51,7 +51,7 @@ static bool must_strip(const GroveLib::Text* tn)
     const Char* cp = tn->data().unicode();
     const Char* ce = cp + tn->data().length();
     for (; cp < ce; ++cp)
-        if (!cp->isSpace() || *cp == Char::nbsp)
+        if (!cp->isSpace() || *cp == Char(QChar::Nbsp))
             return false;
     return true;
 }
@@ -253,7 +253,7 @@ bool WhitespaceStripper::StripTest::matches(const GroveLib::Element* node,
 void WhitespaceStripper::add_pattern(const String& tlist,
                                      int prec, StripList& sl)
 {
-    QStringList qsl = QStringList::split(' ', tlist.simplifyWhiteSpace());
+    QStringList qsl = tlist.simplifyWhiteSpace().qstring().split(' ', Qt::SkipEmptyParts);
     for (QStringList::iterator it = qsl.begin(); it != qsl.end(); ++it)
         sl.push_back(StripTest(*it, prec));
 }

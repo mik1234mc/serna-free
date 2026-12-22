@@ -61,7 +61,7 @@ def get_libdict(path, is_exe=False):
                 continue
             ld.setdefault(lib, []).append(libdir)
     else:
-        print >> sys.stderr, "command '%s' failed with %d" % (cmd, rc)
+        print("command '%s' failed with %d" % (cmd, rc), file=sys.stderr)
         sys.exit(rc)
         
     return ld
@@ -84,11 +84,11 @@ for top, dirs, names in os.walk(sys.argv[1]):
             libpath, lib = os.path.split(path)
             dylib_by_id[lib] = libpath
 
-for bin, libdict in exe_by_path.items() + dylib_by_path.items():
+for bin, libdict in list(exe_by_path.items()) + list(dylib_by_path.items()):
     exe_path = top_exe_path
     if bin in exe_by_path and top_exe_path != os.path.dirname(bin):
         exe_path = os.path.dirname(bin)
-    for lib, libpaths in libdict.iteritems():
+    for lib, libpaths in libdict.items():
         for libpath in libpaths:
             if lib in dylib_by_id and not libpath.startswith('@'):
                 rel_path = os.path.commonprefix((dylib_by_id[lib], exe_path))
@@ -101,8 +101,8 @@ for bin, libdict in exe_by_path.items() + dylib_by_path.items():
                 linkpath = os.path.join("@executable_path", os.sep.join([".."] * up_levels), dylib_path_tail)
                 cmd = "/usr/bin/install_name_tool -change %s %s %s" % \
                       (os.path.join(libpath, lib), "%s/%s" % (linkpath, lib), bin)
-                print cmd
+                print(cmd)
                 rc = os.system(cmd)
                 if rc:
-                    print >> sys.stderr, "command '%s' failed with %d" % (cmd, rc)
+                    print("command '%s' failed with %d" % (cmd, rc), file=sys.stderr)
                     sys.exit(rc)

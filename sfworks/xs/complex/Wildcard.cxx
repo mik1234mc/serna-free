@@ -60,7 +60,7 @@ Wildcard* Wildcard::make(Schema* schema,
         return new OtherNsWildcard(schema->targetNsUri(), pmode);
 
     UriListWildcard* ulw = new UriListWildcard(pmode);
-    QStringList list = QStringList::split(' ', istr);
+    QStringList list = istr.qstring().split(' ', Qt::SkipEmptyParts);
     for (uint i = 0; i < list.count(); i++) {
         String temp = list[i];
         if (targetNs == temp)

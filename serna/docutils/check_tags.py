@@ -32,8 +32,8 @@
 import sys, os, re
 
 def usage():
-    print >> sys.stderr, "\nUsage:", sys.argv[0],
-    print >> sys.stderr, "<tag_list_file> <src_path> [<src_path1> .. <src_pathN>]"
+    print("\nUsage:", sys.argv[0], end=' ', file=sys.stderr)
+    print("<tag_list_file> <src_path> [<src_path1> .. <src_pathN>]", file=sys.stderr)
     sys.exit(1)
 
 if len(sys.argv) < 3:
@@ -64,8 +64,8 @@ def check_file(cxxfile, tags_dict):
             pos = "%s:%d" % (cxxfile, lineno)
             reftags_dict.setdefault(tag, []).append(pos)
             if not tag in tags_dict and comment_re.match(line) is None:
-                print >> sys.stderr, "Unknown doctag '%s' referenced at '%s'" \
-                    % (tag, pos)
+                print("Unknown doctag '%s' referenced at '%s'" \
+                    % (tag, pos), file=sys.stderr)
                 rv = False
     return rv
 
@@ -87,19 +87,19 @@ for srcpath in sys.argv[2:]:
         if ".svn" in dirs:
             dirs.remove(".svn")
 
-reftags_list = reftags_dict.keys()
+reftags_list = list(reftags_dict.keys())
 reftags_list.sort()
 reftags_file = open("reftags.lst", "w+")
 
 for tag in reftags_list:
-    print >> reftags_file, "%s:" % tag
+    print("%s:" % tag, file=reftags_file)
     for src in reftags_dict[tag]:
-        print >> reftags_file, "\t%s" % src
+        print("\t%s" % src, file=reftags_file)
 
-for tag, urls in tags_dict.iteritems():
+for tag, urls in tags_dict.items():
     if len(urls) > 1:
-        print >> sys.stderr, "Duplicate doctag '%s' maps to '%s" % (tag,
-                             "' and '".join(urls.keys()) + "'")
+        print("Duplicate doctag '%s' maps to '%s" % (tag,
+                             "' and '".join(list(urls.keys())) + "'"), file=sys.stderr)
 
 if not result:
     sys.exit(1)

@@ -168,8 +168,10 @@ bool SpExtIdResolver::resolveExternalId(const Sp::StringC& pubid,
                                         const Sp::StringC& sysid,
                                         Sp::StringC& result) const
 {
-    String pid(&pubid ? SpUtils::makeString(pubid) : String::null());
-    String sid(&sysid ? SpUtils::makeString(sysid) : String::null());
+    String pid(!COMMON_NS::is_null_ref(pubid) 
+               ? SpUtils::makeString(pubid) : String::null());
+    String sid(!COMMON_NS::is_null_ref(sysid) 
+               ? SpUtils::makeString(sysid) : String::null());
     DDBG << "SpExtIdResolver got pubid: " << pid << ", sysid: " << sid << endl;
     if (is_cat_id(sid) || is_cat_id(pid)) {
         ustring t;
@@ -185,7 +187,7 @@ bool SpExtIdResolver::resolveExternalId(const Sp::StringC& pubid,
         return true;
     }
     String extid;
-    if (0 == &catMgr_) {
+    if (COMMON_NS::is_null_ref(catMgr_)) {
         DDBG << "Catalog manager is not set" << endl;
     }
     else {

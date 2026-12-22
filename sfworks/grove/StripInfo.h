@@ -43,8 +43,8 @@ class Element;
 
 class StripInfo : public SernaApiBase {
 public:
-    /// Returns TRUE if contents of \a elem can be safely stripped,
-    /// or FALSE when linefeeds and whitespaces needs to be preserved.
+    /// Returns true if contents of \a elem can be safely stripped,
+    /// or false when linefeeds and whitespaces needs to be preserved.
     virtual bool    checkStrip(const Element* elem) const = 0;
     virtual void    strip(Node*) const = 0;
 

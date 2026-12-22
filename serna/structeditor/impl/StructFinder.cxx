@@ -323,7 +323,7 @@ public:
         if (srcNode->nodeType() == Node::TEXT_NODE)
             srcNode = parentNode(srcNode);
         if (!srcNode || srcNode->nodeType() != Node::ELEMENT_NODE)
-            return false;
+            return 0;
         const Element* e = static_cast<const Element*>(srcNode);
         Attr* attr = e->attrs().firstChild();
         for (; attr; attr = attr->nextSibling())

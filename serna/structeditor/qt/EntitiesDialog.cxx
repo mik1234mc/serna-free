@@ -112,7 +112,7 @@ EntitiesDialogImpl::EntitiesDialogImpl(StructEditor* se)
     entityListView_->addTopLevelItem(internalItem_);
 
     const EntityDeclSet* eds = get_current_grove(se)->entityDecls();
-    setCaption(caption() + " (" + get_docname(se).qstring() + ")");
+    setWindowTitle(windowTitle() + " (" + get_docname(se).qstring() + ")");
     EntityDeclSet::iterator iter;
     const EntityDecl* ed = 0;
     for (iter = eds->begin(); iter != eds->end(); ++iter) {
@@ -179,7 +179,7 @@ void EntitiesDialogImpl::on_buttonChange__clicked()
     String entityName, entityPath;
     QTreeWidgetItem* cur = entityListView_->currentItem();
     entityName = entityListView_->currentItem()->text(0);
-    entityPath = contentTextEdit_->text();
+    entityPath = contentTextEdit_->toPlainText();
     PropertyTreeEventData ed;
     ed.root()->makeDescendant("entityName", entityName);
     ed.root()->makeDescendant("changeEntity", "")->setBool(true);

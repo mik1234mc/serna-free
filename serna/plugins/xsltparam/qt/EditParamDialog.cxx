@@ -60,7 +60,7 @@ EditParamDialog::EditParamDialog(Common::PropertyNode* param,
 
 void EditParamDialog::on_valueEdit__textChanged()
 {
-    okButton_->setEnabled(value_ != valueEdit_->text());
+    okButton_->setEnabled(value_ != valueEdit_->toPlainText());
 }
 
 void EditParamDialog::on_helpButton__clicked()

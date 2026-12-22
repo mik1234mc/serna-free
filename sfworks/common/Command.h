@@ -83,7 +83,7 @@ public:
     bool    isValid() const { return valid_; }
     void    setValid(bool v) { valid_ = v; }
 
-    // called to merge current command with next one. Should return FALSE if 
+    // called to merge current command with next one. Should return false if 
     // commands are not mergeable, and leave commands state intact (!).
     virtual bool mergeWith(Command*) { return false; }
 

@@ -10,8 +10,6 @@
           prefer="public">
     <system systemId="build.ent" 
             uri="file://&cat_dir;/build.ent"/>
-    <system systemId="dita-ot-settings.ent" 
-            uri="file://&third_dir;/dita-ot/dita-dir.ent"/>
 </catalog>
 EOF
     my $buildent = '<!ENTITY build-dir "@TOP_BUILDDIR@">';

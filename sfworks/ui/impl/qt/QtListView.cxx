@@ -104,7 +104,7 @@ QtListView::QtListView(Action*, PropertyNode* props)
     
     listView_->setRootIsDecorated(true);
     //listView_->setAllColumnsShowFocus(true);
-    //listView_->setResizeMode(QTreeWidget::AllColumns);
+    //listView_->setSectionResizeMode(QTreeWidget::AllColumns);
     connect(listView_, SIGNAL(currentChanged(QTreeWidgetItem*)),
             this, SLOT(currentChanged(QTreeWidgetItem*)));
     itemProps()->makeDescendant(CURRENT_ITEM)->setString(String());

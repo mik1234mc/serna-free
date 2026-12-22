@@ -1,4 +1,4 @@
-#!/usr/bin/python
+#!/usr/bin/env python3
 
 import os, sys, getopt, re
 
@@ -42,5 +42,5 @@ if flist:
     if outFile:
         open(outFile, "w+").write(outString + "\n")
     else:
-        print outString
+        print(outString)
 

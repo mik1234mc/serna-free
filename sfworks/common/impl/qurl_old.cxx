@@ -89,12 +89,12 @@ public:
 
 /*!
     Replaces backslashes with slashes and removes multiple occurrences
-    of slashes or backslashes if \c allowMultiple is FALSE.
+    of slashes or backslashes if \c allowMultiple is false.
 */
 
-static void slashify( QString& s, bool allowMultiple = TRUE )
+static void slashify( QString& s, bool allowMultiple = true )
 {
-    bool justHadSlash = FALSE;
+    bool justHadSlash = false;
     for ( int i = 0; i < (int)s.length(); i++ ) {
 	if ( !allowMultiple && justHadSlash &&
 	     ( s[ i ] == '/' || s[ i ] == '\\' ) ) {
@@ -109,9 +109,9 @@ static void slashify( QString& s, bool allowMultiple = TRUE )
 		s[ i ] = '/';
 #endif
 	if ( s[ i ] == '/' )
-	    justHadSlash = TRUE;
+	    justHadSlash = true;
 	else
-	    justHadSlash = FALSE;
+	    justHadSlash = false;
     }
 }
 
@@ -196,7 +196,7 @@ static void slashify( QString& s, bool allowMultiple = TRUE )
 
     Use the static functions, encode() and decode() to encode or
     decode a URL in a string. (They operate on the string in-place.)
-    The isRelativeUrl() static function returns TRUE if the given
+    The isRelativeUrl() static function returns true if the given
     string is a relative URL.
 
     If you want to use a URL to work on a hierarchical structure (e.g.
@@ -214,9 +214,9 @@ static void slashify( QString& s, bool allowMultiple = TRUE )
 QOldUrl::QOldUrl()
 {
     d = new QOldUrlPrivate;
-    d->isValid = FALSE;
+    d->isValid = false;
     d->port = -1;
-    d->cleanPathDirty = TRUE;
+    d->cleanPathDirty = true;
 }
 
 /*!
@@ -231,7 +231,7 @@ QOldUrl::QOldUrl( const QString& url )
     d = new QOldUrlPrivate;
     d->protocol = "file";
     d->port = -1;
-    d->cleanPathDirty = TRUE;
+    d->cleanPathDirty = true;
     parse( url );
 }
 
@@ -246,13 +246,13 @@ QOldUrl::QOldUrl( const QOldUrl& url )
 }
 
 /*!
-    Returns TRUE if \a url is relative; otherwise returns FALSE.
+    Returns true if \a url is relative; otherwise returns false.
 */
 
 bool QOldUrl::isRelativeUrl( const QString &url )
 {
-    int colon = url.find( ":" );
-    int slash = url.find( "/" );
+    int colon = url.indexOf( ":" );
+    int slash = url.indexOf( "/" );
 
     return ( slash != 0 && ( colon == -1 || ( slash != -1 && colon > slash ) ) );
 }
@@ -287,7 +287,7 @@ bool QOldUrl::isRelativeUrl( const QString &url )
     want the constructor to handle the last part of the path as a file
     name if there is no slash at the end, and to let it be replaced by
     the file name of \a relUrl (if it contains one), set \a checkSlash
-    to TRUE.
+    to true.
 */
 
 QOldUrl::QOldUrl( const QOldUrl& url, const QString& relUrl, bool checkSlash )
@@ -330,7 +330,7 @@ QOldUrl::QOldUrl( const QOldUrl& url, const QString& relUrl, bool checkSlash )
 		    p += "/";
 		p += rel;
 		d->path = p;
-		d->cleanPathDirty = TRUE;
+		d->cleanPathDirty = true;
 	    }
 	}
     } else {
@@ -376,7 +376,7 @@ void QOldUrl::setProtocol( const QString& protocol )
 {
     d->protocol = protocol;
     if ( hasHost() )
-	d->isValid = TRUE;
+	d->isValid = true;
 }
 
 /*!
@@ -402,8 +402,8 @@ void QOldUrl::setUser( const QString& user )
 }
 
 /*!
-    Returns TRUE if the URL contains a username; otherwise returns
-    FALSE.
+    Returns true if the URL contains a username; otherwise returns
+    false.
 
     \sa setUser() setPassword()
 */
@@ -442,8 +442,8 @@ void QOldUrl::setPassword( const QString& pass )
 }
 
 /*!
-    Returns TRUE if the URL contains a password; otherwise returns
-    FALSE.
+    Returns true if the URL contains a password; otherwise returns
+    false.
 
     \warning Passwords passed in URLs are normally \e insecure; this
     is due to the mechanism, not because of Qt.
@@ -477,12 +477,12 @@ void QOldUrl::setHost( const QString& host )
 {
     d->host = host;
     if ( !d->protocol.isNull() && d->protocol != "file" )
-	d->isValid = TRUE;
+	d->isValid = true;
 }
 
 /*!
-    Returns TRUE if the URL contains a hostname; otherwise returns
-    FALSE.
+    Returns true if the URL contains a hostname; otherwise returns
+    false.
 
     \sa setHost()
 */
@@ -515,7 +515,7 @@ void QOldUrl::setPort( int port )
 }
 
 /*!
-    Returns TRUE if the URL contains a port; otherwise returns FALSE.
+    Returns true if the URL contains a port; otherwise returns false.
 
     \sa setPort()
 */
@@ -535,12 +535,12 @@ void QOldUrl::setPath( const QString& path )
 {
     d->path = path;
     slashify( d->path );
-    d->cleanPathDirty = TRUE;
-    d->isValid = TRUE;
+    d->cleanPathDirty = true;
+    d->isValid = true;
 }
 
 /*!
-    Returns TRUE if the URL contains a path; otherwise returns FALSE.
+    Returns true if the URL contains a path; otherwise returns false.
 
     \sa path() setPath()
 */
@@ -595,7 +595,7 @@ void QOldUrl::setRef( const QString& txt )
 }
 
 /*!
-    Returns TRUE if the URL has a reference; otherwise returns FALSE.
+    Returns true if the URL has a reference; otherwise returns false.
 
     \sa setRef()
 */
@@ -606,7 +606,7 @@ bool QOldUrl::hasRef() const
 }
 
 /*!
-    Returns TRUE if the URL is valid; otherwise returns FALSE. A URL
+    Returns true if the URL is valid; otherwise returns false. A URL
     is invalid if it cannot be parsed, for example.
 */
 
@@ -629,9 +629,9 @@ void QOldUrl::reset()
     d->path = "";
     d->queryEncoded = "";
     d->refEncoded = "";
-    d->isValid = TRUE;
+    d->isValid = true;
     d->port = -1;
-    d->cleanPathDirty = TRUE;
+    d->cleanPathDirty = true;
 }
 
 /*!
@@ -644,12 +644,12 @@ bool QOldUrl::parse( const QString& url )
     slashify( url_ );
 
     if ( url_.isEmpty() ) {
-	d->isValid = FALSE;
-	return FALSE;
+	d->isValid = false;
+	return false;
     }
 
-    d->cleanPathDirty = TRUE;
-    d->isValid = TRUE;
+    d->cleanPathDirty = true;
+    d->isValid = true;
     QString oldProtocol = d->protocol;
     d->protocol = QString::null;
 
@@ -691,31 +691,31 @@ bool QOldUrl::parse( const QString& url )
 	{ 0,       0,          Port,       Path,       0,          0,          0,          0,         }  // Port
     };
 
-    bool relPath = FALSE;
+    bool relPath = false;
 
-    relPath = FALSE;
-    bool forceRel = FALSE;
+    relPath = false;
+    bool forceRel = false;
 
     // If ':' is at pos 1, we have only one letter
     // before that separator => that's a drive letter!
     if ( url_.length() >= 2 && url_[1] == ':' )
-	relPath = forceRel = TRUE;
+	relPath = forceRel = true;
 
     int hasNoHost = -1;
-    int cs = url_.find( ":/" );
+    int cs = url_.indexOf( ":/" );
     if ( cs != -1 ) // if a protocol is there, find out if there is a host or directly the path after it
-	hasNoHost = url_.find( "///", cs );
+	hasNoHost = url_.indexOf( "///", cs );
     table[ 4 ][ 1 ] = User;
     table[ 4 ][ 2 ] = User;
     if ( cs == -1 || forceRel ) { // we have a relative file
-	if ( url.find( ':' ) == -1 || forceRel ) {
+	if ( url.indexOf( ':' ) == -1 || forceRel ) {
 	    table[ 0 ][ 1 ] = Path;
 	    // Filenames may also begin with a digit
 	    table[ 0 ][ 2 ] = Path;
 	} else {
 	    table[ 0 ][ 1 ] = Protocol;
 	}
-	relPath = TRUE;
+	relPath = true;
     } else { // some checking
 	table[ 0 ][ 1 ] = Protocol;
 
@@ -724,7 +724,7 @@ bool QOldUrl::parse( const QString& url )
 	++cs;
 	while ( url_[ cs ] == '/' )
 	    ++cs;
-	int slash = url_.find( "/", cs );
+	int slash = url_.indexOf( "/", cs );
 	if ( slash == -1 )
 	    slash = url_.length() - 1;
 	QString tmp = url_.mid( cs, slash - cs + 1 );
@@ -732,7 +732,7 @@ bool QOldUrl::parse( const QString& url )
 	if ( !tmp.isEmpty() ) { // if this part exists
 
 	    // look for the @ in this part
-	    int at = tmp.find( "@" );
+	    int at = tmp.indexOf( "@" );
 	    if ( at != -1 )
 		at += cs;
 	    // we have no @, which means host[:port], so directly
@@ -821,13 +821,13 @@ bool QOldUrl::parse( const QString& url )
 
     if ( !port.isEmpty() ) {
 	port.remove( (uint)0, 1 );
-	d->port = atoi( port.latin1() );
+	d->port = atoi( port.toLatin1().constData() );
     }
 
     // error
     if ( i < (int)url_.length() - 1 ) {
-	d->isValid = FALSE;
-	return FALSE;
+	d->isValid = false;
+	return false;
     }
 
 
@@ -873,7 +873,7 @@ bool QOldUrl::parse( const QString& url )
 #endif
 
     decode( d->path );
-    d->cleanPathDirty = TRUE;
+    d->cleanPathDirty = true;
 
 #if 0
     qDebug( "URL: %s", url.latin1() );
@@ -887,7 +887,7 @@ bool QOldUrl::parse( const QString& url )
     qDebug( "port: %d\n\n----------------------------\n\n", d->port );
 #endif
 
-    return TRUE;
+    return true;
 }
 
 /*!
@@ -918,14 +918,14 @@ QOldUrl& QOldUrl::operator=( const QOldUrl& url )
 }
 
 /*!
-    Compares this URL with \a url and returns TRUE if they are equal;
-    otherwise returns FALSE.
+    Compares this URL with \a url and returns true if they are equal;
+    otherwise returns false.
 */
 
 bool QOldUrl::operator==( const QOldUrl& url ) const
 {
     if ( !isValid() || !url.isValid() )
-	return FALSE;
+	return false;
 
     if ( d->protocol == url.d->protocol &&
 	 d->user == url.d->user &&
@@ -936,16 +936,16 @@ bool QOldUrl::operator==( const QOldUrl& url ) const
 	 d->refEncoded == url.d->refEncoded &&
 	 d->isValid == url.d->isValid &&
 	 d->port == url.d->port )
-	return TRUE;
+	return true;
 
-    return FALSE;
+    return false;
 }
 
 /*!
     \overload
 
     Compares this URL with \a url. \a url is parsed first. Returns
-    TRUE if \a url is equal to this url; otherwise returns FALSE.
+    true if \a url is equal to this url; otherwise returns false.
 */
 
 bool QOldUrl::operator==( const QString& url ) const
@@ -978,7 +978,7 @@ void QOldUrl::setFileName( const QString& name )
 	p = "/";
     } else {
 	p = path();
-	int slash = p.findRev( QChar( '/' ) );
+	int slash = p.lastIndexOf( QChar( '/' ) );
 	if ( slash == -1 ) {
 	    p = "/";
 	} else if ( p[ (int)p.length() - 1 ] != '/' ) {
@@ -1023,8 +1023,8 @@ QString QOldUrl::encodedPathAndQuery()
 
 void QOldUrl::setEncodedPathAndQuery( const QString& pathAndQuery )
 {
-    d->cleanPathDirty = TRUE;
-    int pos = pathAndQuery.find( '?' );
+    d->cleanPathDirty = true;
+    int pos = pathAndQuery.indexOf( '?' );
     if ( pos == -1 ) {
 	d->path = pathAndQuery;
 	d->queryEncoded = "";
@@ -1034,13 +1034,13 @@ void QOldUrl::setEncodedPathAndQuery( const QString& pathAndQuery )
     }
 
     decode( d->path );
-    d->cleanPathDirty = TRUE;
+    d->cleanPathDirty = true;
 }
 
 static bool qt_resolve_symlinks = 1; // defined in qapplication.cpp
 
 /*!
-    Returns the path of the URL. If \a correct is TRUE, the path is
+    Returns the path of the URL. If \a correct is true, the path is
     cleaned (deals with too many or too few slashes, cleans things
     like "/../..", etc). Otherwise path() returns exactly the path
     that was parsed or set.
@@ -1053,7 +1053,7 @@ QString QOldUrl::path( bool correct ) const
 	return d->path;
 
     if ( d->cleanPathDirty ) {
-	bool check = TRUE;
+	bool check = true;
 	if ( QDir::isRelativePath( d->path ) ) {
 	    d->cleanPath = d->path;
 	} else if ( isLocalFile() ) {
@@ -1064,10 +1064,10 @@ QString QOldUrl::path( bool correct ) const
 		d->cleanPath = d->path;
 		bool share = (d->cleanPath[0] == '\\' && d->cleanPath[1] == '\\') ||
 		             (d->cleanPath[0] == '/' && d->cleanPath[1] == '/');
-		slashify( d->cleanPath, FALSE );
+		slashify( d->cleanPath, false );
 		d->cleanPath = QDir::cleanDirPath( d->cleanPath );
 		if ( share ) {
-		    check = FALSE;
+		    check = false;
 		    while (d->cleanPath.at(0) != '/' || d->cleanPath.at(1) != '/')
 			d->cleanPath.prepend("/");
 		}
@@ -1081,9 +1081,9 @@ QString QOldUrl::path( bool correct ) const
                     QString canPath = QDir( d->path ).canonicalPath();
                     QString dir;
                     if ( qt_resolve_symlinks && !canPath.isNull() )
-			dir = QDir::cleanDirPath( canPath );
+			dir = QDir::cleanPath( canPath );
                     else
-			dir = QDir::cleanDirPath( QDir( d->path ).absPath() );
+			dir = QDir::cleanPath( QDir( d->path ).absolutePath() );
 		    dir += "/";
 		    if ( dir == "//" )
 			d->cleanPath = "/";
@@ -1091,29 +1091,29 @@ QString QOldUrl::path( bool correct ) const
 			d->cleanPath = dir;
 		} else {
 		    QString p =
-			QDir::cleanDirPath( (qt_resolve_symlinks ?
+			QDir::cleanPath( (qt_resolve_symlinks ?
 					    fi.dir().canonicalPath() :
-					    fi.dir().absPath()) );
+					    fi.dir().absolutePath()) );
 		    d->cleanPath = p + "/" + fi.fileName();
 		}
 	    }
 	} else {
 	    if ( d->path != "/" && d->path[ (int)d->path.length() - 1 ] == '/' )
-		d->cleanPath = QDir::cleanDirPath( d->path ) + "/";
+		d->cleanPath = QDir::cleanPath( d->path ) + "/";
 	    else
-		d->cleanPath = QDir::cleanDirPath( d->path );
+		d->cleanPath = QDir::cleanPath( d->path );
 	}
 
 	if ( check )
-	    slashify( d->cleanPath, FALSE );
-	d->cleanPathDirty = FALSE;
+	    slashify( d->cleanPath, false );
+	d->cleanPathDirty = false;
     }
 
     return d->cleanPath;
 }
 
 /*!
-    Returns TRUE if the URL is a local file; otherwise returns FALSE.
+    Returns true if the URL is a local file; otherwise returns false.
 */
 
 bool QOldUrl::isLocalFile() const
@@ -1167,7 +1167,7 @@ void QOldUrl::addPath( const QString& pa )
 	else
 	    d->path += p;
     }
-    d->cleanPathDirty = TRUE;
+    d->cleanPathDirty = true;
 }
 
 /*!
@@ -1185,7 +1185,7 @@ QString QOldUrl::dirPath() const
 	return QString::null;
 
     QString s = path();
-    int pos = s.findRev( '/' );
+    int pos = s.lastIndexOf( '/' );
     if ( pos == -1 ) {
 	return QString::fromLatin1(".");
     } else {
@@ -1212,7 +1212,7 @@ void QOldUrl::encode( QString& url )
     if ( url.isEmpty() )
 	return;
 
-    QByteArray curl = url.utf8();
+    QByteArray curl = url.toUtf8();
     int oldlen = curl.length();
 
     const QByteArray special( "+<>#@\"&%$:,;?={}|^~[]\'`\\ \n\t\r" );
@@ -1269,10 +1269,10 @@ void QOldUrl::decode( QString& url )
 	return;
 
     int newlen = 0;
-    QByteArray curl = url.utf8();
+    QByteArray curl = url.toUtf8();
     int oldlen = curl.length();
 
-    QByteArray newUrl(oldlen);
+    QByteArray newUrl(oldlen, '\0');
 
     int i = 0;
     while ( i < oldlen ) {
@@ -1291,8 +1291,8 @@ void QOldUrl::decode( QString& url )
 
 /*!
     Composes a string version of the URL and returns it. If \a
-    encodedPath is TRUE the path in the returned string is encoded. If
-    \a forcePrependProtocol is TRUE and \a encodedPath looks like a
+    encodedPath is true the path in the returned string is encoded. If
+    \a forcePrependProtocol is true and \a encodedPath looks like a
     local filename, the "file:/" protocol is also prepended.
 
     \sa encode() decode()
@@ -1365,8 +1365,8 @@ QOldUrl::operator QString() const
 bool QOldUrl::cdUp()
 {
     d->path += "/..";
-    d->cleanPathDirty = TRUE;
-    return TRUE;
+    d->cleanPathDirty = true;
+    return true;
 }
 
 #endif // QT_NO_URL

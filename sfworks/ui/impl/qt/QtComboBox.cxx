@@ -116,7 +116,7 @@ void ComboBox::fillComboBox()
         comboBox_->addItem(
             icon_provider().getPixmap(subact->get(ICON)),
             subact->getTranslated(INSCRIPTION),
-            qVariantFromValue(subact));
+            QVariant::fromValue(subact));
     }
     if (action()->activeSubAction()) {
         int idx = comboIndex(action()->activeSubAction());
@@ -137,10 +137,10 @@ void ComboBox::childInserted(Action* action)
     if (next)
         comboBox_->insertItem(comboIndex(next),
             icon_provider().getPixmap(action->get(ICON)),
-            action->getTranslated(INSCRIPTION), qVariantFromValue(action));
+            action->getTranslated(INSCRIPTION), QVariant::fromValue(action));
     else {
         comboBox_->addItem(icon_provider().getPixmap(action->get(ICON)),
-            action->getTranslated(INSCRIPTION), qVariantFromValue(action));
+            action->getTranslated(INSCRIPTION), QVariant::fromValue(action));
     }
     if (comboBox_->currentIndex() < 0)
         comboBox_->setCurrentIndex(0);

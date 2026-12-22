@@ -56,15 +56,15 @@ public:
 };
 
 AboutSerna::AboutSerna(QWidget* parent)
-    : QDialog(parent, 0, true)
+    : QDialog(parent)
 {
     setupUi(this);
-    setCaption(tr("About Serna"));
+    setWindowTitle(tr("About Serna"));
 
     for (; parent->inherits("QWidget") && parent->parent(); 
         parent = qobject_cast<QWidget*>(parent->parent()))
             ;
-    QString cap(parent->caption());
+    QString cap(parent->windowTitle());
     int idx = cap.indexOf(NOTR(" -"));
     if (idx > 0)
         cap = cap.left(idx);

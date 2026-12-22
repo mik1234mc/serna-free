@@ -75,8 +75,8 @@ DocInfoDialog::DocInfoDialog(QWidget* parent, const PropertyNode* props)
     setupUi(this);
     QHeaderView& header = *infoListView_->header();
     header.setStretchLastSection(true);
-    header.setResizeMode(0, QHeaderView::ResizeToContents);
-    header.setResizeMode(1, QHeaderView::ResizeToContents);
+    header.setSectionResizeMode(0, QHeaderView::ResizeToContents);
+    header.setSectionResizeMode(1, QHeaderView::ResizeToContents);
     infoListView_->setAllColumnsShowFocus(true);
     connect(infoListView_, SIGNAL(customContextMenuRequested(const QPoint&)),
         this, SLOT(contextMenu(const QPoint&)));
@@ -93,7 +93,7 @@ void DocInfoDialog::contextMenu(const QPoint& pos)
     if (text.isEmpty())
         return;
     QMenu menu(this);
-    menu.insertItem(tr("&Copy"));
+    menu.addAction(tr("&Copy"));
     if (menu.exec(QCursor::pos()))
         serna_clipboard().setText(false, text);
 }

@@ -38,20 +38,20 @@ import xml.sax, xml.sax.handler
 
 import MessageGen, MessageGen2
 
-class ImproperUsage:
+class ImproperUsage(Exception):
     pass
 
 def usage():
-    print >> sys.stderr, "Usage: " + sys.argv[0] + " [-c|-h|-n|-C|-H] -M cxx_lib_name destination.{cpp|h} source.{xml|msg}"
+    print("Usage: " + sys.argv[0] + " [-c|-h|-n|-C|-H] -M cxx_lib_name destination.{cpp|h} source.{xml|msg}", file=sys.stderr)
     sys.exit(-1)
     
 def cleanup(status, msg, fobj = sys.stdout):
-    print >> sys.stderr, msg
+    print(msg, file=sys.stderr)
     name = fobj.name
     fobj.close()
     if os.access(name, os.W_OK):
-	os.unlink(name)
-    sys.exit(exitstat)
+        os.unlink(name)
+    sys.exit(status)
 
 try:
     CodeGen = None
@@ -80,7 +80,7 @@ try:
         raise ImproperUsage
 
     if not os.access(args[1], os.F_OK | os.R_OK):
-        print >> sys.stderr, args[1], "is not readable or doesn't exist"
+        print(args[1], "is not readable or doesn't exist", file=sys.stderr)
         raise ImproperUsage
 
     ext = os.path.splitext(args[1])[1].lower()
@@ -95,18 +95,18 @@ try:
     elif ext == ".msg":
         parser = MessageGen.MSGParser(CodeGen)
     else:
-        print >> sys.stderr, args[1], "has neither XML nor MSG extension"
+        print(args[1], "has neither XML nor MSG extension", file=sys.stderr)
         raise ImproperUsage
 
-    sys.stdout = open(args[0], "w+");
+    sys.stdout = open(args[0], "w+", encoding="utf-8");
     parser.parse(args[1])
 
 except ImproperUsage:
     usage()
-except MessageGen.DuplicateIdError, dup_exception:
+except MessageGen.DuplicateIdError as dup_exception:
     cleanup(2, 'Error: duplicate id: "' + str(dup_exception.msg_id_) + '", message text id: "' + dup_exception.__str__() + '"')
-except xml.sax.SAXException, saxException:
+except xml.sax.SAXException as saxException:
     cleanup(1, "SAX error occurred: '" + saxException.getMessage() + "'")
-except getopt.GetoptError, getopterr:
-    print >> sys.stderr, getopterr
+except getopt.GetoptError as getopterr:
+    print(getopterr, file=sys.stderr)
     usage()

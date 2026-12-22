@@ -60,6 +60,11 @@ public: // ANTLR interface
 
     virtual void addChild(antlr::RefAST c);
 
+    // Pure virtual in ANTLR >= 2.7.2 (e.g. 2.7.7 shipped by distributions)
+    virtual const char* typeName() const;
+    virtual antlr::RefAST clone() const;
+    virtual size_t getNumberOfChildren() const;
+
     virtual bool equals(antlr::RefAST t) const;
     virtual bool equalsList(antlr::RefAST t) const;
     virtual bool equalsListPartial(antlr::RefAST t) const;

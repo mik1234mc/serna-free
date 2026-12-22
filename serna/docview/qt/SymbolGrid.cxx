@@ -82,13 +82,13 @@ void SymbolGrid::paintCell(QPainter* painter, int row, int col)
     painter->setPen(Qt::gray);
     QRect bounded = QRect(-1, -1, cellWidth()+1, cellHeight()+1);
     if (0 == col)
-        bounded.rLeft() += 1;
+        bounded.setLeft(bounded.left() + 1);
     if (0 == row)
-        bounded.rTop() += 1;
+        bounded.setTop(bounded.top() + 1);
     if ((numCols()-1) == col)
-        bounded.rRight() -= 1;
+        bounded.setRight(bounded.right() - 1);
     if ((numRows()-1) == row)
-        bounded.rBottom() -= 1;
+        bounded.setBottom(bounded.bottom() - 1);
 
     painter->drawRect(bounded);
     painter->setPen(Qt::black);
@@ -137,7 +137,7 @@ void SymbolGrid::gridUpdate()
 
     if (autoSizes_ && utable_->size()) {
         int minh = cellHeight()*((int)((utable_->size()-1)/numCols()) + 1) + 3;
-        setMinimumHeight(QMIN(minh, maximumHeight()));
+        setMinimumHeight(qMin(minh, maximumHeight()));
     }
 
     for (int j = 0; j<=numrows; j++)

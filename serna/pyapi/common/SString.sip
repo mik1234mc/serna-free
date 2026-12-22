@@ -361,29 +361,23 @@ public:
 %TypeCode
 static PyObject* SStringToPyUnicode(SString *ss)
 {
-	PyObject* uobj = PyUnicode_FromUnicode(NULL, ss->length());
-
-	if (NULL == uobj)
-	    return NULL;
-
-	Py_UNICODE* pyu = PyUnicode_AS_UNICODE(uobj);
-
-	for (unsigned int i = 0; i < ss->length(); ++i)
-	    *pyu++ = (ss->unicode() + i)->unicode();
-	return uobj;
+    // SString holds UTF-16 code units in native byte order
+#if Q_BYTE_ORDER == Q_LITTLE_ENDIAN
+    int byteorder = -1;
+#else
+    int byteorder = 1;
+#endif
+    return PyUnicode_DecodeUTF16((const char*) ss->unicode(),
+                                 ss->length() * sizeof(Char), NULL,
+                                 &byteorder);
 }
 %End
 
 %ConvertToTypeCode
-	// Allow a Python string (or a unicode string) whenever a SString is
-	// expected.
+	// Allow a Python string (or bytes) whenever a SString is expected.
 	if (sipIsErr == NULL)
-	    return (PyString_Check(sipPy) || PyUnicode_Check(sipPy) ||
-#ifdef SIP_FEATURE_TYPE_STRUCT
+	    return (PyBytes_Check(sipPy) || PyUnicode_Check(sipPy) ||
 		sipCanConvertToType(sipPy, sipType_SString, 0));
-#else
-		sipIsSubClassInstance(sipPy, sipClass_SString));
-#endif
 
 	if (sipPy == Py_None) {
 	    *sipCppPtr = new SString;
@@ -391,32 +385,27 @@ static PyObject* SStringToPyUnicode(SString *ss)
 	}
 	if (PyUnicode_Check(sipPy))
 	{
-                int len = PyUnicode_GET_SIZE(sipPy);
-#ifndef Py_UNICODE_WIDE
-                SString* ss = 
-                    new SString((Char*)PyUnicode_AS_UNICODE(sipPy), len);
-#else // Py_UNICODE_WIDE
-		SString* ss = new SString;
-		PY_UNICODE_TYPE *ucode = PyUnicode_AS_UNICODE(sipPy);
-                ss->reserve(len);
-                for (int i = 0; i < len; ++i)
-                    (*ss)[i] = (unsigned int)ucode[i];
-#endif // Py_UNICODE_WIDE   
-		*sipCppPtr = ss;
-		return 1;
+	    // native byte order UTF-16 with a leading BOM
+	    PyObject* utf16 = PyUnicode_AsUTF16String(sipPy);
+	    if (NULL == utf16) {
+	        *sipIsErr = 1;
+	        return 0;
+	    }
+	    const Py_ssize_t nbytes = PyBytes_GET_SIZE(utf16) - 2;
+	    *sipCppPtr = new SString(
+	        (const Char*)(PyBytes_AS_STRING(utf16) + 2), 
+	        nbytes / sizeof(Char));
+	    Py_DECREF(utf16);
+	    return sipGetState(sipTransferObj);
 	}
-	if (PyString_Check(sipPy))
+	if (PyBytes_Check(sipPy))
 	{
-		*sipCppPtr = new SString(PyString_AS_STRING(sipPy));
-		return 1;
+		*sipCppPtr = new SString(PyBytes_AS_STRING(sipPy));
+		return sipGetState(sipTransferObj);
 	}
 	*sipCppPtr = (SString*)
-#ifdef SIP_FEATURE_TYPE_STRUCT
-		sipConvertToType(sipPy, sipType_SString, NULL, 0, NULL, 
-				 sipIsErr);
-#else
-		sipConvertToCpp(sipPy, sipClass_SString, sipIsErr);
-#endif
+		sipConvertToType(sipPy, sipType_SString, sipTransferObj,
+				 SIP_NO_CONVERTORS, NULL, sipIsErr);
 	return 0;
 %End
 

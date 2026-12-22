@@ -63,17 +63,17 @@ class SyntextPublisherCreator(SimplePublisherCreator):
                                         **kwargs)
 
     def _getTags(self, dsi):
-        category = unicode(dsi.getProperty("category").getString())
+        category = str(dsi.getProperty("category").getString())
 
         if not category in ('Syntext', 'Default'):
             return []
 
-        name = unicode(dsi.getProperty("name").getString())
+        name = str(dsi.getProperty("name").getString())
 
         if 'Timesheet' == name:
             tags = ['Text']
         else:
-            tags = self._foTags.keys()
+            tags = list(self._foTags.keys())
 
         return tags
 
@@ -87,7 +87,7 @@ class SyntextPublisherCreator(SimplePublisherCreator):
         if not dsi:
             return None
 
-        name = unicode(dsi.getProperty("name").getString())
+        name = str(dsi.getProperty("name").getString())
 
         if tag in self._foTags:
             args = Value()

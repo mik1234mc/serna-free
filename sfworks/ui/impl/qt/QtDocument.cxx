@@ -47,7 +47,8 @@
 #include <QMainWindow>
 #include <QApplication>
 #include <QDropEvent>
-#include <QIconSet>
+#include <QIcon>
+#include <QMimeData>
 #include <QUrl>
 #include <QToolBar>
 #include <QTextStream>
@@ -96,7 +97,7 @@ QtDocument::QtDocument(Document* doc)
     mainWindow_ = new MainWindowImpl(document_->parent()->widget(0), doc);
     mainWindow_->setWindowFlags(0);
     mainWindow_->setObjectName(NOTR("QMainWindow"));
-    mainWindow_->setAcceptDrops(TRUE);
+    mainWindow_->setAcceptDrops(true);
     const bool isHidden = stackItem()->itemProps()->
         getSafeProperty(NOTR("hidden"))->getBool();
     if (!isHidden && !mainWindow_->parentWidget()->isVisible())
@@ -104,13 +105,15 @@ QtDocument::QtDocument(Document* doc)
     mainWindow_->setVisible(isHidden);
     if (!doc->isVisual())
         return;
-    centralWidget_ = new QWidget(mainWindow_, NOTR("MWCentralWidget"));
+    centralWidget_ = new QWidget(mainWindow_);
+    centralWidget_->setObjectName(NOTR("MWCentralWidget"));
     mainWindow_->setCentralWidget(centralWidget_);
     mainWindow_->setDockOptions(mainWindow_->dockOptions() |
         QMainWindow::VerticalTabs);
     QVBoxLayout* layout = new QVBoxLayout(centralWidget_);
     layout->setMargin(0);
-    widget_ = new QWidget(centralWidget_, NOTR("MWDocPlaceWidget"));
+    widget_ = new QWidget(centralWidget_);
+    widget_->setObjectName(NOTR("MWDocPlaceWidget"));
     (new QHBoxLayout(widget_))->setMargin(0);
     layout->addWidget(widget_);
 
@@ -123,7 +126,7 @@ QtDocument::QtDocument(Document* doc)
     tabBar_->setFont(tab_font);
     tabBar_->setDrawBase(true);
     new QTabContextMenuProvider(tabBar_, this);
-    tabBar_->setName(NOTR("DocumentTabBar"));
+    tabBar_->setObjectName(NOTR("DocumentTabBar"));
     updateTabBar(0);
     tabBar_->setShape(QTabBar::RoundedSouth);
     tabBar_->setSizePolicy(QSizePolicy(QSizePolicy::Preferred,
@@ -134,7 +137,7 @@ QtDocument::QtDocument(Document* doc)
     hb_layout->addWidget(tabBar_);
     hb_layout->addStretch(0);
 
-    centralWidget_->setShown(true);
+    centralWidget_->setVisible(true);
     connect(tabBar_, SIGNAL(currentChanged(int)),
         this, SLOT(tabSelected(int)));
     add_propwatcher(INSCRIPTION);
@@ -153,7 +156,7 @@ void DndTabBar::dragMoveEvent(QDragMoveEvent* event)
 
 void QtDocument::setItemVisible(bool isVisible)
 {
-    mainWindow_->setShown(isVisible);
+    mainWindow_->setVisible(isVisible);
 }
 
 StackWidget* QtDocument::nextStackWidget() const
@@ -213,7 +216,7 @@ void QtDocument::updateTabBar(const Item* newTab)
             continue;
         tabBar_->addTab(icon_provider().getIconSet(d->get(ICON)),
             d->getTranslated(INSCRIPTION));
-        tabBar_->setTabData(tab_index, qVariantFromValue(item));
+        tabBar_->setTabData(tab_index, QVariant::fromValue(item));
         tabBar_->setTabToolTip(tab_index, d->getTranslated(TOOLTIP));
         ++tab_index;
     }

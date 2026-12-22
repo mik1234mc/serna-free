@@ -210,7 +210,7 @@ bool ExtPythonScriptImpl::pyValidateComplex(Schema* schema,
         quot = "\"";
     else
         quot = "\'";
-    QStringList list = QStringList::split(' ', funcName);
+    QStringList list = funcName.split(' ', Qt::SkipEmptyParts);
     int sz = list.count();
 #ifndef NO_XPATH
     if ( 0 == o.element() ) {

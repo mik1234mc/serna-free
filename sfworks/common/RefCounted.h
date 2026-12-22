@@ -43,13 +43,13 @@ template <class TP = DEFAULT_THREADING<> >
 class RefCounted {
 public:
     /// Decrement reference counter & return new value
-    int32 decRefCnt() const { count_.deref(); return count_; }
+    int32 decRefCnt() const { return count_.fetchAndAddOrdered(-1) - 1; }
 
     /// Increment reference counter
     void incRefCnt() const { count_.ref(); }
 
     /// Return ref counter's value
-    int32 getRefCnt() const { return count_; }
+    int32 getRefCnt() const { return count_.loadAcquire(); }
 
     RefCounted(const RefCounted&) : count_(0) {}
     RefCounted() : count_(0) {}

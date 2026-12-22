@@ -30,9 +30,9 @@
 import sys
 from SernaApi import *
 from qt import *
-from icons import *
-from groveutil import *
-from InsertReferenceDialog import InsertReferenceDialog
+from .icons import *
+from .groveutil import *
+from .InsertReferenceDialog import InsertReferenceDialog
 
 class LinkTargetData:
     def __init__(self, id, element, title, uri):

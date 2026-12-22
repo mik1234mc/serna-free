@@ -97,9 +97,9 @@ ConvertToExtEntityDialogImpl::ConvertToExtEntityDialogImpl(
     docname = " (" + docname + ")";
 
     if (changeEntity)
-        setCaption(tr("Change External Entity") + docname);
+        setWindowTitle(tr("Change External Entity") + docname);
     else
-        setCaption(caption() + docname);
+        setWindowTitle(windowTitle() + docname);
     entityNameEdit_->setText(entityName);
     fileNameEdit_->setText(entityPath);
 }

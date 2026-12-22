@@ -286,11 +286,11 @@ SlashPatternInst::~SlashPatternInst()
 }
 
 /*!
-  Slash pattern evaluates to TRUE only if it`s left and right child expressions
-  are evaluated to TRUE. The context for the right sub-expr is the same as for
+  Slash pattern evaluates to true only if it`s left and right child expressions
+  are evaluated to true. The context for the right sub-expr is the same as for
   slash pattern itself. The left sub-expr is instantiated for the parent node of
   the context node and for it`s parent up to root. Instantiation of the left sub-expr
-  stops when the value of the instance is TRUE.
+  stops when the value of the instance is true.
 */
 // OPTIMIZE: optimize case for simple slash-patterns (ones without predicates).
 // In this case, we can omit instantiation of leftList.
@@ -302,7 +302,7 @@ void SlashPatternInst::eval()
     // std::cerr << "right val: \n"; right_->value()->dump(0);
     // std::cerr << "-- right val end\n";
 
-    // if right instance`s value is TRUE then evaluate left part
+    // if right instance`s value is true then evaluate left part
     if (right_->value()->getBool()) {
         // First look through already instantiated list
         if (leftList_.first()) {
@@ -334,7 +334,7 @@ void SlashPatternInst::eval()
             leftList_.realLast()->setPos(1);
             leftList_.realLast()->setValuePtr(slashExpr_.left().makeInst
                 (*leftList_.realLast(), exprContext()), this);
-            // If evaluated to TRUE then stop evaluation
+            // If evaluated to true then stop evaluation
             if (leftList_.realLast()->value()->getBool()) {
                 setValue(Xpath::BooleanValue::instance(true));
                 return;

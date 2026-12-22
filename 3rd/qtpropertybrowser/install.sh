@@ -1,11 +1,10 @@
 #!/bin/sh -x
 
-rm -f ${THIRD_DIR}/qtpropertybrowser/include
-ln -s ${INST_SRCDIR}/src ${THIRD_DIR}/qtpropertybrowser/include
+THIRD_DIR=${THIRD_DIR:-$2}
 
-cat <<EOF > ${THIRD_DIR}/lib/qtpropertybrowser.pkg
+cat <<EOP > ${THIRD_DIR}/lib/qtpropertybrowser.pkg
 NAME     = qtpropertybrowser
-INCLUDES = ${THIRD_DIR}/qtpropertybrowser/include
+INCLUDES = ${THIRD_DIR}/qtpropertybrowser/src
 LFLAGS   = -L${THIRD_DIR}/lib
 LIBS     = qtpropertybrowser
-EOF
+EOP

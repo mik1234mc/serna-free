@@ -207,11 +207,11 @@ void SlashPatternExpr::dump() const
 }
 
 /*!
-  Slash pattern evaluates to TRUE only if it`s left and right child expressions
-  are evaluated to TRUE. The context for the right sub-expr is the same as for
+  Slash pattern evaluates to true only if it`s left and right child expressions
+  are evaluated to true. The context for the right sub-expr is the same as for
   slash pattern itself. The left sub-expr is instantiated for the parent node of
   the context node and for it`s parent up to root. Instantiation of the left
-  sub-expr stops when the value of the instance is TRUE.
+  sub-expr stops when the value of the instance is true.
 */
 
 bool SlashPatternExpr::eval(const Xpath::NodeSetItem& nsi,

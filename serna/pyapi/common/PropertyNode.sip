@@ -98,8 +98,8 @@ public:
     else {
         PropertyNode n = sipCpp->firstChild();
         for (unsigned int i = 0; n; ++i, n = n.nextSibling()) {
-            PyObject* t = sipBuildResult(0, "M", 
-                new PropertyNode(n.getRep()), sipClass_PropertyNode);
+            PyObject* t = sipBuildResult(0, "N", 
+                new PropertyNode(n.getRep()), sipType_PropertyNode, NULL);
             if (0 == t || PyList_SetItem(sipRes, i, t) < 0) {
                 Py_XDECREF(t);
                 Py_DECREF(sipRes);

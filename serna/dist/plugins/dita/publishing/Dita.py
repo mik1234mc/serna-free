@@ -36,10 +36,10 @@ class DitaPublishingPlugin(DocumentPlugin):
         DocumentPlugin.__init__(self, sernaDoc, properties)
         self.buildPluginExecutors(True)
         pp = self.pluginProperties()
-        self._pluginDir = unicode(pp.getProperty("resolved-path").getString())
+        self._pluginDir = str(pp.getProperty("resolved-path").getString())
 
         sys.path.append(os.path.join(os.path.dirname(self._pluginDir), 'publishing'))
-        import DitaPublisher
+        from . import DitaPublisher
         DitaPublisher.register_creators(pluginDir=self._pluginDir)
 
     def __str__(self):

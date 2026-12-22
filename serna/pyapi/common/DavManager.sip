@@ -43,7 +43,7 @@ public:
 
     OpStatus    lock(const Url&, LockOp, int);
     OpStatus    copy(const Url&, const Url&);
-    OpStatus    open(const Url&, int openFlags, QIODevice*& /TransferFrom/);
+    OpStatus    open(const Url&, int openFlags, QIODevice*& /Out, TransferBack/);
     
     void        closeSessions();
     SString     lastError() const; 

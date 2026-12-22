@@ -102,7 +102,8 @@ void QtToolWidget::insertItem(const Item* item)
     DBG(UI.TAB) << "ToolWidget: insert item: " << item->get(NAME) << std::endl;
     DBG_IF(UI.DUMP) item->dump(4);
 
-    QWidget* widget = new QWidget(0, QString(item->get(NAME)));
+    QWidget* widget = new QWidget(0);
+    widget->setObjectName(QString(item->get(NAME)));
     itemMap_[item] = widget;
 
     add_remove_watcher(item, INSCRIPTION, this, true);
@@ -112,7 +113,7 @@ void QtToolWidget::insertItem(const Item* item)
     addItem(widget, icon_provider().getIconSet(item->get(ICON)),
             item->getTranslated(INSCRIPTION));
     setItemToolTip(indexOf(widget), item->getTranslated(TOOLTIP));
-    setCurrentItem(widget);
+    setCurrentWidget(widget);
 }
 
 void QtToolWidget::removeItem(const Item* item)
@@ -125,7 +126,7 @@ void QtToolWidget::removeItem(const Item* item)
         add_remove_watcher(item, INSCRIPTION, this, false);
         add_remove_watcher(item, TOOLTIP, this, false);
         add_remove_watcher(item, ICON, this, false);
-        QToolBox::removeItem((*i).second);
+        QToolBox::removeItem(QToolBox::indexOf((*i).second));
         itemMap_.erase(itemMap_.find(item));
         if (0 == count())
             StackWidget::currentChanged(0);
@@ -149,10 +150,10 @@ void QtToolWidget::propertyChanged(PropertyNode* prop)
             if (i == itemMap_.end()) 
                 return;
             int idx = indexOf((*i).second);
-            if (prop == ins && itemLabel(idx) != ins->getString())
-                setItemLabel(idx, ins->getString());
+            if (prop == ins && itemText(idx) != ins->getString())
+                setItemText(idx, ins->getString());
             if (prop == ico)
-                setItemIconSet(idx, icon_provider().getIconSet(
+                setItemIcon(idx, icon_provider().getIconSet(
                                    ico->getString()));
             if (prop == tip && itemToolTip(idx) != tip->getString())
                 setItemToolTip(idx, tip->getString());
@@ -163,7 +164,7 @@ void QtToolWidget::propertyChanged(PropertyNode* prop)
 
 void QtToolWidget::setCurrent(Item* item)
 {
-    setCurrentItem(itemMap_[item]);
+    setCurrentWidget(itemMap_[item]);
 }
 
 Item* QtToolWidget::itemAt(QWidget* page) const
@@ -178,7 +179,7 @@ Item* QtToolWidget::itemAt(QWidget* page) const
 void QtToolWidget::currentChanged(int idx)
 {
     DBG(UI.TAB) << "ToolWidget: current item changed to " << idx << std::endl;
-    StackWidget::currentChanged(itemAt(item(idx)));
+    StackWidget::currentChanged(itemAt(QToolBox::widget(idx)));
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -231,7 +232,8 @@ void QtTabWidget::insertItem(const Item* item)
                 << item->itemClass() << "/" << item->get(NAME) << std::endl;
     DBG_IF(UI.DUMP) item->dump(4);
     
-    QWidget* widget = new QWidget(0, QString(item->get(NAME)));
+    QWidget* widget = new QWidget(0);
+    widget->setObjectName(QString(item->get(NAME)));
     QGridLayout* layout = new QGridLayout(widget);
     layout->setMargin(0);
 
@@ -242,8 +244,8 @@ void QtTabWidget::insertItem(const Item* item)
     int idx = addTab(widget, icon_provider().getIconSet(item->get(ICON)),
                      item->getTranslated(INSCRIPTION));
     widget->setContentsMargins(0, 0, 0, 0);
-    tabBar()->setTabData(idx, qVariantFromValue(const_cast<Item*>(item)));
-    setTabToolTip(widget, item->getTranslated(TOOLTIP));
+    tabBar()->setTabData(idx, QVariant::fromValue(const_cast<Item*>(item)));
+    setTabToolTip(idx, item->getTranslated(TOOLTIP));
     setCurrentIndex(idx);
     if (!isVisible())
         currentChanged(idx);
@@ -311,7 +313,7 @@ void QtTabWidget::propertyChanged(PropertyNode* prop)
 void QtTabWidget::setCurrent(Item* item)
 {
     if (item->siblingIndex())
-        setCurrentPage(item->siblingIndex() - 1);
+        setCurrentIndex(item->siblingIndex() - 1);
 }
 
 Item* QtTabWidget::itemAt(int index) const

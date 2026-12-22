@@ -33,7 +33,7 @@ from PublisherUtils import *
 from utils          import *
 
 from SimplePublisher import SimplePublisherCreator
-from dialogs.DitaOtOptionsDialog import get_dita_options
+from .dialogs.DitaOtOptionsDialog import get_dita_options
 
 from publishing     import PublishingPlugin
 
@@ -109,7 +109,7 @@ class DitaOtTransformer(Transformer):
 
         if self._ditaOtDir is None:
             dotDir = SernaConfig.getProperty("vars/dita_ot_dir")
-            self._ditaOtDir = unicode(dotDir)
+            self._ditaOtDir = str(dotDir)
 
     def _prepare(self, srcUri, dstUri):
         self._tempDir = DitaTempDir()
@@ -146,7 +146,7 @@ static-catalog=yes
         }
 
         if self._antArgsDict:
-            for k, v in self._antArgsDict.iteritems():
+            for k, v in self._antArgsDict.items():
                 if v.startswith('$'):
                     name = v[1:]
                     if name in self:
@@ -160,7 +160,7 @@ static-catalog=yes
         self._prepare(srcUri, dstUri)
 
         args = []
-        for name, value in self._antArgsDict.iteritems():
+        for name, value in self._antArgsDict.items():
             args.append('-D%s=%s' % (name, value))
 
         if self._antOptions:
@@ -177,7 +177,7 @@ static-catalog=yes
         self._args.append(self._antTarget)
 
         self._scriptRunner = ScriptRunner(self)
-        antScript = find_script(unicode(self._antScript))
+        antScript = find_script(str(self._antScript))
         wd = os.path.dirname(self.srcUri)
         self._scriptRunner.run(antScript, self._args, wd=wd, env=self._env)
 
@@ -225,7 +225,7 @@ class HtmlDitaOtPublisher(DitaPublisher):
             'exts': [ext, '.html'],
             'caller': self
         }
-        for name, value in self.attrs().iteritems():
+        for name, value in self.attrs().items():
             if name.startswith('_ant'):
                 kwargs[name] = value
 
@@ -256,7 +256,7 @@ class FoDitaOtPublisher(DitaPublisher):
             'exts': [ext, '.fo'],
             'caller': self
         }
-        for name, value in self.attrs().iteritems():
+        for name, value in self.attrs().items():
             if name.startswith('_ant'):
                 kwargs[name] = value
 
@@ -279,12 +279,12 @@ class DitaOTPublisherCreator(SimplePublisherCreator):
 
         params = Value()
 
-        self._ditaOtDir = unicode(SernaConfig.getProperty("vars/dita_ot_dir"))
+        self._ditaOtDir = str(SernaConfig.getProperty("vars/dita_ot_dir"))
         params._ditaOtDir = self._ditaOtDir
         params._antHome = os.path.join(params._ditaOtDir, 'tools', 'ant')
         params._antScript = os.path.join(params._antHome, 'bin', 'ant')
 
-        for k in params.attrs().keys():
+        for k in list(params.attrs().keys()):
             params[k] = os.path.normpath(params[k])
 
         self._ditaParams = params
@@ -306,11 +306,11 @@ class DitaOTPublisherCreator(SimplePublisherCreator):
         return None
 
     def _getTags(self, dsi):
-        category = unicode(dsi.getProperty("category").getString())
+        category = str(dsi.getProperty("category").getString())
         if not 'DITA' in category:
             return []
         tags = ['HTML']
-        foTransformers = self._foTags.keys()
+        foTransformers = list(self._foTags.keys())
         tags.extend(foTransformers)
         return tags
 

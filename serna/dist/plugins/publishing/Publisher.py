@@ -27,9 +27,9 @@
 ## This file is provided AS IS with NO WARRANTY OF ANY KIND, INCLUDING THE
 ## WARRANTY OF DESIGN, MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
 ## 
-from utils import Value, Creator, PublishException
+from .utils import Value, Creator, PublishException
 from codecs import getencoder
-from PyQt4 import QtCore
+from PyQt5 import QtCore
 
 import os
 
@@ -41,11 +41,11 @@ class Publisher(Value):
         self._callerNotified = False
         self._caller = caller
 
-        self.srcUri = unicode(dsi.getProperty("doc-src").getString())
+        self.srcUri = str(dsi.getProperty("doc-src").getString())
         self.dstUri = dstUri
         try:
             self._publish(dsi, dstUri)
-        except PublishException, pe:
+        except PublishException as pe:
             raise PublishException(pe.getErrorString)
 
     def hasAdvancedOptions(self):
@@ -75,8 +75,8 @@ class Publisher(Value):
             self._caller.updatePublisherOutput(data)
 
     def dump(self, indent=0):
-        for k, v in self.attrs().iteritems():
-            print "%s%s: '%s'" % (' ' * indent, k, v)
+        for k, v in self.attrs().items():
+            print("%s%s: '%s'" % (' ' * indent, k, v))
 
 class PublisherCreator(Creator):
     def __init__(self, name, **kwargs):
@@ -92,12 +92,12 @@ class PublisherCreator(Creator):
         return self._make(**kwargs)
 
     def _dump(self, indent, msg):
-        print "%s%s" % (' '*indent, msg)
+        print("%s%s" % (' '*indent, msg))
 
     def dump(self, indent):
         self._dump(indent, "PublisherCreator '%s':" % self.getName())
         indent += 2
-        for k, v in self._methods.iteritems():
+        for k, v in self._methods.items():
             self._dump(indent, "Publishing method '%s'" % k)
             v.dump(indent + 2)
 

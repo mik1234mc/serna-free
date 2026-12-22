@@ -51,14 +51,14 @@ namespace Sui {
 TableButton::TableButton(Sui::Action* action, PropertyNode* properties)
     : Sui::Item(action, properties)
 {
-    button_ = new QToolButton(0, String(Sui::TABLE_BUTTON +
-                              action->get(Sui::NAME)).utf8().c_str());
+    button_ = new QToolButton(0);
+    button_->setObjectName(String(Sui::TABLE_BUTTON + action->get(Sui::NAME)));
     button_->setAutoRaise(true);
     button_->setSizePolicy(QSizePolicy(QSizePolicy::Fixed,
                                        QSizePolicy::Fixed));
     if (action) {
         button_->setEnabled(action->getBool(Sui::IS_ENABLED));
-        button_->setIconSet(
+        button_->setIcon(
             Sui::icon_provider().getIconSet(action->get(Sui::ICON)));
         connect(button_, SIGNAL(clicked()), this, SLOT(clicked()));
     }
@@ -66,19 +66,19 @@ TableButton::TableButton(Sui::Action* action, PropertyNode* properties)
     String accel = action->get(Sui::ACCEL);
     if (!accel.isEmpty()) {
         if (properties->getProperty("use_accel"))
-            button_->setAccel(QKeySequence(accel));
+            button_->setShortcut(QKeySequence(accel));
         accel = NOTR(" <b>") + accel + NOTR("</b>");
     }
     else
-        button_->setAccel(QKeySequence());
+        button_->setShortcut(QKeySequence());
     String str = action->get(Sui::TOOLTIP);
     button_->setToolTip(NOTR("<qt><nobr> ") + 
         str + accel + NOTR("</nobr></qt>"));
     popup_ = new QMenu(button_);
     TableGridView* grid = new TableGridView(popup_, action->properties());
     //popup_->insertItem(grid); NONEXISTENT IN Qt4
-    button_->setPopup(popup_);
-    button_->setPopupDelay(1);
+    button_->setMenu(popup_);
+    button_->setPopupMode(QToolButton::DelayedPopup);
     connect(grid, SIGNAL(activated()), this, SLOT(clicked()));
     connect(button_, SIGNAL(released()), grid, SLOT(buttonReleased()));
 }

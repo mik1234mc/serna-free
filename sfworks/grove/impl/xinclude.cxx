@@ -95,7 +95,7 @@ Node* xptr_element(Grove* grove, const String& expr)
     if (expr.isEmpty()) 
         return grove->document()->documentElement();
     if (0 == grove->idManager())
-        return false;
+        return 0;
     return grove->idManager()->lookupElement(expr);
 }
 

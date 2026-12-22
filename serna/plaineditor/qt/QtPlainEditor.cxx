@@ -295,7 +295,7 @@ static const char XML_PI_RE[] =
 
 Encodings::Encoding QtPlainEditor::get_encoding() const
 {
-    QRegExp qre(XML_PI_RE, false);
+    QRegExp qre(XML_PI_RE, Qt::CaseInsensitive);
     String enc_str;
     if (textEdit_ && qre.exactMatch(textEdit_->text()))
         enc_str = qre.cap(1);
@@ -382,15 +382,15 @@ bool PeEventFilter::eventFilter(QObject*, QEvent *e)
         case QEvent::FocusOut:
             serna_clipboard().setText(true, pe_->selectedText());
             return false;
-        case QEvent::Accel: {
+        case QEvent::ShortcutOverride: {
             const QKeyEvent* kev = static_cast<const QKeyEvent*>(e);
-            DBG(PE.TEST) << "Accel, state=" << kev->state() << std::endl;
-            if ((kev->state() & Qt::KeyButtonMask) == Qt::ShiftButton &&
+            DBG(PE.TEST) << "Accel, state=" << kev->modifiers() << std::endl;
+            if ((kev->modifiers() & Qt::KeyboardModifierMask) == Qt::ShiftModifier &&
                 kev->key() == Qt::Key_Insert) {
                     makeCommand<PlainPaste>()->execute(pe_);
                     return true;
             }
-            if (!(kev->state() & Qt::ControlButton))
+            if (!(kev->modifiers() & Qt::ControlModifier))
                 return false;
             switch (kev->key()) {
                 case Qt::Key_C:
@@ -496,7 +496,7 @@ void QtPlainEditor::insert(const String& text)
     }
     // note by apg: insert in scintilla does not work correctly, so we simulate
     // it with keyboard event...
-    QKeyEvent kp_ev(QEvent::KeyPress, 0, 0, 0, to_insert);
+    QKeyEvent kp_ev(QEvent::KeyPress, 0, Qt::NoModifier, to_insert);
     QApplication::sendEvent(&textEdit(), &kp_ev);
 }
 
@@ -679,10 +679,10 @@ bool QtPlainEditor::read_url(const Url& url, QString& dst,
             is.setCodec(codec);
         }
         else {
-            is.setEncoding(QTextStream::UnicodeUTF8);
+            is.setCodec("UTF-8");
         }
 
-        QString text(is.read());
+        QString text(is.readAll());
         QTextStream::Status status = is.status();
         qdev->close();
 

@@ -35,7 +35,7 @@ import os
 import platform     
 import qt
 from SernaApi import *
-from groveutil import *
+from .groveutil import *
 from weakref import *
 
 # DblClickWatcher catches mouse double click events.
@@ -44,7 +44,7 @@ class DblClickWatcher(SimpleWatcher):
         SimpleWatcher.__init__(self)
         self.__plugin = ref(plugin)
         se = self.__plugin().sernaDoc().structEditor()
-        self.__sysid = unicode(se.sourceGrove().topSysid())
+        self.__sysid = str(se.sourceGrove().topSysid())
 
     def goLocal(self, node, id):
         if not id:
@@ -79,7 +79,7 @@ class DblClickWatcher(SimpleWatcher):
         attr = elem.attrs().getAttribute("href")
         if attr.isNull() or attr.value().isEmpty():
             return 1
-        path  = unicode(attr.value())
+        path  = str(attr.value())
         pos   = path.find('#')
         idref = ""
         if pos >= 0:
@@ -92,27 +92,27 @@ class DblClickWatcher(SimpleWatcher):
             tpath = qt.QUrl(sysurl)
             tpath.setFileName("")
             tpath.addPath(path)
-            path = unicode(tpath.toString())
+            path = str(tpath.toString())
         if sysurl == qt.QUrl(path):
             return self.goLocal(elem, idref)
         format = elem.attrs().getAttribute("format")
         if format.isNull() or format.value().isEmpty():
-            format = u""
+            format = ""
         else:
-            format = unicode(format.value())
-        if format in (u"xml", u"dita", u"ditamap") or path.endswith(u".xml") or \
-           path.endswith(u".dita") or path.endswith(u".ditamap"):
+            format = str(format.value())
+        if format in ("xml", "dita", "ditamap") or path.endswith(".xml") or \
+           path.endswith(".dita") or path.endswith(".ditamap"):
             self.openDocument(path)
             return 0
         if format is None or 0 == len(format):
-            path = unicode(qt.QUrl(path).path())
+            path = str(qt.QUrl(path).path())
         # Get path extension
             pos = path.rfind('.')
             if pos >= 0:
                 format = path[pos+1:]
         ptn = PropertyNode("browser-params")
         ptn.makeDescendant("url").setString(norm_slashes(path))
-        ptn.makeDescendant("extension").setString(unicode(format))
+        ptn.makeDescendant("extension").setString(str(format))
         rv = self.__plugin().executeCommandEvent("LaunchBrowser", ptn)
         return 0
 

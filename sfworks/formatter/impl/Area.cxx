@@ -397,7 +397,7 @@ AreaPos Area::mapToCursorPos(const CPoint& local) const
     const Area* area = this;
     while (!area->empty())
         area = area->lastChild();
-    AreaPos area_pos(area, QMAX(int(0), int(area->chunkPosCount() - 1)));
+    AreaPos area_pos(area, qMax(int(0), int(area->chunkPosCount() - 1)));
     if (SECTION_CORNER_AREA == area->type()) {
         if (local.x_ < contRange().w_/2.0) {
             area_pos = AreaPos::getPosBeforeArea(this);

@@ -181,7 +181,7 @@ template <class TAB> void init_tab(TAB* tab, bool isStruct, bool isReplace)
         for (int i = 0; mode_annotations[i]; ++i) {
             if (isReplace && is_replace_disabled(find_mode_names[i]))
                 continue;
-            tab->searchIn_->insertItem(
+            tab->searchIn_->addItem(
                 Sui::icon_provider().getPixmap(mode_icons[i]),
                 qApp->translate("FindDialog", mode_annotations[i]));
         }
@@ -191,8 +191,10 @@ template <class TAB> void init_tab(TAB* tab, bool isStruct, bool isReplace)
         tab->searchInLabel_->hide();
     }
     if (!isReplace) {
-        tab->replaceLabel_->setPaletteForegroundColor(
-            tab->replaceLabel_->paletteBackgroundColor());
+        QPalette palette(tab->replaceLabel_->palette());
+        palette.setColor(tab->replaceLabel_->foregroundRole(),
+            palette.color(tab->replaceLabel_->backgroundRole()));
+        tab->replaceLabel_->setPalette(palette);
         tab->replaceLineEdit_->hide();
         tab->replaceButton_->hide();
         tab->replaceAllButton_->hide();
@@ -205,20 +207,22 @@ template <class TAB> void init_tab(TAB* tab, bool isStruct, bool isReplace)
 FindDialogTab::FindDialogTab(Finder* finder,
                              bool isStruct,
                              bool isReplace)
-    : QWidget(0, NOTR("FindDialogTabWidget")),
+    : QWidget(0),
       PropertySyncherHolder(finder->findProps()),
       finder_(finder)
 {
+    setObjectName(NOTR("FindDialogTabWidget"));
     init_tab<FindDialogTab>(this, isStruct, isReplace);
 }
 
 FindToolTab::FindToolTab(Finder* finder,
                          bool isStruct,
                          bool isReplace)
-    : QWidget(0, NOTR("FindToolTabWidget")),
+    : QWidget(0),
       PropertySyncherHolder(finder->findProps()),
       finder_(finder)
 {
+    setObjectName(NOTR("FindToolTabWidget"));
     init_tab<FindToolTab>(this, isStruct, isReplace);
 }
 

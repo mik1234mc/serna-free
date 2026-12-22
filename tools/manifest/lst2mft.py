@@ -1,4 +1,4 @@
-#!/usr/bin/python
+#!/usr/bin/env python3
 ## 
 ## Copyright(c) 2009 Syntext, Inc. All Rights Reserved.
 ## Contact: info@syntext.com, http://www.syntext.com
@@ -32,9 +32,9 @@
 import os, sys, getopt, re
 
 def usage():
-    print >> sys.stderr, "usage: " + sys.argv[0],
-    print >> sys.stderr, "-p <number of path components to strip>"
-    print >> sys.stderr, "-s <srcdir> -d <dstdir> -o <outfile> <inputfile>"
+    print("usage: " + sys.argv[0], end=' ', file=sys.stderr)
+    print("-p <number of path components to strip>", file=sys.stderr)
+    print("-s <srcdir> -d <dstdir> -o <outfile> <inputfile>", file=sys.stderr)
     sys.exit(1)
 
 srcdir = dstdir = ''
@@ -97,7 +97,7 @@ def dump_mft(outfile, list):
             del paths[:pathstrip]
             line = '/'.join(paths)
         
-        mode = 0644
+        mode = 0o644
         prefix, basename = os.path.split(line)
         path_dict = mft.setdefault(prefix.strip('/'), {})
         key = 'data'
@@ -106,7 +106,7 @@ def dump_mft(outfile, list):
                 key = 'programs'
         path_dict.setdefault(key, []).append(basename)
     
-    paths = mft.keys()
+    paths = list(mft.keys())
     paths.sort()
 
     mft_entries = []

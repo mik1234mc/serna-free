@@ -65,7 +65,7 @@ qcharp(const E* p) { return reinterpret_cast<const QChar*>(p); }
 nstring local_8bit(const ustring& s)
 {
     QString qs(qcharp(s.data()), s.length());
-    return nstring(qs.local8Bit());
+    return nstring(qs.toLocal8Bit());
 }
 
 nstring latin1(const ustring& s)

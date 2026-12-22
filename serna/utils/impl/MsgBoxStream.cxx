@@ -128,8 +128,8 @@ void show_in_msgbox(Message* msg, QWidget* parentWidget)
         default:
             RT_ASSERT(!NOTR("unreachable code"));
     };
-    QMessageBox msgBox(caption, qstr, icon, QMessageBox::Ok,
-                       QMessageBox::NoButton, QMessageBox::NoButton,
-                       parentWidget, NOTR("msg-box-stream"), true);
+    QMessageBox msgBox(icon, caption, qstr, QMessageBox::Ok, parentWidget);
+    msgBox.setObjectName(NOTR("msg-box-stream"));
+    msgBox.setModal(true);
     (void) msgBox.exec();
 }

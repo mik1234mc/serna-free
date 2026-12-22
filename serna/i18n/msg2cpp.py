@@ -34,14 +34,14 @@
 import sys, string, os
 
 def usage():
-    print >> sys.stderr, "Usage: " + sys.argv[0] + " source.msg [output_file]"
+    print("Usage: " + sys.argv[0] + " source.msg [output_file]", file=sys.stderr)
     sys.exit(-1)
 
 if len(sys.argv) < 2:
-	usage()
+        usage()
 if not os.access(sys.argv[1], os.F_OK | os.R_OK):
-	print >> sys.stderr, sys.argv[1], "is not readable or doesn't exist"
-	usage()
+        print(sys.argv[1], "is not readable or doesn't exist", file=sys.stderr)
+        usage()
 
 try:
     module_name = os.path.splitext(os.path.split(sys.argv[1])[1])[0]
@@ -51,9 +51,9 @@ try:
         outfile_name = module_name + ".cpp"
     sys.stdout = open(outfile_name, "w+")
 
-    print "/// THIS FILE IS GENERATED AUTOMATICALLY. DO NOT EDIT."
+    print("/// THIS FILE IS GENERATED AUTOMATICALLY. DO NOT EDIT.")
     #print "void " + module_name + "::translate() {" 
-    print "void msg::translate() {" 
+    print("void msg::translate() {") 
 
     for line in open( sys.argv[1], "r").readlines():
         line = line.rstrip()
@@ -64,11 +64,11 @@ try:
             continue
 
         msg_name, msg_text = line.split(None, 1)
-        print ("tr(\"" + msg_text.strip() + "\", \"" +
-               module_name + " | " + msg_name.strip() + "\");")
+        print(("tr(\"" + msg_text.strip() + "\", \"" +
+               module_name + " | " + msg_name.strip() + "\");"))
 
-    print "};"
-    print "/// END OF GENERATED FILE"
+    print("};")
+    print("/// END OF GENERATED FILE")
 
 except:
-	raise
+        raise

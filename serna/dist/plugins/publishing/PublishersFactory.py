@@ -27,7 +27,7 @@
 ## This file is provided AS IS with NO WARRANTY OF ANY KIND, INCLUDING THE
 ## WARRANTY OF DESIGN, MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
 ## 
-from utils import Factory
+from .utils import Factory
 
 class PublishersFactory(Factory):
     def __init__(self, props=None):
@@ -57,12 +57,12 @@ class PublishersRegistry(object):
 
     def getFactoryForDsi(self, dsi):
         pcFactory = PublishersFactory()
-        for pc in self._publishersDict.values():
+        for pc in list(self._publishersDict.values()):
             pcFactory.addPublisherCreator(pc, dsi)
         return pcFactory
 
     def dump(self):
-        print "PublishersRegistry:"
-        for k, v in self._publishersDict.iteritems():
+        print("PublishersRegistry:")
+        for k, v in self._publishersDict.items():
             v.dump(2)
 

@@ -93,13 +93,13 @@ InsertTableDialog::InsertTableDialog(QWidget* parent, PropertyNode* prop)
 {
     setupUi(this);
     for (int c = 0; c < FRAME_TYPE_SIZE; c++)
-        frameCombo_->insertItem(
-            qApp->translate("TableFrame", frame_types[c][1]), c);
+        frameCombo_->insertItem(c,
+            qApp->translate("TableFrame", frame_types[c][1]));
 }
 
 const char* InsertTableDialog::frameType() const
 {
-    return frame_types[frameCombo_->currentItem()][0];
+    return frame_types[frameCombo_->currentIndex()][0];
 }
 
 void InsertTableDialog::on_helpButton__clicked()
@@ -239,11 +239,11 @@ ColumnAttributesDialog::ColumnAttributesDialog(QWidget* parent,
     attrTable_->horizontalHeader()->
         resizeSections(QHeaderView::ResizeToContents);
     attrTable_->horizontalHeader()->
-        setResizeMode(QHeaderView::Stretch);
+        setSectionResizeMode(QHeaderView::Stretch);
     attrTable_->verticalHeader()->
         resizeSections(QHeaderView::ResizeToContents);
     attrTable_->verticalHeader()->
-        setResizeMode(QHeaderView::Stretch);
+        setSectionResizeMode(QHeaderView::Stretch);
     attrTable_->setSelectionMode(QTableView::NoSelection);
     attrTable_->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     attrTable_->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);

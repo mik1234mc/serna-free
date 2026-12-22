@@ -1,0 +1,17 @@
+# Builds the vendored qtsingleapplication library with the qmake of the Qt used by Serna
+# ($(THIRD_DIR)/bin/qmake, see 3rd/qt/qt-default.t).
+
+QMAKE    ?= $(THIRD_DIR)/bin/qmake
+BUILDDIR  = $(CURDIR)/build
+
+all: $(BUILDDIR)/Makefile
+	$(MAKE) -C $(BUILDDIR)
+
+$(BUILDDIR)/Makefile: $(CURDIR)/qtsingleapplication.pro
+	mkdir -p $(BUILDDIR)
+	cd $(BUILDDIR) && $(QMAKE) $(CURDIR)/qtsingleapplication.pro DESTDIR=$(THIRD_DIR)/lib
+
+clean:
+	rm -rf $(BUILDDIR)
+
+.PHONY: all clean

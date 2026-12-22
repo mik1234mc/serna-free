@@ -148,14 +148,14 @@ def get_node_set(expr, context):
 def print_tree(node):
     if not node.asGroveElement():
         return;
-    print("Node:" + str(node.nodeName()))
+    print(("Node:" + str(node.nodeName())))
     for cur in node.children():
         print_tree(cur)
 
 def print_prop_tree(node):
     if not node:
         return;
-    print("Node:" + str(node.name()) + " Value:" + str(node.getString()) )
+    print(("Node:" + str(node.name()) + " Value:" + str(node.getString()) ))
     for cur in node.children():
         print_prop_tree(cur)
 
@@ -172,7 +172,7 @@ class StringFunction(XsltExternalFunction):
 def find_dita_class(node, *csn):
     elem = node.asGroveElement()
     while elem:
-        dita_class = unicode(elem.attrs().getAttribute("class").value())
+        dita_class = str(elem.attrs().getAttribute("class").value())
         for str in csn:
             if dita_class.find(str + ' ') > 0:
                 return elem

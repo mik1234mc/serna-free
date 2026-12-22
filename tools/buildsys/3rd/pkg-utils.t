@@ -3,12 +3,16 @@
 
 sub find_package {
     my ($pkgName) = @_;
-    my $pkg = {};
-    my $cflags = `pkg-config --cflags-only-other $pkgName`;
+    my $pkg;
+    my $cflags = `pkg-config --cflags-only-other $pkgName 2>/dev/null`;
 
     unless ($?) {
+        $pkg = {};
         my $libs = `pkg-config --libs-only-l $pkgName`;
-        my $lflags = `pkg-config --libs-only-other $pkgName`;
+        my $lflags = `pkg-config --libs-only-L $pkgName` . ' ' .
+                     `pkg-config --libs-only-other $pkgName`;
+        $lflags =~ s/\s+/ /g;
+        $lflags =~ s/^ | $//g;
         my $includes = `pkg-config --cflags-only-I $pkgName`;
         grep { chomp $_ } ($cflags, $lflags, $libs, $includes );
         my @libs = grep { s/^-l// } (split /\s+/, $libs);
@@ -59,10 +63,23 @@ sub find_file_in_path {
     return map { s|[/\\]+|$dir_sep|g; $_ } ($found, $fpath, $fdir);
 }
 
+#! Library directories to search, including Debian/Ubuntu multiarch ones
+#! (e.g. /usr/lib/x86_64-linux-gnu).
+sub system_lib_dirs {
+    my @dirs = ('/lib', '/usr/lib');
+    my $multiarch = `gcc -print-multiarch 2>/dev/null`;
+    chomp $multiarch;
+    if ($multiarch) {
+        unshift @dirs, "/lib/$multiarch", "/usr/lib/$multiarch";
+    }
+    push @dirs, '/lib64', '/usr/lib64';
+    return @dirs;
+}
+
 sub find_library {
     my ($libname) = @_;
-    my ($found, $fpath, $fdir) = find_file_in_path("lib$libname.so", '/lib',
-                                                   '/usr/lib');
+    my ($found, $fpath, $fdir) = find_file_in_path("lib$libname.so",
+                                                   system_lib_dirs());
     return $fpath;
 }
 
@@ -74,9 +91,11 @@ sub find_header {
 
 sub find_package_by_config {
     my ($pkgName, $config) = @_;
-    my @libs = split /\s+/, `$config --libs`;
+    my $pkg;
+    my @libs = split /\s+/, `$config --libs 2>/dev/null`;
 
     unless ($?) {
+        $pkg = {};
         $pkg->{'NAME'} = $pkgName;
         my @cflags = split /\s+/, `$config --cflags`;
         my @lflags = grep { !/^-l/ && '-L/usr/lib' ne $_ } (@libs);
@@ -92,6 +111,20 @@ sub find_package_by_config {
     return $pkg;
 }
 
+#! True if the system Qt is used (see 3rd/qt/qt-default.t), false if the
+#! bundled Qt is built. Packages linking with Qt must follow the same choice.
+sub system_qt_used {
+    my ($third_dir) = @_;
+    my $used = 0;
+    if (open(QTPKG, "<$third_dir/lib/Qt.pkg")) {
+        while (<QTPKG>) {
+            $used = 1 if /^\s*SYSTEM\s*=\s*1\s*$/;
+        }
+        close(QTPKG);
+    }
+    return $used;
+}
+
 sub find_package_by_files {
     my ($header, $lib) = @_;
     my $pkg = {};
@@ -100,7 +133,8 @@ sub find_package_by_files {
     my $libdir = find_library($lib);
     return unless $libdir;
     $incdir =~ s^/+^/^g;
-    $pkg->{"LFLAGS"} = "-L$libdir" unless $libdir eq '/usr/lib';
+    my %default_libdirs = map { $_ => 1 } system_lib_dirs();
+    $pkg->{"LFLAGS"} = "-L$libdir" unless $default_libdirs{$libdir};
     $pkg->{"LIBS"} = $lib;
     my $includes = '';
     foreach ($incdir) {

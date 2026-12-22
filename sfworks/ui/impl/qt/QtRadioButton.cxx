@@ -69,13 +69,13 @@ void QtRadioButton::makeButton()
     String accel = getTranslated(ACCEL);
     if (!accel.isEmpty()) {
         if (getBool("use-accel"))
-            button_->setAccel(QKeySequence(accel));
+            button_->setShortcut(QKeySequence(accel));
     }
     else
-        button_->setAccel(QKeySequence());
-    accel = QString(QKeySequence(accel));
-    QToolTip::add(button_, "<qt><nobr> " + getTranslated(TOOLTIP) + " " + 
-                  accel + "</nobr></qt>");
+        button_->setShortcut(QKeySequence());
+    accel = QKeySequence(accel).toString(QKeySequence::NativeText);
+    button_->setToolTip("<qt><nobr> " + getTranslated(TOOLTIP) + " " + 
+                        accel + "</nobr></qt>");
 }
 
 bool QtRadioButton::doAttach()
@@ -123,14 +123,15 @@ QWidget* QtRadioButton::widget(const Item*) const
 void QtRadioButton::setToggled(bool isOn)
 {
     if (button_ && getBool(IS_TOGGLEABLE)) {
-        if (button_->isOn() != isOn) {
+        if (button_->isChecked() != isOn) {
             noDispatch_ = true;
             button_->setChecked(isOn);
             noDispatch_ = false;
         }
-        String accel = QString(QKeySequence(getTranslated(ACCEL)));
-        QToolTip::add(button_, "<qt><nobr> " + getTranslated(TOOLTIP) + " " + 
-                      accel + "</nobr></qt>");
+        String accel = QKeySequence(getTranslated(ACCEL)).
+            toString(QKeySequence::NativeText);
+        button_->setToolTip("<qt><nobr> " + getTranslated(TOOLTIP) + " " + 
+                            accel + "</nobr></qt>");
     }
 }
 

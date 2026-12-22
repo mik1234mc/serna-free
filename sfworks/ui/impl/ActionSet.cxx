@@ -69,7 +69,7 @@ void ActionSet::checkAccel(Action* action)
             accel->addWatcher(this);
         QKeySequence key_seq(accel->getString());
         if (!key_seq.isEmpty()) {
-            String key_str = key_seq.operator::QString();
+            String key_str = key_seq.toString();
             if (accelMap_.end() != accelMap_.find(key_str)) {
                 DBG(UI.TEST) << action->get(NAME) 
                              << " accel exists: " << key_str << std::endl;

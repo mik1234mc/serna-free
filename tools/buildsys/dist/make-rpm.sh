@@ -1,4 +1,4 @@
-#!/bin/sh -x
+#!/bin/bash -x
 
 if [ x${top_srcdir} = x ]; then
     echo "top_srcdir is not set"

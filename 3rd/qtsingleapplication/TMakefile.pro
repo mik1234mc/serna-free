@@ -1,8 +1,6 @@
 #
+# qtsingleapplication: sources are vendored in src/ (no download needed)
+#
 
 TEMPLATE = 3rd
-
-options = package=qtsingleapplication buildtype=configure
-
-VERSION = 20130108
-SUBDIRS = $$VERSION
+options = package=qtsingleapplication,buildtype=make

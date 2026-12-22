@@ -65,9 +65,10 @@ private:
 };
 
 PreferencesDialog::PreferencesDialog(QWidget* parent, PropertyNode* prop)
-    : QDialog(parent, NOTR("PreferencesDialog")),
+    : QDialog(parent),
       property_(prop)
 {
+    setObjectName(NOTR("PreferencesDialog"));
     setupUi(this);
 
     connect(new QShortcut(QKeySequence(Qt::Key_F1), buttonHelp_),
@@ -116,8 +117,8 @@ bool PreferencesDialog::event(QEvent* e)
 {
     if (QEvent::LanguageChange == e->type()) {
         for (int i = 0; i < tabWidget_->count(); ++i) {
-            if (QWidget* qw = tabWidget_->page(i))
-                tabWidget_->setTabLabel(qw, qw->caption());
+            if (QWidget* qw = tabWidget_->widget(i))
+                tabWidget_->setTabText(i, qw->windowTitle());
         }
     }
     return QDialog::event(e);

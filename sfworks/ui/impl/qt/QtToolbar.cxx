@@ -90,7 +90,7 @@ void QtToolBar::setupCaption()
     UI_LOCK_PROP_GUARD
     PropertyNode* caption =
         itemProps()->makeDescendant(INSCRIPTION, get(NAME), false);
-    toolbar_->setCaption(caption->getString().qstring());
+    toolbar_->setWindowTitle(caption->getString().qstring());
 }
 
 bool QtToolBar::doAttach()
@@ -105,7 +105,7 @@ bool QtToolBar::doAttach()
         toolbar_ = new QToolBar(main_win);
         toolbar_->setObjectName("qtToolBar_" + get(NAME));
         toolbar_->setWindowTitle(getTranslated(INSCRIPTION));
-        toolbar_->setPalette(QPalette(qApp->palette().window()));
+        toolbar_->setPalette(QPalette(qApp->palette().window().color()));
         toolbar_->setAutoFillBackground(true);
     }
     DBG_IF(UI.DYN) dump_item_attach(this, toolbar_, main_win);

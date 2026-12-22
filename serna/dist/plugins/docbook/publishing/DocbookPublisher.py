@@ -58,7 +58,7 @@ class DocbookPublisherCreator(SimplePublisherCreator):
                                         **kwargs)
 
         xslPropName = r'$SERNA_STYLESHEETS'
-        xslDir = unicode(SernaConfig.resolveResource('', xslPropName, ''))
+        xslDir = str(SernaConfig.resolveResource('', xslPropName, ''))
         if not os.path.exists(xslDir):
             dataDir = os.environ.get(r'SERNA_DATA_DIR', None)
             if dataDir:

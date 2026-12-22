@@ -40,8 +40,8 @@ namespace SernaApi {
 class SAPI_EXPIMP GroveStripInfo : public SimpleWrappedObject {
 public:
     GroveStripInfo(const SernaApiBase* = 0);
-    /// Returns TRUE if contents of \a elem can be safely stripped,
-    /// or FALSE when linefeeds and whitespaces needs to be preserved.
+    /// Returns true if contents of \a elem can be safely stripped,
+    /// or false when linefeeds and whitespaces needs to be preserved.
     bool checkStrip(const GroveElement& elem) const;
     /// Mark as strip node
     void strip(const GroveNode& node) const;

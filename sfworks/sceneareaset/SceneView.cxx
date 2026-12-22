@@ -28,6 +28,9 @@
 // WARRANTY OF DESIGN, MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
 // 
 #include "sceneareaset/SceneView.h"
+#include <limits>
+#include <QGuiApplication>
+#include <QInputMethod>
 #include "sceneareaset/PixmapImage.h"
 #include "sceneareaset/GraphicAreaView.h"
 #include "sceneareaset/TextAreaView.h"
@@ -91,13 +94,13 @@ SceneView::SceneView(Messenger* messenger,
       imageProvider_(new SceneImageProvider(&areaFactory_)),
       inlineObjFactory_(new SceneInlineObjectFactory(&areaFactory_))
 {
-    setName(NOTR("sceneView"));
+    setObjectName(NOTR("sceneView"));
     setAlignment(Qt::AlignTop|Qt::AlignHCenter);
     setScene(&areaFactory_);
     scene()->setItemIndexMethod(QGraphicsScene::NoIndex);
     setRenderHints(QPainter::TextAntialiasing |
         QPainter::Antialiasing | QPainter::SmoothPixmapTransform);
-    setBackgroundColor(Qt::lightGray);
+    setBackgroundBrush(QColor(Qt::lightGray));
     setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOn);
     setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOn);
     setAcceptDrops(true);
@@ -119,7 +122,7 @@ void SceneView::setWatermark(const String& watermark)
 
 void SceneView::resetIM()
 {
-    QWidget::resetInputContext();
+    QGuiApplication::inputMethod()->reset();
 }
 
 SceneView::~SceneView()
@@ -149,7 +152,7 @@ void SceneView::format(const ViewParam& viewParam)
         ? QColor(even_color.r_, even_color.g_, even_color.b_)   
         : Qt::lightGray;
     areaFactory_.setPaginated(param.showPaginated_);
-    setBackgroundColor(bg_color);
+    setBackgroundBrush(bg_color);
 
     if (formatter_) {
         formatter_->detachAreaTree();
@@ -158,14 +161,12 @@ void SceneView::format(const ViewParam& viewParam)
     }
     EditableView::format(param);
     areaFactory_.update();  
-    QApplication::syncX();
 }
 
 bool SceneView::update()
 {
     bool ok = EditableView::update();
     areaFactory_.update();
-    QApplication::syncX();
     return ok;
 }
 
@@ -278,7 +279,8 @@ void SceneView::mouseDoubleClickEvent(QMouseEvent* e)
     AreaPos double_pos(toAreaPos(e->pos()));
     if (!double_pos.isNull())
         editPolicy_->mouseDoubleClicked(double_pos);
-    tripleClickTimer_.start(qApp->doubleClickInterval(), true);
+    tripleClickTimer_.setSingleShot(true);
+    tripleClickTimer_.start(qApp->doubleClickInterval());
 }
 
 void SceneView::mouseMoveEvent(QMouseEvent* e)
@@ -305,9 +307,9 @@ bool SceneView::viewportEvent(QEvent* event)
 
 bool SceneView::keypress_event(QKeyEvent* k)
 {
-    if (!(k->state() & Qt::ControlButton || k->state() & Qt::AltButton)) {
+    if (!(k->modifiers() & Qt::ControlModifier || k->modifiers() & Qt::AltModifier)) {
         if (k->key() == Qt::Key_Backtab || (k->key() == Qt::Key_Tab &&
-                                        (k->state() & Qt::ShiftButton))) {
+                                        (k->modifiers() & Qt::ShiftModifier))) {
             keyPressEvent(k);
             return (k->isAccepted());
         }
@@ -615,7 +617,7 @@ void SceneView::print()
         pdialog.setPrintRange(PD::Selection);
     } else
         pdialog.setPrintRange(PD::AllPages);
-    printer.setFullPage(TRUE);
+    printer.setFullPage(true);
     if (pdialog.exec() == QDialog::Accepted) {
         int from =  printer.fromPage();
         int to =  printer.toPage();
@@ -633,7 +635,7 @@ void SceneView::print()
         }
         else if (QPrinter::AllPages == printer.printRange()) {
             from = 1;
-            to = printer.maxPage();
+            to = std::numeric_limits<int>::max();
         }
         QPainter p(&printer);
         Area* child = rootArea_->firstChild();

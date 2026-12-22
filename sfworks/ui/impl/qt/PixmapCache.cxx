@@ -204,12 +204,13 @@ const QPixmap* PixmapItem::getPixmap()
         scaledSize_ !=  origSize_) {
            IMDBG << "Scaling image from original URL=" << url_ << std::endl;
            QImage scaled_image = 
-             image->smoothScale(int(scaledSize_.width()),
-                                int(scaledSize_.height()));
-           pixmap_ = new QPixmap(scaled_image);
+             image->scaled(int(scaledSize_.width()),
+                           int(scaledSize_.height()), Qt::IgnoreAspectRatio,
+                           Qt::SmoothTransformation);
+           pixmap_ = new QPixmap(QPixmap::fromImage(scaled_image));
     } else {
         scaledSize_ = origSize_;
-        pixmap_ = new QPixmap(*image);
+        pixmap_ = new QPixmap(QPixmap::fromImage(*image));
     }
     if (pixmap_->isNull())
         pixmap_.clear();

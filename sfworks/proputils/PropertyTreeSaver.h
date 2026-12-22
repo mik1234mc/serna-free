@@ -51,7 +51,7 @@ public:
                       const Common::String& rootTag = "propertySet");
     ~PropertyTreeSaver();
 
-    /// Return TRUE on success, FALSE on errors (in this case error message
+    /// Return true on success, false on errors (in this case error message
     /// can be fetched with errmsg())
     bool readPropertyTree(const Common::String& fn = Common::String());
     bool savePropertyTree(const Common::String& fn = Common::String());

@@ -39,8 +39,10 @@ using namespace Common;
 
 FileTypeDialog::FileTypeDialog(PropertyNode* filetype,
                                QWidget* parent, const char* name)
-    : QDialog(parent, name, true)
+    : QDialog(parent)
 {
+    setObjectName(name);
+    setModal(true);
     setupUi(this);
     patternSyncher_ = new Sui::LineEditSyncher(
         filetype->makeDescendant(SernaFileType::PATTERN), patternEdit_);

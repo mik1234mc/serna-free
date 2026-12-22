@@ -50,18 +50,18 @@ class IDEAlliancePublisherCreator(SimplePublisherCreator):
                                         **kwargs)
 
     def _getTags(self, dsi):
-        category = unicode(dsi.getProperty("category").getString())
+        category = str(dsi.getProperty("category").getString())
 
         if 'IDEAlliance' != category:
             return []
 
-        name = unicode(dsi.getProperty("name").getString())
+        name = str(dsi.getProperty("name").getString())
 
         if 'GCA Proceedings' == name:
-            tags = self._foTags.keys()
+            tags = list(self._foTags.keys())
         else:
             tags = ['HTML (Single chunk)', 'HTML (Multiple chunks)']
-            foTransformers = self._foTags.keys()
+            foTransformers = list(self._foTags.keys())
             tags.extend(foTransformers)
 
         return tags
@@ -75,7 +75,7 @@ class IDEAlliancePublisherCreator(SimplePublisherCreator):
             if not dsi:
                 return None
 
-            name = unicode(dsi.getProperty("name").getString())
+            name = str(dsi.getProperty("name").getString())
 
             args = Value()
 
@@ -84,7 +84,7 @@ class IDEAlliancePublisherCreator(SimplePublisherCreator):
                                                    '/gca/gca-xsl-serna/gca.xsl')
             else:
                 xslPropName = r'$SERNA_STYLESHEETS'
-                dbDir = unicode(SernaConfig.resolveResource('', xslPropName, ''))
+                dbDir = str(SernaConfig.resolveResource('', xslPropName, ''))
                 if not os.path.exists(dbDir):
                     dataDir = os.environ.get(r'SERNA_DATA_DIR', None)
                     if dataDir:

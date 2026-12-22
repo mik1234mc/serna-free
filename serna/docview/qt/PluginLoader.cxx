@@ -134,8 +134,8 @@ static QFileInfoList get_spd_list(const QDir& plugins_dir)
     for (; dit != pdirs.end(); ++dit) {
         if (dit->isHidden())
             continue;
-        QDir pdir(dit->absFilePath());
-        QFileInfoList spds = pdir.entryInfoList(NOTR("*.spd"), QDir::Files);
+        QDir pdir(dit->absoluteFilePath());
+        QFileInfoList spds = pdir.entryInfoList(QStringList(NOTR("*.spd")), QDir::Files);
         if (spds.empty())
             continue;
         QFileInfoList::const_iterator pit = spds.begin();
@@ -190,10 +190,10 @@ void PluginLoaderImpl::process_plugins(const String& dir, SSet& processed)
         PropertyNodePtr proot(new PropertyNode);
         PropUtils::PropertyTreeSaver pts(
             proot.pointer(), NOTR("serna-plugin"));
-        spd_path.assign(from_string<ustring>((*sit).absFilePath()));
+        spd_path.assign(from_string<ustring>((*sit).absoluteFilePath()));
         if (!pts.readPropertyTree(spd_path) || !proot)
             continue;
-        proot->makeDescendant(RESOLVED_PATH, (*sit).dirPath(true));
+        proot->makeDescendant(RESOLVED_PATH, (*sit).absolutePath());
         proot->makeDescendant(SPD_FILE_NAME, (*sit).fileName());
         String data_fn = proot->getSafeProperty(PLUGIN_DLL)->getString();
         data_fn = config().resolveResource(String(), data_fn, spd_path);

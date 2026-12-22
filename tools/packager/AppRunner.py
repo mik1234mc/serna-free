@@ -29,7 +29,7 @@
 ## 
 #!/usr/bin/env python2.0
 
-import sys, string, cmd, StringIO
+import sys, string, cmd, io
 
 # readline module is not available in some installations (e.g. under windows)
 # If readline is not imported here, cmd simply will not use it.
@@ -48,16 +48,16 @@ class App(cmd.Cmd):
         try:
             cmd.Cmd.cmdloop(self, intro)
         except KeyboardInterrupt:
-            print "\n"
+            print("\n")
             
     def onecmd(self, line, errReturn = 0, isRethrow = 0):
         try:
             return cmd.Cmd.onecmd(self, line)
-        except Exception, x:
+        except Exception as x:
             if isRethrow:
                 raise
-            if isinstance(x, StandardError):
-                print >> sys.stderr, "WARNING !!!: Python exception:"
+            if isinstance(x, Exception):
+                print("WARNING !!!: Python exception:", file=sys.stderr)
             self.outputException(x)
             return errReturn
 
@@ -71,12 +71,12 @@ class App(cmd.Cmd):
         """
         cl = x.__class__
         out_str = "E: %s.%s: %s\n" % (cl.__module__, cl.__name__, str(x))
-        print >> sys.stderr, out_str
+        print(out_str, file=sys.stderr)
         if self.verbose:
             import traceback
             if hasattr(x, "__class__"):
-                print >> sys.stderr, x.__class__.__name__
-            print >> sys.stderr, "Verbose Error:"
+                print(x.__class__.__name__, file=sys.stderr)
+            print("Verbose Error:", file=sys.stderr)
             traceback.print_exc(file = sys.stderr)            
 
     def postcmd(self, stop, line):
@@ -91,12 +91,12 @@ class App(cmd.Cmd):
         """
         Press CTRL-D to quit application.
         """
-        print "\n"
+        print("\n")
         return 1
 
     def default(self, line):
         s = "\nUnrecognized command: %s\n" % line
-        print s
+        print(s)
         return Packager.Interface.cmdErr
         return 0
 
@@ -135,7 +135,7 @@ class App(cmd.Cmd):
             def do_1(self, opts, args):
                 try:
                     fd = open(args[0], "r")
-                except IOError, e:
+                except IOError as e:
                     raise App.ExportFileError(args[0], e.strerror)
                 return self.app.runFile(fd)
         return Ap(self, App.do_rbatch, args, min = 1).run()
@@ -154,13 +154,13 @@ class App(cmd.Cmd):
             if not line:
                 return 0
 
-            line = string.strip(line)
-            if len(line) and string.lstrip(line)[0] == "#":
+            line = (line).strip()
+            if len(line) and (line).lstrip()[0] == "#":
                 continue # Ignore comments
             res = self.onecmd(line, 1, isRethrow)
             self.postcmd(1, line)
             if res:
-                print >> sys.stderr, "Stop processing at line: ", line_no
+                print("Stop processing at line: ", line_no, file=sys.stderr)
                 return res
         return 0
 
@@ -174,4 +174,4 @@ class App(cmd.Cmd):
 
         If isRethrow is true then rethrow exceptions to external catcher.
         """
-        return self.runFile(StringIO.StringIO(string), isRethrow)
+        return self.runFile(io.StringIO(string), isRethrow)

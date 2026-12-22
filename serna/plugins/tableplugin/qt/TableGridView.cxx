@@ -129,12 +129,12 @@ void TableGridView::contentsMouseMoveEvent(QMouseEvent* e)
         selectedRow_ = row;
         selectedCol_ = col;
 
-        for (int j = 0; j <= QMAX(old_row, row); j++)
-            for (int i = QMIN(old_col, col); i <= QMAX(old_col, col); i++)
+        for (int j = 0; j <= qMax(old_row, row); j++)
+            for (int i = qMin(old_col, col); i <= qMax(old_col, col); i++)
                 updateCell(j,i);
 
-        for (int j = 0; j <= QMAX(old_col, col); j++)
-            for (int i = QMIN(old_row, row); i <= QMAX(old_row, row); i++)
+        for (int j = 0; j <= qMax(old_col, col); j++)
+            for (int i = qMin(old_row, row); i <= qMax(old_row, row); i++)
                 updateCell(i, j);
     }
     QtGridView::mouseMoveEvent(e);
@@ -145,13 +145,13 @@ void TableGridView::paintCell( QPainter *p, int row, int col )
     p->setPen(QPen(Qt::gray));
     QRect bounded = QRect(2, 2, cellWidth()-3, cellHeight()-3);
     if (0 == col)
-        bounded.rLeft() += 1;
+        bounded.setLeft(bounded.left() + 1);
     if (0 == row)
-        bounded.rTop() += 1;
+        bounded.setTop(bounded.top() + 1);
     if ((numCols()-1) == col)
-        bounded.rRight() -= 1;
+        bounded.setRight(bounded.right() - 1);
     if ((numRows()-1) == row)
-        bounded.rBottom() -= 1;
+        bounded.setBottom(bounded.bottom() - 1);
 
     p->drawRect(bounded);
     if ( col <= selectedCol_ && row <= selectedRow_) {

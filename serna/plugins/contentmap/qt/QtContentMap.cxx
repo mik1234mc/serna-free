@@ -54,30 +54,30 @@
 #include "structeditor/SernaDragData.h"
 #include "common/safecast.h"
 
-#include <qlayout.h>
-#include <qtabbar.h>
-#include <q3listview.h>
-#include <q3header.h>
-#include <qstring.h>
-#include <qpainter.h>
-#include <qapplication.h>
-#include <qtooltip.h>
-#include <qtoolbutton.h>
-#include <q3stylesheet.h>
-#include <qbitmap.h>
-//Added by qt3to4:
+#include <QLayout>
+#include <QHBoxLayout>
+#include <QVBoxLayout>
+#include <QTabBar>
+#include <QHeaderView>
+#include <QScrollBar>
+#include <QStyledItemDelegate>
+#include <QString>
+#include <QPainter>
+#include <QApplication>
+#include <QToolTip>
+#include <QToolButton>
+#include <QBitmap>
 #include <QPixmap>
+#include <QPolygon>
+#include <QDrag>
 #include <QDragLeaveEvent>
 #include <QMouseEvent>
 #include <QDragEnterEvent>
 #include <QKeyEvent>
-#include <Q3HBoxLayout>
 #include <QEvent>
-#include <Q3VBoxLayout>
 #include <QDropEvent>
 #include <QDragMoveEvent>
-#include <Q3PointArray>
-#include <QWindowsStyle>
+#include <QStyleFactory>
 
 #include <iostream>
 #include <map>
@@ -89,7 +89,9 @@ using namespace GroveEditor;
 
 static int CURSOR_PLACEHOLDER_HEIGHT = 8;
 
-class ContentMapListItem : public Q3ListViewItem {
+// ContentMapListItem emulates the subset of Q3ListViewItem API which
+// was used by the original Qt3-based content map implementation.
+class ContentMapListItem : public QTreeWidgetItem {
 public:
     enum State { HIGHLIGHTED        = 0x01,
                  SELECTED           = 0x02,
@@ -105,13 +107,13 @@ public:
         COMMENT_ITEM
     };
     
-    ContentMapListItem(Csl::Instance* instance, Q3ListView* listView);
-    ContentMapListItem(Csl::Instance* instance, Q3ListViewItem* parent);
-    ContentMapListItem(Csl::Instance* instance, Q3ListViewItem* parent, 
-                       Q3ListViewItem* after);
+    ContentMapListItem(Csl::Instance* instance, ContentMapWidget* listView);
+    ContentMapListItem(Csl::Instance* instance, ContentMapListItem* parent);
+    ContentMapListItem(Csl::Instance* instance, ContentMapListItem* parent, 
+                       ContentMapListItem* after);
     virtual ~ContentMapListItem() {};
 
-    virtual Type    type() const = 0;
+    virtual Type    cmType() const = 0;
     Csl::Instance*  instance() const { return instance_; }
 
     virtual GroveEditor::GrovePos   grovePos() const;
@@ -125,10 +127,35 @@ public:
     bool            isState(State state) const { return state_ & state; }
     virtual void    dump() const {};
 
-    //! reimplemented from QListViewItem
-    virtual void    paintCell(QPainter* p, const QColorGroup& cg,
+    //! Q3ListViewItem compatibility
+    ContentMapWidget*   listView() const 
+        { return static_cast<ContentMapWidget*>(treeWidget()); }
+    ContentMapListItem* parent() const
+        { return static_cast<ContentMapListItem*>(QTreeWidgetItem::parent()); }
+    ContentMapListItem* firstChild() const
+        { return static_cast<ContentMapListItem*>(child(0)); }
+    ContentMapListItem* nextSibling() const;
+    bool            isOpen() const { return isExpanded(); }
+    virtual void    setOpen(bool isToOpen);
+    bool            inSetOpen() const { return inSetOpen_; }
+    void            setExpandable(bool v);
+    bool            isEnabled() const { return !isDisabled(); }
+    bool            isVisible() const { return !isHidden(); }
+    void            setDragEnabled(bool v) { dragEnabled_ = v; }
+    bool            dragEnabled() const { return dragEnabled_; }
+    int             height() const { return height_; }
+    void            setHeight(int h) { height_ = h; }
+    void            ensureSetup();
+    void            invalidateSetup() { isSetup_ = false; }
+    void            repaint() { emitDataChanged(); }
+    void            widthChanged() { emitDataChanged(); }
+    virtual void    setup();
+    virtual int     width(const QFontMetrics& fm,
+                          const ContentMapWidget* list, int c) const;
+
+    virtual void    paintCell(QPainter* p, const QPalette& cg,
                               int column, int width, int align);
-    virtual void    paintCell(QPainter* p, const QColorGroup& cg, int width);
+    virtual void    paintCell(QPainter* p, const QPalette& cg, int width);
     bool            isDragging() const { return isDragging_; }
 
 protected:
@@ -138,6 +165,10 @@ protected:
 private:
     int             state_;
     bool            isDragging_;
+    bool            inSetOpen_;
+    bool            dragEnabled_;
+    bool            isSetup_;
+    int             height_;
 };
 
 ///////////////////////////////////////////////////////////////////////////
@@ -146,12 +177,11 @@ namespace {
 
 class CursorPlaceholder : public ContentMapListItem {
 public:
-    CursorPlaceholder(Csl::Instance* afterInst, Q3ListViewItem* parent);
-    CursorPlaceholder(Csl::Instance* afterInst, Q3ListViewItem* parent, 
-                      Q3ListViewItem* after);
+    CursorPlaceholder(Csl::Instance* afterInst, ContentMapListItem* parent, 
+                      ContentMapListItem* after);
     virtual ~CursorPlaceholder() {};
     
-    virtual Type    type() const { return PLACEHOLDER; }
+    virtual Type    cmType() const { return PLACEHOLDER; }
     
     virtual GroveEditor::GrovePos   grovePos() const;
     virtual void                    selection(GroveEditor::GrovePos& from, 
@@ -167,13 +197,13 @@ public:
 
 class InstanceListItem : public ContentMapListItem {
 public:
-    InstanceListItem(Csl::Instance* instance, Q3ListView* listView);
-    InstanceListItem(Csl::Instance* instance, Q3ListViewItem* parent);
-    InstanceListItem(Csl::Instance* instance, Q3ListViewItem* parent,
-                     Q3ListViewItem* after);
+    InstanceListItem(Csl::Instance* instance, ContentMapWidget* listView);
+    InstanceListItem(Csl::Instance* instance, ContentMapListItem* parent);
+    InstanceListItem(Csl::Instance* instance, ContentMapListItem* parent,
+                     ContentMapListItem* after);
     virtual ~InstanceListItem();
 
-    virtual Type    type() const { return ELEMENT_ITEM; }
+    virtual Type    cmType() const { return ELEMENT_ITEM; }
 
     CursorPlaceholder*      placeholder() const { return placeholder_; }
     virtual Common::String  contextMenuName() const;
@@ -183,14 +213,15 @@ public:
     virtual void        setOpen(bool isToOpen);
     //! reimplemented from QListViewItem
     virtual int         width(const QFontMetrics& fm,
-                              const Q3ListView* list, int c) const;
+                              const ContentMapWidget* list, int c) const;
     virtual void        dump() const;
 
 protected:
     Common::String      text() const;
     //! reimplemented from QListViewItem
-    virtual void        paintCell(QPainter* p, const QColorGroup& cg,
+    virtual void        paintCell(QPainter* p, const QPalette& cg,
                                   int column, int width, int align);
+    using ContentMapListItem::paintCell;
 private:
     CursorPlaceholder*  placeholder_;
 };
@@ -199,25 +230,26 @@ private:
 
 class SpecialElement : public InstanceListItem {
 public:
-    SpecialElement(Csl::Instance* instance, Q3ListViewItem* parent);
-    SpecialElement(Csl::Instance* instance, Q3ListViewItem* parent, 
-                  Q3ListViewItem* after);
+    SpecialElement(Csl::Instance* instance, ContentMapListItem* parent);
+    SpecialElement(Csl::Instance* instance, ContentMapListItem* parent, 
+                  ContentMapListItem* after);
     virtual ~SpecialElement() {};
     
-    virtual Type    type() const { return type_; }
+    virtual Type    cmType() const { return type_; }
 
     virtual Common::String          contextMenuName() const;
     virtual QString                 tooltip() const;
 
     virtual void        setup();
     virtual int         width(const QFontMetrics& fm,
-                              const Q3ListView* list, int c) const;
+                              const ContentMapWidget* list, int c) const;
     virtual Common::String text() const;
 
 protected:
     //! reimplemented from QListViewItem
-    virtual void        paintCell(QPainter* p, const QColorGroup& cg,
+    virtual void        paintCell(QPainter* p, const QPalette& cg,
                                   int column, int width, int align);
+    using ContentMapListItem::paintCell;
 protected:
     Type                type_;
     QPixmap             icon_;
@@ -227,9 +259,9 @@ protected:
 
 class CmSectionCorner : public SpecialElement {
 public:
-    CmSectionCorner(Csl::Instance* instance, Q3ListViewItem* parent);
-    CmSectionCorner(Csl::Instance* instance, Q3ListViewItem* parent, 
-                  Q3ListViewItem* after);
+    CmSectionCorner(Csl::Instance* instance, ContentMapListItem* parent);
+    CmSectionCorner(Csl::Instance* instance, ContentMapListItem* parent, 
+                  ContentMapListItem* after);
     virtual ~CmSectionCorner() {};
     
     virtual GroveEditor::GrovePos   grovePos() const;
@@ -264,10 +296,45 @@ public:
     Common::OwnerPtr<InstanceListItem>    listItem_;
 };
 
-inline const ContentMapListItem* item_cast(const Q3ListViewItem* item)
+inline const ContentMapListItem* item_cast(const QTreeWidgetItem* item)
 {
     return SAFE_CAST(const ContentMapListItem*, item);
 }
+
+//! Delegate which forwards painting and size calculation to the items
+class ContentMapItemDelegate : public QStyledItemDelegate {
+public:
+    ContentMapItemDelegate(ContentMapWidget* view)
+        : QStyledItemDelegate(view), view_(view) {}
+
+    virtual void paint(QPainter* p, const QStyleOptionViewItem& option,
+                       const QModelIndex& index) const
+    {
+        ContentMapListItem* item = view_->cmItem(index);
+        if (!item)
+            return QStyledItemDelegate::paint(p, option, index);
+        item->ensureSetup();
+        p->save();
+        p->setFont(option.font);
+        p->translate(option.rect.topLeft());
+        p->setClipRect(0, 0, option.rect.width(), option.rect.height());
+        item->paintCell(p, option.palette, index.column(),
+                        option.rect.width(), Qt::AlignLeft);
+        p->restore();
+    }
+    virtual QSize sizeHint(const QStyleOptionViewItem& option,
+                           const QModelIndex& index) const
+    {
+        ContentMapListItem* item = view_->cmItem(index);
+        if (!item)
+            return QStyledItemDelegate::sizeHint(option, index);
+        item->ensureSetup();
+        return QSize(item->width(QFontMetrics(option.font), view_, 0),
+                     item->height());
+    }
+private:
+    ContentMapWidget* view_;
+};
 
 } // namespace
 
@@ -286,24 +353,27 @@ ProfileSelector::ProfileSelector(QWidget* parent,
      contentMap_(contentMapWidget->contentMap()),
      policyAction_(contentMap_->focusPolicyAction())
 {
-    Q3VBoxLayout* vert_layout  = new Q3VBoxLayout(this);
-    Q3HBoxLayout* horiz_layout = new Q3HBoxLayout(vert_layout);
+    QVBoxLayout* vert_layout  = new QVBoxLayout(this);
+    vert_layout->setContentsMargins(0, 0, 0, 0);
+    vert_layout->setSpacing(0);
+    QHBoxLayout* horiz_layout = new QHBoxLayout;
+    vert_layout->addLayout(horiz_layout);
     tabBar_ = new QTabBar(this);
     horiz_layout->addWidget(tabBar_);
     horiz_layout->addStretch();
-    contentMapWidget->reparent(this, QPoint(0, 0));
+    contentMapWidget->setParent(this);
     if (policyAction_) {
         focusPolicyButton_ = new QToolButton(this);
-        focusPolicyButton_->setToggleButton(true);
+        focusPolicyButton_->setCheckable(true);
         focusPolicyButton_->setAutoRaise(true);
         focusPolicyButton_->setSizePolicy(QSizePolicy::Fixed,
                                           QSizePolicy::Fixed);
         connect(focusPolicyButton_, SIGNAL(toggled(bool)), this,
             SLOT(setStrongFocus(bool)));
-        focusPolicyButton_->setOn(policyAction_->getBool(Sui::IS_TOGGLED));
-        focusPolicyButton_->setIconSet(
+        focusPolicyButton_->setChecked(policyAction_->getBool(Sui::IS_TOGGLED));
+        focusPolicyButton_->setIcon(
             Sui::icon_provider().getIconSet(policyAction_->get(Sui::ICON)));
-        setStrongFocus(focusPolicyButton_->isOn());
+        setStrongFocus(focusPolicyButton_->isChecked());
         horiz_layout->addWidget(focusPolicyButton_);
     }
     vert_layout->addWidget(contentMapWidget);
@@ -372,8 +442,6 @@ ContentMap::~ContentMap()
     delete contentMapWidget_;
 }
 
-#include <qwindowsstyle.h>
-
 QWidget* ContentMap::makeWidget(QWidget* parent, Type)
 {
     try {
@@ -404,15 +472,16 @@ Instance* make_qt_csl_instance(const InstanceInit& data)
     return new ListViewInstance(data);
 }
 
-static inline Q3ListViewItem* list_view_item(Instance* instance)
+static inline InstanceListItem* list_view_item(Instance* instance)
 {
     if (!instance)
         return 0;
     return SAFE_CAST(ListViewInstance*, instance)->listItem_.pointer();
 }
 
-static InstanceListItem* make_item(Instance* instance, Q3ListViewItem* parent, 
-                                   Q3ListViewItem* after)
+static InstanceListItem* make_item(Instance* instance, 
+                                   ContentMapListItem* parent, 
+                                   ContentMapListItem* after)
 {
     switch (instance->origin()->nodeType()) {
         case Node::ELEMENT_NODE : 
@@ -438,16 +507,20 @@ static InstanceListItem* make_item(Instance* instance, Q3ListViewItem* parent,
 }
 
 
-void make_child_items(Instance* instance, Q3ListView* list,
-                      Q3ListViewItem* listItem);
+void make_child_items(Instance* instance, ContentMapWidget* list,
+                      ContentMapListItem* listItem);
 
-static Q3ListViewItem* make_item(Instance* instance, Q3ListView* list, 
-                                Q3ListViewItem* parent, Q3ListViewItem* after)
+static InstanceListItem* make_item(Instance* instance, ContentMapWidget* list, 
+                                   ContentMapListItem* parent, 
+                                   ContentMapListItem* after)
 {
     InstanceListItem* item = (parent)
         ? make_item(instance, parent, after)
         : new InstanceListItem(instance, list);
     SAFE_CAST(ListViewInstance*, instance)->listItem_ = item;
+    item->ensureSetup();
+    if (item->placeholder())
+        item->placeholder()->ensureSetup();
 
     if (instance->isOpen()) {
         make_child_items(instance, list, item);
@@ -460,21 +533,23 @@ static Q3ListViewItem* make_item(Instance* instance, Q3ListView* list,
     return item;
 }
 
-inline void make_child_items(Instance* instance, Q3ListView* list,
-                             Q3ListViewItem* listItem)
+inline void make_child_items(Instance* instance, ContentMapWidget* list,
+                             ContentMapListItem* listItem)
 {
     if (!instance->firstChild())
         return;
-    Q3ListViewItem* after = 0;
+    ContentMapListItem* after = 0;
     for (Instance* child = instance->firstChild(); child; 
          child = child->nextSibling()) {
-        after = make_item(child, list, listItem, after);
-        after = after->nextSibling();
+        InstanceListItem* item = make_item(child, list, listItem, after);
+        after = item->placeholder();
+        if (!after)
+            after = item->nextSibling();
     }
 }
 
 static Instance* ensure_open(Instance* instance, Instance* child, 
-                             Q3ListView* list)
+                             ContentMapWidget* list)
 {
     if (!instance)
         return child;
@@ -491,7 +566,7 @@ static Instance* ensure_open(Instance* instance, Instance* child,
     return csl_instance_origin(child_origin);
 }
 
-static Instance* make_instance(Node* origin, Q3ListView* list)
+static Instance* make_instance(Node* origin, ContentMapWidget* list)
 {
     if (!origin)
         return 0;
@@ -508,7 +583,7 @@ static Instance* make_instance(Node* origin, Q3ListView* list)
 ///////////////////////////////////////////////////////////////////////////
 
 ContentMapWidget::ContentMapWidget(QWidget* parent, ContentMap* contentMap)
-    : Q3ListView(parent),
+    : QTreeWidget(parent),
       contentMap_(contentMap),
       highlighted_(0),
       selectedParent_(0),
@@ -524,33 +599,96 @@ ContentMapWidget::ContentMapWidget(QWidget* parent, ContentMap* contentMap)
     setAcceptDrops(true);
     viewport()->setAcceptDrops(true);
 #ifdef __APPLE__
-    setStyle(new QWindowsStyle);
+    if (QStyle* style = QStyleFactory::create(NOTR("Fusion")))
+        setStyle(style);
 #endif // __APPLE__
 
-    addColumn("");
+    setColumnCount(1);
     header()->hide();
-    setColumnAlignment(0, Qt::AlignLeft);
-    setSorting(-1);
+    header()->setStretchLastSection(false);
+    header()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
+    setSortingEnabled(false);
+    setRootIsDecorated(false);
+    setUniformRowHeights(false);
+    setSelectionMode(QAbstractItemView::SingleSelection);
+    setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
+    setHorizontalScrollMode(QAbstractItemView::ScrollPerPixel);
+    setEditTriggers(QAbstractItemView::NoEditTriggers);
+    setDragDropMode(QAbstractItemView::NoDragDrop);
+    setItemDelegate(new ContentMapItemDelegate(this));
     setFont(QApplication::font());
     
-    // setFocusPolicy((FocusPolicy) (StrongFocus & ~ClickFocus));
-    
     setMouseTracking(true);
+    viewport()->setMouseTracking(true);
     qApp->installEventFilter(this);
     
-    connect(this, SIGNAL(returnPressed(Q3ListViewItem*)),
-            this, SLOT(sendSrcPos(Q3ListViewItem*)));
-    connect(this, SIGNAL(clicked(Q3ListViewItem*)),
-            this, SLOT(itemClicked(Q3ListViewItem*)));
-    connect(this, SIGNAL(spacePressed(Q3ListViewItem*)),
-            this, SLOT(selectItem(Q3ListViewItem*)));
-    connect(this, SIGNAL(selectionChanged(Q3ListViewItem*)),
-            this, SLOT(itemSelected(Q3ListViewItem*)));
+    connect(this, SIGNAL(itemClicked(QTreeWidgetItem*, int)),
+            this, SLOT(itemClicked(QTreeWidgetItem*)));
+    connect(this, 
+            SIGNAL(currentItemChanged(QTreeWidgetItem*, QTreeWidgetItem*)),
+            this, SLOT(currentChanged(QTreeWidgetItem*, QTreeWidgetItem*)));
+    connect(this, SIGNAL(itemExpanded(QTreeWidgetItem*)),
+            this, SLOT(itemExpandedSlot(QTreeWidgetItem*)));
+    connect(this, SIGNAL(itemCollapsed(QTreeWidgetItem*)),
+            this, SLOT(itemCollapsedSlot(QTreeWidgetItem*)));
 
     connect(&autoOpenTimer_, SIGNAL(timeout()), this, SLOT(openItem()));
     //QToolTip::remove(viewport());
     //toolTip_ = new ContentMapToolTip(this);
     //tipManager_ = qApp->child(NOTR("toolTipManager")); 
+}
+
+ContentMapListItem* ContentMapWidget::cmItem(const QModelIndex& index) const
+{
+    return dynamic_cast<ContentMapListItem*>(itemFromIndex(index));
+}
+
+ContentMapListItem* ContentMapWidget::cmCurrentItem() const
+{
+    return dynamic_cast<ContentMapListItem*>(currentItem());
+}
+
+int ContentMapWidget::itemPos(const QTreeWidgetItem* item) const
+{
+    if (!item)
+        return 0;
+    return visualItemRect(item).top() + verticalScrollBar()->value();
+}
+
+int ContentMapWidget::contentsY() const
+{
+    return verticalScrollBar()->value();
+}
+
+int ContentMapWidget::visibleHeight() const
+{
+    return viewport()->height();
+}
+
+void ContentMapWidget::setContentsY(int y)
+{
+    verticalScrollBar()->setValue(y);
+}
+
+void ContentMapWidget::currentChanged(QTreeWidgetItem* current,
+                                      QTreeWidgetItem*)
+{
+    if (current)
+        itemSelected(current);
+}
+
+void ContentMapWidget::itemExpandedSlot(QTreeWidgetItem* item)
+{
+    ContentMapListItem* cm_item = dynamic_cast<ContentMapListItem*>(item);
+    if (cm_item && !cm_item->inSetOpen())
+        cm_item->setOpen(true);
+}
+
+void ContentMapWidget::itemCollapsedSlot(QTreeWidgetItem* item)
+{
+    ContentMapListItem* cm_item = dynamic_cast<ContentMapListItem*>(item);
+    if (cm_item && !cm_item->inSetOpen())
+        cm_item->setOpen(false);
 }
 
 ContentMapWidget::~ContentMapWidget()
@@ -592,20 +730,21 @@ static const int autoopenTime = 750;
 void ContentMapWidget::openItem()
 {
     autoOpenTimer_.stop();
-    if (currentItem() && !currentItem()->isOpen() ) {
-        currentItem()->setOpen( TRUE );
-        currentItem()->repaint();
+    ContentMapListItem* item = cmCurrentItem();
+    if (item && !item->isOpen() ) {
+        item->setOpen( true );
+        item->repaint();
     }
 }
 
 void ContentMapWidget::setCurrentItem(const GrovePos& srcPos)
 {
-    Q3ListViewItem* list_item = listViewItem(srcPos);
+    ContentMapListItem* list_item = listViewItem(srcPos);
     if (list_item) {
         DDBG << "Set current item: ";
         DBG_IF(CM.TEST) 
-            dynamic_cast<ContentMapListItem*>(list_item)->instance()->dump();
-        setSelected(list_item, true);    
+            list_item->instance()->dump();
+        QTreeWidget::setCurrentItem(list_item);
         ensureItemVisible2(list_item);
     }
 }
@@ -623,7 +762,7 @@ static inline void reassign_state(ContentMapListItem** old_item,
         (*old_item)->setState(state, true);
 }
 
-void ContentMapWidget::itemSelected(Q3ListViewItem* item)
+void ContentMapWidget::itemSelected(QTreeWidgetItem* item)
 {
     ContentMapListItem* parent = 
         dynamic_cast<ContentMapListItem*>(item->parent());
@@ -647,7 +786,7 @@ void ContentMapWidget::extendSelectionTo(const GrovePos& pos)
     }
 }
 
-void ContentMapWidget::selectItem(Q3ListViewItem* item)
+void ContentMapWidget::selectItem(QTreeWidgetItem* item)
 {
     if (!item)
         return;
@@ -656,7 +795,7 @@ void ContentMapWidget::selectItem(Q3ListViewItem* item)
     contentMap_->setSelection(from, to);
 }
 
-void ContentMapWidget::sendSrcPos(Q3ListViewItem* item)
+void ContentMapWidget::sendSrcPos(QTreeWidgetItem* item)
 {
     if (!item)
         return;
@@ -671,7 +810,7 @@ void ContentMapWidget::sendSrcPos(Q3ListViewItem* item)
         contentMap_->sendSrcPos(pos);
 }
 
-void ContentMapWidget::itemClicked(Q3ListViewItem* item)
+void ContentMapWidget::itemClicked(QTreeWidgetItem* item)
 {
     if (!item || pendingContextMenu_) 
         return;
@@ -702,7 +841,7 @@ void ContentMapWidget::removeListItems(Instance* instance)
     DBG_IF(CM.TEST) instance->dump();
 }
 
-Q3ListViewItem* ContentMapWidget::listViewItem(const GrovePos& srcPos)
+ContentMapListItem* ContentMapWidget::listViewItem(const GrovePos& srcPos)
 {
     if (srcPos.isNull())
         return 0;
@@ -746,19 +885,22 @@ Q3ListViewItem* ContentMapWidget::listViewItem(const GrovePos& srcPos)
         after_node = after_node->prevSibling();
     }        
     if (after) {
-        Q3ListViewItem* list_item = list_view_item(after);
+        InstanceListItem* list_item = list_view_item(after);
         //! Return exact item
         if (list_item) {
             if (Node::ENTITY_REF_START_NODE == after_node->nodeType())
                 return list_item;
+            if (list_item->placeholder())
+                return list_item->placeholder();
             return list_item->nextSibling();
         }
     }
     return list_view_item(instance);
 }
 
-static void update_selection(Q3ListViewItem* item, Q3ListViewItem const* from, 
-                             Q3ListViewItem const* to, bool& isSelection)
+static void update_selection(QTreeWidgetItem* item, 
+                             QTreeWidgetItem const* from, 
+                             QTreeWidgetItem const* to, bool& isSelection)
 {
     if (to == item) 
         isSelection = false;
@@ -769,65 +911,72 @@ static void update_selection(Q3ListViewItem* item, Q3ListViewItem const* from,
     if (from == item && from != to) 
         isSelection = true;
 
-    for (Q3ListViewItem* c = item->firstChild(); c; c = c->nextSibling())
-        update_selection(c, from, to, isSelection);
-    
+    const int nchildren = item->childCount();
+    for (int i = 0; i < nchildren; ++i)
+        update_selection(item->child(i), from, to, isSelection);
 }
 
-void ContentMapWidget::ensureItemVisible2(const Q3ListViewItem* item)
+static inline int item_height(const QTreeWidgetItem* item)
 {
-    if (!item || !item->isVisible())
+    const ContentMapListItem* cm_item = 
+        dynamic_cast<const ContentMapListItem*>(item);
+    return cm_item ? cm_item->height() : 0;
+}
+
+void ContentMapWidget::ensureItemVisible2(const QTreeWidgetItem* item)
+{
+    if (!item || item->isHidden())
         return;
-    ensureItemVisible(item);
+    scrollToItem(item);
     int y = itemPos(item);
-    int h = QMAX((item->parent()) ? item->parent()->height() : 0, 
-                 item->height());
+    int h = qMax(item_height(item->parent()), item_height(item));
     if (isVisible() && y + 3*h > contentsY() + visibleHeight())
-        setContentsPos(contentsX(), y - visibleHeight() + 3*h);
+        setContentsY(y - visibleHeight() + 3*h);
     else 
         if (!isVisible() || y - 2*h < contentsY())
-            setContentsPos(contentsX(), y - 2*h);
+            setContentsY(y - 2*h);
 }
 
-void ContentMapWidget::ensureSelectionVisible(const Q3ListViewItem* from,
-                                              const Q3ListViewItem* to,
-                                              const Q3ListViewItem* cursor)
+void ContentMapWidget::ensureSelectionVisible(const QTreeWidgetItem* from,
+                                              const QTreeWidgetItem* to,
+                                              const QTreeWidgetItem* cursor)
 {
     if (!from || !to || !cursor)
         return;
     
     int y = itemPos(cursor);
-    int min_y = QMIN(itemPos(from), y);
-    int max_y = QMAX(itemPos(to), y);
-    int h = QMAX(QMAX(from->height(), to->height()), cursor->height());
+    int min_y = qMin(itemPos(from), y);
+    int max_y = qMax(itemPos(to), y);
+    int h = qMax(qMax(item_height(from), item_height(to)), 
+                 item_height(cursor));
     max_y += h;
     
     if (max_y - min_y >= visibleHeight()) {
-        ensureItemVisible(cursor);
+        scrollToItem(cursor);
         return;
     }
     if (max_y > contentsY() + visibleHeight())
-        setContentsPos(contentsX(), max_y - visibleHeight());
+        setContentsY(max_y - visibleHeight());
     else 
         if (min_y < contentsY())
-            setContentsPos(contentsX(), min_y);
+            setContentsY(min_y);
 }
 
 void ContentMapWidget::showSelection(const GrovePos& from, const GrovePos& to)
 {
-    if (!firstChild())
+    if (!topLevelItemCount())
         return;
     const Csl::Instance* root = contentMap_->engine()->rootInstance();
     if (root && from.node() == root->origin()) {
         bool is_selection = true;
-        update_selection(firstChild(), 0, 0, is_selection);
+        update_selection(topLevelItem(0), 0, 0, is_selection);
         return;
     }    
-    Q3ListViewItem* from_item = listViewItem(from);
-    Q3ListViewItem* to_item = listViewItem(to);
+    ContentMapListItem* from_item = listViewItem(from);
+    ContentMapListItem* to_item = listViewItem(to);
 
     bool is_selection = false;
-    update_selection(firstChild(), from_item, to_item, is_selection);
+    update_selection(topLevelItem(0), from_item, to_item, is_selection);
 
     ensureSelectionVisible(from_item, to_item, currentItem());
 }
@@ -839,7 +988,7 @@ void ContentMapWidget::notifyInstanceInserted(Instance* instance)
     if (instance->isStub()) {
         if (instance->parent()->isStub()) 
             return;
-        Q3ListViewItem* item = 
+        ContentMapListItem* item = 
             SAFE_CAST(ListViewInstance*, 
                       instance->parent())->listItem_.pointer(); 
         if (item) {
@@ -848,9 +997,12 @@ void ContentMapWidget::notifyInstanceInserted(Instance* instance)
         }
         return;
     }
-    Q3ListViewItem* after = list_view_item(instance->prevSibling());
-    make_item(instance, this, list_view_item(instance->parent()), 
-              (after) ? after->nextSibling() : 0);
+    InstanceListItem* after = list_view_item(instance->prevSibling());
+    ContentMapListItem* after_item = 0;
+    if (after)
+        after_item = after->placeholder() 
+            ? after->placeholder() : after->nextSibling();
+    make_item(instance, this, list_view_item(instance->parent()), after_item);
 }
 
 void ContentMapWidget::notifyInstanceRemoved(Instance* inst, Instance* child)
@@ -877,7 +1029,7 @@ Sui::MimeHandler& ContentMapWidget::mimeHandler() const
     return structEditor()->sernaDoc()->mimeHandler();
 }
 
-void ContentMapWidget::startDrag(ContentMapListItem* item)
+void ContentMapWidget::startItemDrag(ContentMapListItem* item)
 {
     if (!item || !item->dragEnabled())
         return;
@@ -894,7 +1046,7 @@ void ContentMapWidget::startDrag(ContentMapListItem* item)
     }
     if (from_pos.isNull() || to_pos.isNull())
         return;
-    int width =  QMIN(300, item->width(fontMetrics(), this, 0) + 4);
+    int width =  qMin(300, item->width(fontMetrics(), this, 0) + 4);
     
     // paint ancestor-or-self for selection...
     if (d->fromPos().node() && d->toPos().node() &&
@@ -913,46 +1065,46 @@ void ContentMapWidget::startDrag(ContentMapListItem* item)
     QPixmap pixmap(size);
     QPainter painter(&pixmap);
 
+    painter.setFont(font());
     painter.eraseRect(0, 0, size.width(), size.height());
-    item->paintCell(&painter, colorGroup(), size.width());
-    //painter.drawWinFocusRect(0, 0, size.width(), size.height());
+    item->paintCell(&painter, palette(), size.width());
+    painter.end();
 
     drag->setPixmap(pixmap);
     d->startDrag(drag, mimeHandler());
 }
 
-void ContentMapWidget::contentsDragEnterEvent(QDragEnterEvent* event)
+void ContentMapWidget::dragEnterEvent(QDragEnterEvent* event)
 {
     DBG(CM.DRAG) << "ContentMap: dragEnter, event=" << event << std::endl;
     if (SernaDragData::dragEnter(structEditor(), event))
         autoOpenTimer_.start(autoopenTime);
 }
 
-void ContentMapWidget::contentsDragLeaveEvent(QDragLeaveEvent*)
+void ContentMapWidget::dragLeaveEvent(QDragLeaveEvent*)
 {
     autoOpenTimer_.stop();
 }
 
-void ContentMapWidget::contentsDragMoveEvent(QDragMoveEvent* event)
+void ContentMapWidget::dragMoveEvent(QDragMoveEvent* event)
 {
     autoOpenTimer_.stop();
     SernaDocFragment* sdo = 
         SernaDocFragment::fragment(structEditor()->sernaDoc());
-    Q3ListViewItem* i = 
-        itemAt(contentsToViewport(((QDragMoveEvent*)event)->pos()));
+    QTreeWidgetItem* i = itemAt(event->pos());
     if (!sdo || !i) {
         event->setDropAction(Qt::IgnoreAction);
         event->ignore();
         return;
     }
-    setSelected(i, true);
+    QTreeWidget::setCurrentItem(i);
     autoOpenTimer_.start(autoopenTime);
     ContentMapListItem* item = dynamic_cast<ContentMapListItem*>(i);
     sdo->setDropData(item->grovePos(), structEditor());
     mimeHandler().callback(Sui::MimeCallback::VALIDATE_CONTENT, event);
 }
 
-void ContentMapWidget::contentsDropEvent(QDropEvent* event)
+void ContentMapWidget::dropEvent(QDropEvent* event)
 {
     autoOpenTimer_.stop();
     if (event->isAccepted())
@@ -960,7 +1112,7 @@ void ContentMapWidget::contentsDropEvent(QDropEvent* event)
     DBG(CM.DYN) << "contentsDropEvent " << event << std::endl;
     
     ContentMapListItem* item = dynamic_cast<ContentMapListItem*>(
-        itemAt(contentsToViewport(((QDragMoveEvent*)event)->pos())));
+        itemAt(event->pos()));
     SernaDocFragment* sdo = 
         SernaDocFragment::fragment(structEditor()->sernaDoc());
     if (0 == sdo || 0 == item)
@@ -986,7 +1138,7 @@ bool ContentMapWidget::event(QEvent* e)
     //    repaint();
     //    std::cerr << "Font changed\n";
     //}
-    return Q3ListView::event(e);
+    return QTreeWidget::event(e);
 }
 
 void ContentMapWidget::focusStateChanged(bool v)
@@ -996,7 +1148,7 @@ void ContentMapWidget::focusStateChanged(bool v)
     focusState_ = v;
     QObject* obj = QWidget::parent();
     if (obj)
-        obj = obj->child(NOTR("cm_tab"));
+        obj = obj->findChild<QWidget*>(NOTR("cm_tab"));
     if (!obj)
         return;
     QWidget* tab_bar = static_cast<QWidget*>(obj);
@@ -1007,10 +1159,10 @@ bool ContentMapWidget::eventFilter(QObject* receiver, QEvent* e)
 {
     if (receiver == viewport() && e->type() == QEvent::ToolTip) {
         const QHelpEvent* hev = static_cast<const QHelpEvent*>(e);
-        Q3ListViewItem* item = itemAt(hev->pos());
+        QTreeWidgetItem* item = itemAt(hev->pos());
         if (0 == item)
             return false;
-        QRect r = itemRect(item);
+        QRect r = visualItemRect(item);
         if (!r.isValid())
             return false;
         QString tooltip = item_cast(item)->tooltip();
@@ -1036,13 +1188,13 @@ bool ContentMapWidget::eventFilter(QObject* receiver, QEvent* e)
             break;
         case QEvent::MouseButtonPress: {
             QMouseEvent* ev = static_cast<QMouseEvent*>(e);
-            buttonState_ = Qt::ButtonState(ev->state() | ev->button());
+            buttonState_ = int(ev->modifiers()) | int(ev->button());
             pendingContextMenu_ = false;
             break;
         }
         case QEvent::MouseButtonRelease: {
             QMouseEvent* ev = static_cast<QMouseEvent*>(e);
-            buttonState_ = Qt::ButtonState(ev->state() & ~ev->button());
+            buttonState_ = int(ev->modifiers()) & ~int(ev->button());
             if (Qt::LeftButton == ev->button()) 
                 isStartDrag_ = false;
             if (Qt::RightButton == ev->button())
@@ -1053,7 +1205,7 @@ bool ContentMapWidget::eventFilter(QObject* receiver, QEvent* e)
             break;
     }
     if (this == receiver || viewport() == receiver)
-        return Q3ListView::eventFilter(receiver, e);
+        return QTreeWidget::eventFilter(receiver, e);
     return false;
 }
 
@@ -1064,6 +1216,13 @@ void ContentMapWidget::keyPressEvent(QKeyEvent* e)
         contentMap_->getSelection(from, to);
 
     switch(e->key()) {
+        case Qt::Key_Return:
+        case Qt::Key_Enter:
+            sendSrcPos(currentItem());
+            return;
+        case Qt::Key_Space:
+            selectItem(currentItem());
+            return;
         case Qt::Key_Escape:
             contentMap_->removeSelection();
             break;
@@ -1074,7 +1233,7 @@ void ContentMapWidget::keyPressEvent(QKeyEvent* e)
                     ContentMapListItem* item = 
                         dynamic_cast<ContentMapListItem*>(currentItem());
                     if (!item || 
-                        ContentMapListItem::PLACEHOLDER != item->type())
+                        ContentMapListItem::PLACEHOLDER != item->cmType())
                         return;
                     item = dynamic_cast<ContentMapListItem*>(
                         item->prevSibling());
@@ -1093,7 +1252,7 @@ void ContentMapWidget::keyPressEvent(QKeyEvent* e)
                     ContentMapListItem* item = 
                         dynamic_cast<ContentMapListItem*>(currentItem());
                     if (item && 
-                        ContentMapListItem::PLACEHOLDER == item->type())
+                        ContentMapListItem::PLACEHOLDER == item->cmType())
                         item = dynamic_cast<ContentMapListItem*>(
                             item->nextSibling());
                     if (!item) 
@@ -1109,9 +1268,9 @@ void ContentMapWidget::keyPressEvent(QKeyEvent* e)
             break;
     };
     prevItem_ = currentItem();
-    Q3ListView::keyPressEvent(e);
-    Q3ListViewItem* item = currentItem();
-    if (item && item != prevItem_ && (e->state() & Qt::ShiftModifier))
+    QTreeWidget::keyPressEvent(e);
+    QTreeWidgetItem* item = currentItem();
+    if (item && item != prevItem_ && (e->modifiers() & Qt::ShiftModifier))
         extendSelectionTo(dynamic_cast<ContentMapListItem*>(item)->grovePos());
 }
 
@@ -1134,35 +1293,33 @@ String ContentMapWidget::contextMenuAt(const QPoint& globalPos)
     return String();
 }
 
-void ContentMapWidget::contentsMousePressEvent(QMouseEvent* e)
+void ContentMapWidget::mousePressEvent(QMouseEvent* e)
 {
     prevItem_ = currentItem();
-    Q3ListView::contentsMousePressEvent(e);
-    QPoint p(contentsToViewport(e->pos()));
-    if (Qt::LeftButton == e->button() && itemAt(p)) {
+    QTreeWidget::mousePressEvent(e);
+    if (Qt::LeftButton == e->button() && itemAt(e->pos())) {
         mousePressPos_ = e->pos();
         isStartDrag_ = true;
     }
 }
 
-void ContentMapWidget::contentsMouseMoveEvent(QMouseEvent* e)
+void ContentMapWidget::mouseMoveEvent(QMouseEvent* e)
 {
-    Q3ListView::contentsMouseMoveEvent(e);
+    QTreeWidget::mouseMoveEvent(e);
     if (Qt::LeftButton & buttonState_ && isStartDrag_ &&
         (mousePressPos_ - e->pos()).manhattanLength() > 
         QApplication::startDragDistance()) {
 
         isStartDrag_ = false;
-        startDrag(dynamic_cast<ContentMapListItem*>(
-            itemAt(contentsToViewport(e->pos()))));
+        startItemDrag(dynamic_cast<ContentMapListItem*>(itemAt(e->pos())));
         return;
     }
-    if (Qt::NoButton != e->state()) {
+    if (Qt::NoModifier != e->modifiers()) {
         setHighlighted(0);
         return;
     }
     ContentMapListItem* item = dynamic_cast<ContentMapListItem*>(
-        itemAt(contentsToViewport(e->pos())));
+        itemAt(e->pos()));
     setHighlighted(item);
 }
 
@@ -1182,44 +1339,111 @@ void ListViewInstance::dump() const
 //////////////////////////////////////////////////////////////////////////
 
 ContentMapListItem::ContentMapListItem(Csl::Instance* instance, 
-                                       Q3ListView* listView)
-    : Q3ListViewItem(listView),
+                                       ContentMapWidget* listView)
+    : QTreeWidgetItem(QTreeWidgetItem::UserType),
       instance_(instance),
       state_(NONE),
-      isDragging_(false)
+      isDragging_(false),
+      inSetOpen_(false),
+      dragEnabled_(false),
+      isSetup_(false),
+      height_(0)
 {
+    //! Q3ListViewItem(listView) inserts the item as a first one
+    listView->insertTopLevelItem(0, this);
 }
 
 ContentMapListItem::ContentMapListItem(Csl::Instance* instance, 
-                                       Q3ListViewItem* parent)
-    : Q3ListViewItem(parent),
+                                       ContentMapListItem* parent)
+    : QTreeWidgetItem(QTreeWidgetItem::UserType),
       instance_(instance),
       state_(NONE),
-      isDragging_(false)
+      isDragging_(false),
+      inSetOpen_(false),
+      dragEnabled_(false),
+      isSetup_(false),
+      height_(0)
 {
+    //! Q3ListViewItem(parent) inserts the item as a first child
+    parent->insertChild(0, this);
 }
 
 ContentMapListItem::ContentMapListItem(Csl::Instance* instance, 
-                                       Q3ListViewItem* parent, 
-                                       Q3ListViewItem* after)
-    : Q3ListViewItem(parent, after),
+                                       ContentMapListItem* parent, 
+                                       ContentMapListItem* after)
+    : QTreeWidgetItem(parent, after, QTreeWidgetItem::UserType),
       instance_(instance),
       state_(NONE),
-      isDragging_(false)
+      isDragging_(false),
+      inSetOpen_(false),
+      dragEnabled_(false),
+      isSetup_(false),
+      height_(0)
 {
 }
 
 ContentMapListItem* ContentMapListItem::prevSibling() const
 {
-    Q3ListViewItem* prev = parent()->firstChild();
-    if (prev == this)
+    QTreeWidgetItem* p = QTreeWidgetItem::parent();
+    if (!p)
         return 0;
-    for (Q3ListViewItem* c = prev->nextSibling(); c; c = c->nextSibling()) {
-        if (c == this)
-            return dynamic_cast<ContentMapListItem*>(prev);
-        prev = c;
-    }
-    return 0;
+    int idx = p->indexOfChild(const_cast<ContentMapListItem*>(this));
+    if (idx <= 0)
+        return 0;
+    return dynamic_cast<ContentMapListItem*>(p->child(idx - 1));
+}
+
+ContentMapListItem* ContentMapListItem::nextSibling() const
+{
+    ContentMapListItem* self = const_cast<ContentMapListItem*>(this);
+    QTreeWidgetItem* p = QTreeWidgetItem::parent();
+    if (p) 
+        return static_cast<ContentMapListItem*>(
+            p->child(p->indexOfChild(self) + 1));
+    QTreeWidget* tree = treeWidget();
+    if (!tree)
+        return 0;
+    return static_cast<ContentMapListItem*>(
+        tree->topLevelItem(tree->indexOfTopLevelItem(self) + 1));
+}
+
+void ContentMapListItem::setOpen(bool isToOpen)
+{
+    if (isExpanded() == isToOpen)
+        return;
+    inSetOpen_ = true;
+    setExpanded(isToOpen);
+    inSetOpen_ = false;
+}
+
+void ContentMapListItem::setExpandable(bool v)
+{
+    setChildIndicatorPolicy(v ? QTreeWidgetItem::ShowIndicator 
+        : QTreeWidgetItem::DontShowIndicatorWhenChildless);
+}
+
+void ContentMapListItem::ensureSetup()
+{
+    if (isSetup_)
+        return;
+    isSetup_ = true;
+    setup();
+}
+
+void ContentMapListItem::setup()
+{
+    QFontMetrics fm(listView() ? listView()->font() : QApplication::font());
+    int margin = listView() ? listView()->itemMargin() : 1;
+    int h = fm.height() + 2 * margin;
+    if (h % 2 > 0)
+        h++;
+    height_ = h;
+}
+
+int ContentMapListItem::width(const QFontMetrics&, 
+                              const ContentMapWidget* view, int) const
+{
+    return 2 * (view ? view->itemMargin() : 1);
 }
 
 GrovePos ContentMapListItem::grovePos() const
@@ -1245,7 +1469,7 @@ void ContentMapListItem::setState(State state, bool isOn)
         repaint();
 }
     
-void ContentMapListItem::paintCell(QPainter* p, const QColorGroup& cg,
+void ContentMapListItem::paintCell(QPainter* p, const QPalette& cg,
                                    int column, int width, int)
 {
     if (!p || !listView())
@@ -1262,7 +1486,7 @@ void ContentMapListItem::paintCell(QPainter* p, const QColorGroup& cg,
         if (state_ & SELECTED) 
             brush = QBrush(QColor("#96cbf2"));
         else
-            brush = cg.brush(QColorGroup::Base);
+            brush = cg.brush(QPalette::Base);
 
     p->fillRect(0, 0, width, height(), brush);
 
@@ -1271,22 +1495,25 @@ void ContentMapListItem::paintCell(QPainter* p, const QColorGroup& cg,
         if (state_ & SELECTED)
             brush = QBrush(QColor("#0060a0"));
         else
-            brush = cg.brush(QColorGroup::Highlight);
+            brush = cg.brush(QPalette::Highlight);
         p->fillRect(0, 0, width, height(), brush);
         if (isEnabled())
-            p->setPen(cg.highlightedText());
+            p->setPen(cg.color(QPalette::HighlightedText));
         else
-            p->setPen(listView()->palette().disabled().highlightedText());
+            p->setPen(listView()->palette().color(QPalette::Disabled,
+                                                  QPalette::HighlightedText));
     }
     else {
         if (isEnabled())
-            p->setPen((textColor_.isValid()) ? textColor_ : cg.text());
+            p->setPen((textColor_.isValid()) ? textColor_ 
+                      : cg.color(QPalette::Text));
         else
-            p->setPen(listView()->palette().disabled().text());
+            p->setPen(listView()->palette().color(QPalette::Disabled,
+                                                  QPalette::Text));
     }
 }
 
-void ContentMapListItem::paintCell(QPainter* p, const QColorGroup& cg,
+void ContentMapListItem::paintCell(QPainter* p, const QPalette& cg,
                                    int width)
 {
     const int old_state = state_;
@@ -1300,8 +1527,8 @@ void ContentMapListItem::paintCell(QPainter* p, const QColorGroup& cg,
 //////////////////////////////////////////////////////////////////////////
 
 CursorPlaceholder::CursorPlaceholder(Instance* afterInst, 
-                                     Q3ListViewItem* parent, 
-                                     Q3ListViewItem* after)
+                                     ContentMapListItem* parent, 
+                                     ContentMapListItem* after)
     : ContentMapListItem(afterInst, parent, after)
 {}
   
@@ -1360,28 +1587,31 @@ QString CursorPlaceholder::tooltip() const
 
 void CursorPlaceholder::setup()
 {
-    Q3ListViewItem::setup();
+    ContentMapListItem::setup();
     setHeight(CURSOR_PLACEHOLDER_HEIGHT);
 }
 
 //////////////////////////////////////////////////////////////////////////
 
-InstanceListItem::InstanceListItem(Instance* instance, Q3ListView* listView)
+InstanceListItem::InstanceListItem(Instance* instance, 
+                                   ContentMapWidget* listView)
     : ContentMapListItem(instance, listView),
       placeholder_(0)
 {
     setDragEnabled(true);
 }
 
-InstanceListItem::InstanceListItem(Instance* instance, Q3ListViewItem* parent)
+InstanceListItem::InstanceListItem(Instance* instance, 
+                                   ContentMapListItem* parent)
     : ContentMapListItem(instance, parent),
       placeholder_(new CursorPlaceholder(instance, parent, this))
 {
     setDragEnabled(true);
 }
 
-InstanceListItem::InstanceListItem(Instance* instance, Q3ListViewItem* parent,
-                                   Q3ListViewItem* after)
+InstanceListItem::InstanceListItem(Instance* instance, 
+                                   ContentMapListItem* parent,
+                                   ContentMapListItem* after)
     : ContentMapListItem(instance, parent, after),
       placeholder_(new CursorPlaceholder(instance, parent, this))
 {
@@ -1407,13 +1637,13 @@ QString InstanceListItem::tooltip() const
     const Element* elem = CONST_ELEMENT_CAST(instance()->origin());
     const Attr* attr = elem->attrs().firstChild();
     if (!instance()->text().isEmpty()) {
-        tip += NOTR("<nobr>") + Q3StyleSheet::escape(instance()->text()) + NOTR("</nobr>");
+        tip += NOTR("<nobr>") + QString(instance()->text()).toHtmlEscaped() + NOTR("</nobr>");
         if (attr)
             tip += NOTR("<hr/>");
     }
     for (; attr; attr = attr->nextSibling()) {
         tip += NOTR("<nobr><b>@") + attr->nodeName() + NOTR("</b>='")
-            + String(Q3StyleSheet::escape(attr->value())) + "'";
+            + String(QString(attr->value()).toHtmlEscaped()) + "'";
         if (attr->defaulted())
             tip += QString(NOTR(" <i><font color='#009900'>%0</font></i>")).
                 arg(tr("(default)"));
@@ -1441,17 +1671,17 @@ void InstanceListItem::setOpen(bool isToOpen)
         else
             setExpandable(true);
     }
-    Q3ListViewItem::setOpen(isToOpen);
+    ContentMapListItem::setOpen(isToOpen);
 }
 
 int InstanceListItem::width(const QFontMetrics& fm,
-                            const Q3ListView* view, int) const
+                            const ContentMapWidget* view, int) const
 {
     QString txt = 
         instance_->origin()->nodeName() + text().simplifyWhiteSpace();
     int w = int(view->itemMargin()*2 + fm.width(txt)*1.2 + 
                 4 + ((height() - 3) / 2));
-    return QMAX(w, QApplication::globalStrut().width());
+    return qMax(w, QApplication::globalStrut().width());
 }
 
 void InstanceListItem::dump() const
@@ -1480,7 +1710,7 @@ String InstanceListItem::text() const
     return str;
 }
 
-void InstanceListItem::paintCell(QPainter* p, const QColorGroup& cg,
+void InstanceListItem::paintCell(QPainter* p, const QPalette& cg,
                                  int column, int width, int align)
 {
     if (!p || !listView())
@@ -1491,7 +1721,7 @@ void InstanceListItem::paintCell(QPainter* p, const QColorGroup& cg,
     QString name = instance_->origin()->nodeName();
     const char* CHOICE_NODE = QT_TR_NOOP("#choice");
     if (CHOICE_NODE == name)
-        name = tr(name);
+        name = tr(CHOICE_NODE);
     
     int margin = listView()->itemMargin();
     int r = margin;
@@ -1499,7 +1729,7 @@ void InstanceListItem::paintCell(QPainter* p, const QColorGroup& cg,
     //! Setup tag shape
     int hh = (height() - 3) / 2;
     int w = p->fontMetrics().width(name) + 2;
-    Q3PointArray shape;
+    QPolygon shape;
     shape.setPoints(7,
                     r + 0, 1,
                     r + w, 1,
@@ -1519,7 +1749,7 @@ void InstanceListItem::paintCell(QPainter* p, const QColorGroup& cg,
     if (isState(SELECTED_PARENT))
         color = QColor("#3d9b23");
     p->setBrush(QBrush(color));
-    p->setPen(QPen((is_selected) ? Qt::white : color.dark(150)));
+    p->setPen(QPen((is_selected) ? Qt::white : color.darker(150)));
 
     p->drawPolygon(shape);
     p->setBrush(old_brush);
@@ -1567,13 +1797,13 @@ void InstanceListItem::paintCell(QPainter* p, const QColorGroup& cg,
 
 //////////////////////////////////////////////////////////////////////////
 
-SpecialElement::SpecialElement(Instance* instance, Q3ListViewItem* parent)
+SpecialElement::SpecialElement(Instance* instance, ContentMapListItem* parent)
     : InstanceListItem(instance, parent)
 {
 }
 
-SpecialElement::SpecialElement(Instance* instance, Q3ListViewItem* parent, 
-                             Q3ListViewItem* after)
+SpecialElement::SpecialElement(Instance* instance, ContentMapListItem* parent, 
+                             ContentMapListItem* after)
     : InstanceListItem(instance, parent, after)
 {
 }
@@ -1602,7 +1832,7 @@ String SpecialElement::contextMenuName() const
 
 void SpecialElement::setup()
 {
-    Q3ListViewItem::setup();
+    ContentMapListItem::setup();
     textColor_ = QColor();
     QString icon_name;
     switch (instance_->origin()->nodeType()) {
@@ -1642,16 +1872,16 @@ String SpecialElement::text() const
 }
 
 int SpecialElement::width(const QFontMetrics& fm,
-                          const Q3ListView* view, int) const
+                          const ContentMapWidget* view, int) const
 {
     int w = fm.width(text()) + view->itemMargin()*2;
     if (!icon_.isNull()) 
         w += icon_.width() + listView()->itemMargin();
 
-    return QMAX(w, QApplication::globalStrut().width());
+    return qMax(w, QApplication::globalStrut().width());
 }
 
-void SpecialElement::paintCell(QPainter* p, const QColorGroup& cg,
+void SpecialElement::paintCell(QPainter* p, const QPalette& cg,
                                int column, int width, int align)
 {
     if (!p || !listView())
@@ -1668,9 +1898,9 @@ void SpecialElement::paintCell(QPainter* p, const QColorGroup& cg,
         icon_width = icon_.width() + listView()->itemMargin();
         if (isState(SELECTED_PARENT)) {
 #if defined(_WIN32)
-			QImage image = icon_.convertToImage();
-			image.invertPixels(false);
-			QPixmap icon(image);
+			QImage image = icon_.toImage();
+			image.invertPixels(QImage::InvertRgb);
+			QPixmap icon(QPixmap::fromImage(image));
             icon.setMask(icon_.mask());
 			p->drawPixmap(r, (height() - icon_.height())/2, icon);
 #else
@@ -1699,13 +1929,13 @@ void SpecialElement::paintCell(QPainter* p, const QColorGroup& cg,
 
 //////////////////////////////////////////////////////////////////////////
 
-CmSectionCorner::CmSectionCorner(Instance* instance, Q3ListViewItem* parent)
+CmSectionCorner::CmSectionCorner(Instance* instance, ContentMapListItem* parent)
     : SpecialElement(instance, parent)
 {
 }
 
-CmSectionCorner::CmSectionCorner(Instance* instance, Q3ListViewItem* parent, 
-                             Q3ListViewItem* after)
+CmSectionCorner::CmSectionCorner(Instance* instance, ContentMapListItem* parent, 
+                             ContentMapListItem* after)
     : SpecialElement(instance, parent, after)
 {
 }
@@ -1773,7 +2003,7 @@ String CmSectionCorner::text() const
 
 void CmSectionCorner::setup()
 {
-    Q3ListViewItem::setup();
+    ContentMapListItem::setup();
 
     textColor_ = QColor();
     const EntityDecl* decl = SAFE_CAST(const EntityReferenceStart*, 

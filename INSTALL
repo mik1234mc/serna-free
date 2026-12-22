@@ -132,3 +132,56 @@
   Please invoke the following commands to install all devel packages required to build Qt.
   $ sudo apt-get install flex bison libx11-dev libfreetype6-dev libavahi-gobject-dev libSM-dev libXrender-dev libfontconfig-dev libXext-dev
 
+5. Building on Debian 11 (bullseye)
+
+  This tree is ported to Qt 5, Python 3 and PyQt 5 and builds only against
+  libraries and tools packaged by the distribution; nothing is downloaded
+  during the build (the old 3rd/packages tarballs are not used any more).
+  The Qt Solutions components (qtpropertybrowser, qtsingleapplication) are
+  included in the source tree, and the help is generated with xsltproc
+  from the DITA stylesheets in serna/dist/plugins/dita.
+
+  The easiest way is to run
+
+     $ ./build-debian11.sh
+
+  which installs the build dependencies with apt, builds Serna and installs
+  it to /opt/serna-free-4.4 (see "./build-debian11.sh --help"). Manually:
+
+  a. Install the build dependencies (native architecture only):
+
+     $ sudo apt-get install --no-install-recommends \
+           build-essential pkg-config perl file \
+           python3 python3-dev \
+           qtbase5-dev qtbase5-dev-tools qttools5-dev qttools5-dev-tools \
+           libqt5svg5-dev libqt5sql5-sqlite qt5-assistant \
+           libqscintilla2-qt5-dev \
+           sip-dev python3-sip-dev pyqt5-dev python3-pyqt5 \
+           libxml2-dev libxslt1-dev xsltproc zlib1g-dev \
+           libaspell-dev libhunspell-1.7-0 \
+           antlr libantlr-dev default-jre-headless docbook-xsl doxygen
+
+  b. Build:
+
+     $ ./build.sh
+
+     or, step by step:
+
+     $ (cd 3rd && ./configure && make install)
+     $ cd build && ./configure && make && make -C serna/app pkg
+
+     On Linux both configure scripts use the system packages by default
+     ("syspkgonly"). The last step creates
+     build/serna/serna-free-4.4.0-YYYYMMDD-linux.tgz (and an RPM package as
+     well when configured with the "rpm" option, e.g. ./build.sh rpm).
+
+     Do not build the "build" tree with "make -j": some generated headers
+     have no proper dependencies.
+
+  c. Install: unpack the .tgz and run install.sh from it as root; it asks
+     for the installation prefix (default /opt) and creates the
+     <prefix>/bin/serna start script.
+
+  Publishing with the DITA Open Toolkit (ant based) needs a separately
+  installed DITA-OT 1.4; set its location in Tools/Preferences. For spell
+  checking install hunspell or aspell dictionaries (e.g. hunspell-en-us).

@@ -298,7 +298,7 @@ void SpellCheckerSettingsDialog::init_settings_tab()
             add_item(alias_item, pn->name(), pn->getString());
         alias_item->setExpanded(true);
     }
-    propList_->header()->setResizeMode(0, QHeaderView::ResizeToContents);
+    propList_->header()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
 }
 
 void SpellCheckerSettingsDialog::on_dictCombo2__activated(const QString& dict)

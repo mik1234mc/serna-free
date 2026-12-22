@@ -29,7 +29,7 @@
 ## 
 import os, re
 from utils import dump_ptree
-from PropertyNode import PropertyNode
+from .PropertyNode import PropertyNode
 
 __all__ = ['SernaConfig']
 
@@ -43,8 +43,8 @@ class Resolver(object):
             if not self._props is None and self._props.firstChild():
                 prop = self._props.getProperty(vg[1:])
                 if prop:
-                    return unicode(prop.getString())
-            return unicode(os.environ.get(vg[1:], ''))
+                    return str(prop.getString())
+            return str(os.environ.get(vg[1:], ''))
 
 class SernaConfig(object):
     _root = PropertyNode()
@@ -60,12 +60,12 @@ class SernaConfig(object):
             baseDir = os.path.dirname(baseUri)
             return baseDir + '/' + resPath
 
-        return unicode(resPath)
+        return str(resPath)
 
     @staticmethod
     def init(**kwargs):
-        for name, value in kwargs.iteritems():
-            SernaConfig._root.makeDescendant(name, unicode(value))
+        for name, value in kwargs.items():
+            SernaConfig._root.makeDescendant(name, str(value))
 
     @staticmethod
     def getProperty(name):

@@ -68,7 +68,7 @@ tgz: $(srcdir)/make-tgz.sh all_forward tspack .pkg_dir
 pkg: tgz
 
 #$ EnableOutput() if Config("darwin");
-#$ DisableOutput() unless Project("RPM_SPEC");
+#$ DisableOutput() unless (Project("RPM_SPEC") && Config("rpm"));
 #${
     my ($rpmspec, $cwd) = (Project("RPM_SPEC"), getcwd());
     if ($rpmspec) {
@@ -121,4 +121,4 @@ rpm: $(MAKEDIST_RPM) all_forward .pkg_dir $(RPM_SPEC) tspack
 	$< #$ $text .= Project("RPM_POSTBUILD") ? '&& $(RPM_POSTBUILD)' : "";
 
 pkg: rpm
-#$ EnableOutput() unless Project("RPM_SPEC");
+#$ EnableOutput() unless (Project("RPM_SPEC") && Config("rpm"));

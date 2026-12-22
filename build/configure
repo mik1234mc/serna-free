@@ -53,6 +53,9 @@ case "${PLATFORM}" in
 esac
 export PLATFORM TMAKEPATH
 
+# On Linux everything comes from the distribution packages by default
+[ "x$SYSPKG" = "x" ] && [ "x$PLATFORM" = "xlinux" ] && SYSPKG=syspkgonly
+
 [ "x$defaults" = "x" ] && defaults=$top_srcdir/defaults.pro
 [ "x$local_defaults" = "x" ] && local_defaults=$top_srcdir/defaults.local.pro
 [ -r $defaults ] || defaults=

@@ -26,100 +26,11 @@
 // 
 // This file is provided AS IS with NO WARRANTY OF ANY KIND, INCLUDING THE
 // WARRANTY OF DESIGN, MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
-// 
-/*! Elementary types for i386/GCC
+/*! Same as the generic GCC/Linux definitions
  */
-#ifndef MACHDEP_I386_GNUC_TYPES_H_
-#define MACHDEP_I386_GNUC_TYPES_H_
+#ifndef I386_LINUX_GPP_TYPES_H_
+#define I386_LINUX_GPP_TYPES_H_
 
-#include "common/common_defs.h"
+#include "../../generic-linux-g++/machdep/types.h"
 
-
-typedef char           int8;
-typedef unsigned char  uint8;
-typedef short          int16;
-typedef unsigned short uint16;
-typedef long            int32;
-typedef unsigned long   uint32;
-typedef long long      int64;
-typedef unsigned long long uint64;
-
-#define UINT64_VALUE(x) x##ULL
-#define INT64_VALUE(x)  x##LL
-
-//
-// Generate scalar & vector is_undef()s and set_undef()s
-//
-#define _UNDEF_(t, uval) \
-    inline bool is_undef(t v)              { return v == t(uval); } \
-    inline void set_undef(t& v)            { v = t(uval); } \
-    inline void set_undef(t* pv, uint32 n) { while (n--) *pv++ = t(uval); }
-
-    _UNDEF_(int8,   0x80)
-    _UNDEF_(int16,  0x8000)
-    _UNDEF_(int32,  0x80000000L)
-    _UNDEF_(int64,  0x8000000000000000LL)
-    _UNDEF_(uint8,  0x80)
-    _UNDEF_(uint16, 0x8000)
-    _UNDEF_(uint32, 0x80000000L)
-    _UNDEF_(uint64, 0x8000000000000000LL)
-
-#undef _UNDEF_
-
-// char* - special case because we must make delete first.
-inline void un_set(char*& v)            { delete v; v = 0; }
-inline void un_set(char* *pv, uint32 n) { while (n--) { delete *pv; *pv++ = 0; } }
-inline bool is_empty(const char*& v)    {return (v == 0 || *v == 0); }
-
-//
-// Template "undef" functions for enums
-//
-template <class T>
-inline bool is_undef_enum(const T& v)
-{
-    return v == (T) 0x80000000l;
-}
-
-template <class T>
-inline void set_undef_enum(T& v)
-{
-    v = (T) 0x80000000l;
-}
-
-template <class T>
-inline void set_undef_enum(T* pv, uint32 n)
-{
-    while (n--)
-        *pv++ = (T) 0x80000000l;
-}
-
-//
-// Template "undef" functions for pointers
-//
-template <class T>
-inline bool is_undef(const T* v)
-{
-    return v == 0;
-}
-
-template <class T>
-inline void set_undef(T*& v)
-{
-    v = 0;
-}
-
-template <class T>
-inline void set_undef(T** pv, uint32 n)
-{
-    while (n--)
-        *pv++ = 0;
-}
-
-// "Undef" functions for bool
-inline bool is_undef(bool v)              { return (int8&) v == int8(0x80); }
-inline void set_undef(bool& v)            { (int8&) v = 0x80; }
-inline void set_undef(bool* pv, uint32 n) { while (n--) (int8&) (*pv++) = 0x80; }
-inline bool is_true(bool v)  { return !is_undef(v) && v;  }
-inline bool is_false(bool v) { return !is_undef(v) && !v; }
-
-#endif // MACHDEP_I386_GNUC_TYPES_H_
+#endif // I386_LINUX_GPP_TYPES_H_

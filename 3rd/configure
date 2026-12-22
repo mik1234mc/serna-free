@@ -56,6 +56,10 @@ esac
 
 export PLATFORM TMAKEPATH
 
+# On Linux all third-party packages except the ones whose sources are in this
+# tree come from the distribution (see INSTALL)
+[ "x$SYSPKG" = "x" ] && [ "x$PLATFORM" = "xlinux" ] && SYSPKG=syspkgonly
+
 main_srcdir=${top_srcdir}
 top_srcdir=`pwd`
 export top_srcdir main_srcdir

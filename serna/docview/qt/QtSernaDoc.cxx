@@ -42,7 +42,6 @@
 #include "ui/UiDocument.h"
 
 #include <QApplication>
-#include <QAssistantClient>
 #include <QMessageBox>
 #include <QPixmap>
 
@@ -57,10 +56,11 @@ class MessageBoxDialog : public QDialog,
                          public Ui::MessageBoxDialogBase {
 public:
     MessageBoxDialog(QWidget* parent, const String& msgStr) 
-        : QDialog(parent, NOTR("msgbx"), TRUE, 
-                  Qt::WStyle_Customize | Qt::WStyle_DialogBorder | 
-                  Qt::WStyle_Title | Qt::WStyle_SysMenu)
+        : QDialog(parent, Qt::Dialog | Qt::CustomizeWindowHint |
+                  Qt::WindowTitleHint | Qt::WindowSystemMenuHint)
     {
+        setObjectName(NOTR("msgbx"));
+        setModal(true);
         setupUi(this);
         icon_->setPixmap(QMessageBox::standardIcon(QMessageBox::Warning));
         text_->setText(msgStr);
@@ -140,7 +140,7 @@ void SernaDoc::showStageInfo(const String& stage) const
     } else {
         if (stage.isEmpty())
             return;
-        QApplication::setOverrideCursor(QCursor(Qt::WaitCursor), true);
+        QApplication::setOverrideCursor(QCursor(Qt::WaitCursor));
     }
     contextAction_->property(INSCRIPTION)->setString(stage);
 #ifdef Q_WS_X11

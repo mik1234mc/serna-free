@@ -79,7 +79,8 @@
 
 ///////////////////////////////////////////////////////////////////////////
 
-static void null_qt_message_handler(QtMsgType, const char *) {}
+static void null_qt_message_handler(QtMsgType, const QMessageLogContext&,
+                                    const QString&) {}
 
 #ifdef WIN32
 # include "utils/impl/win32/config_win32.h"
@@ -155,7 +156,7 @@ static void raise_doc(Sui::Item* item)
 {
     if (item->firstChild()) {
         QWidget* w = item->firstChild()->widget(0);
-        w->setActiveWindow();
+        w->activateWindow();
         if (!w->isMaximized())
             w->showNormal();
         w->raise();
@@ -168,13 +169,13 @@ bool QtSerna::notify(QObject* receiver, QEvent* e)
 {
     DBG(CORE.APPEVENTS) << "QtSerna: got event(" << e << "), type="
         << e->type() << ", receiver=" << receiver
-        << "(" << receiver->className() << ")" << std::endl;
+        << "(" << receiver->metaObject()->className() << ")" << std::endl;
     if (exiting_)
         return false;
     if (QEvent::Show == e->type() && receiver->isWidgetType()
         && ((QWidget*)receiver)->isTopLevel()) {
-        DBG(CORE.APPEVENTS) << "Shown: " << receiver->name() << " "
-                            << receiver->className() << std::endl;
+        DBG(CORE.APPEVENTS) << "Shown: " << receiver->objectName() << " "
+                            << receiver->metaObject()->className() << std::endl;
         return QApplication::notify(receiver, e);
     }
     switch (e->type()) {
@@ -194,7 +195,7 @@ bool QtSerna::notify(QObject* receiver, QEvent* e)
                 if (openDocWin_)
                     oDoc = dynamic_cast<SernaDoc*>(openDocWin_->firstChild());
                 openDocument(fileName, oDoc);
-                pendingFiles_.remove(fileName);
+                pendingFiles_.removeAll(fileName);
             }
             return true;
         }
@@ -290,7 +291,7 @@ void QtSerna::propertyChanged(PropertyNode* property)
     if (App::SYS_FONT == property->name()) {
         QFont font;
         if (font.fromString(property->getString())) {
-            setFont(font, true);
+            setFont(font);
             postEvent(this, new QEvent(QEvent::ApplicationFontChange));
         }
     }
@@ -308,9 +309,9 @@ QtSerna::QtSerna(int& argc, char** argv)
 {
     load_translation(config().root()->getSafeProperty("app/lang")->getString());
 #ifdef NDEBUG
-    qInstallMsgHandler(null_qt_message_handler);
+    qInstallMessageHandler(null_qt_message_handler);
 #else // NDEBUG
-    (void) null_qt_message_handler(QtDebugMsg, 0); // kill warning
+    (void) &null_qt_message_handler; // kill warning
 #endif // NDEBUG
     install_apple_doc_handler();
     connect(this, SIGNAL(aboutToQuit()), this, SLOT(sernaAboutToQuit()));
@@ -406,7 +407,8 @@ void QtSerna::openFirstMainWindow(QWidget* w)
         splash_->show();
         splash_->raise();
         connect(&*splash_timer, SIGNAL(timeout()), SLOT(hideSplash()));
-        splash_timer->start(3000, true);
+        splash_timer->setSingleShot(true);
+        splash_timer->start(3000);
     }
 
 #ifdef __APPLE__
@@ -512,7 +514,7 @@ void QtSerna::register_file_handlers()
     PropertyNode* handlers = config().root()->
                              makeDescendant(FileHandler::HANDLER_LIST_TEMP);
 #ifdef WIN32
-    QStringList lst = QStringList::split(',', FileHandler::REGISTERED_VIEWERS);
+    QStringList lst = QString(FileHandler::REGISTERED_VIEWERS).split(',', Qt::SkipEmptyParts);
     for (uint i = 0; i < lst.size(); i++) {
         String path = cfg::get_registered_viewer_path('.' + lst[i]).name();
         if (!path.isEmpty() && QFileInfo(path).exists()) {
@@ -587,14 +589,14 @@ void QtSerna::openPendingFiles(const QString& message)
     using namespace Sui;
     if (MainWindow* mainWin = find_opendoc_window(this)) {
         if (QWidget* w = mainWin->widget(0)) {
-            w->setActiveWindow();
+            w->activateWindow();
             if (!w->isMaximized())
                 w->showNormal();
             w->raise();
             mainWin->setBool("hidden", false);
         }
         openDocWin_ = mainWin;
-        QStringList lst = QStringList::split('\n', message);
+        QStringList lst = QString(message).split('\n', Qt::SkipEmptyParts);
         if (lst.size()) {
             for (int i = 0; i < lst.size(); i++)
                 if (!lst[i].isEmpty())

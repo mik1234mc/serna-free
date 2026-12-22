@@ -109,15 +109,15 @@ protected:
 void AttributeEditor::setup(QToolButton* browseButton,
                             QTableView* attributeTableView)
 {
-    browseButton->setIconSet(
+    browseButton->setIcon(
         Sui::icon_provider().getIconSet(NOTR("browse")));
 
     attrModel_->setView(attributeTableView);
     attributeTableView->setModel(qModel());
-    attributeTableView->verticalHeader()->setShown(false);    
+    attributeTableView->verticalHeader()->setVisible(false);    
     QHeaderView* header = attributeTableView->horizontalHeader();
-    header->setResizeMode(0, QHeaderView::Interactive);    
-    header->setResizeMode(1, QHeaderView::Stretch);    
+    header->setSectionResizeMode(0, QHeaderView::Interactive);    
+    header->setSectionResizeMode(1, QHeaderView::Stretch);    
     header->setSortIndicatorShown(true);    
     header->setSortIndicator(0, Qt::AscendingOrder);    
     
@@ -283,13 +283,13 @@ AttributesTool::AttributesTool(QWidget* parent, StructEditor* se,
     }
     setupUi(this);
 
-    addAttributeButton_->setIconSet(
+    addAttributeButton_->setIcon(
         Sui::icon_provider().getIconSet(NOTR("add_attribute")));
-    setDefaultValueButton_->setIconSet(
+    setDefaultValueButton_->setIcon(
         Sui::icon_provider().getIconSet(NOTR("set_default_attribute_value")));
-    helpButton_->setIconSet(
+    helpButton_->setIcon(
         Sui::icon_provider().getIconSet(NOTR("help")));
-    elementHelpButton_->setIconSet(
+    elementHelpButton_->setIcon(
         Sui::icon_provider().getIconSet(NOTR("element_help")));
 
     setup(browseButton_, attributeTableView_);
@@ -299,7 +299,7 @@ AttributesTool::AttributesTool(QWidget* parent, StructEditor* se,
 
 void AttributesTool::setCaption(const String& text)
 {
-    QWidget::setCaption(text);
+    QWidget::setWindowTitle(text);
     for (QWidget* w = this; w; w = w->parentWidget()) 
         if (w && w->inherits(NOTR("QDockWidget"))) 
             w->setWindowTitle(text);
@@ -384,9 +384,9 @@ public:
     {    
         setupUi(this);
 
-        helpButton_->setIconSet(
+        helpButton_->setIcon(
             Sui::icon_provider().getIconSet(NOTR("help")));
-        elementHelpButton_->setIconSet(
+        elementHelpButton_->setIcon(
             Sui::icon_provider().getIconSet(NOTR("element_help")));
         iconLabel_->setPixmap(
             Sui::icon_provider().getPixmap(NOTR("modified_attribute")));
@@ -440,7 +440,7 @@ void RequiredAttributesDialog::setCaption(const String& captionText)
     }
     else
         text = tr("Required %1").arg(text);
-    QDialog::setCaption(text);
+    QDialog::setWindowTitle(text);
 }
 
 void RequiredAttributesDialog::updateButtons(const QModelIndex& index)

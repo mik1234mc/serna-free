@@ -35,8 +35,20 @@
 # include "xpath/impl3/Tokenizer.h"
 #undef YYTOKENTYPE
 #define yytokentype xpath_tokentype
+// Bison >= 3.6 defines these in every generated header, rename the ones
+// from the XPath parser so that they do not clash with the XSLT ones.
+#define yytoken_kind_t xpath_token_kind_t
+#define YYEMPTY XPATH_YYEMPTY
+#define YYEOF   XPATH_YYEOF
+#define YYerror XPATH_YYerror
+#define YYUNDEF XPATH_YYUNDEF
 # include "xpath/xpathParser.hpp"
 #undef yytokentype
+#undef yytoken_kind_t
+#undef YYEMPTY
+#undef YYEOF
+#undef YYerror
+#undef YYUNDEF
 # include "xpath/impl3/ExprImpl.h"
 #else
 # include "xpath/impl/Tokenizer.h"

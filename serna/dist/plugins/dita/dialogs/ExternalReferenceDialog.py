@@ -31,8 +31,8 @@ import sys
 
 from SernaApi import *
 from qt import *
-from icons import *
-from groveutil import *
+from .icons import *
+from .groveutil import *
 
 from ExternalReferenceDialogBase import ExternalReferenceDialogBase
 

@@ -48,8 +48,8 @@ QtGridView::QtGridView(QWidget *parent)
       nrows(5), ncols(5), cellw(12), cellh(12)
 {
     widget_ = new GridWidget(this);
-    widget_->setBackgroundMode(PaletteBase);
-    setBackgroundMode(PaletteBackground, PaletteBase);
+    widget_->setBackgroundRole(QPalette::Base);
+    widget_->setAutoFillBackground(true);
     widget_->setFocusProxy(this);
     setWidget(widget_);
     setWidgetResizable(false);

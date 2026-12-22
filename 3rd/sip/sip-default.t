@@ -1,6 +1,6 @@
 #!
-#! Template for sip as a Syntext 3rd component
-#!
+#! Template for sip as a Syntext 3rd component: use the system SIP 4 for
+#! Python 3 (Debian: sip-dev, python3-sip-dev).
 #!
 #!##############################################################################
 #${
@@ -8,46 +8,30 @@
     IncludeTemplate("pkg-info");
 
     my $third_dir = expand_path(Project("THIRD_DIR"));
-    my $top_srcdir = expand_path(Project("top_srcdir"));
-
     my %package = ( NAME => 'sip', SIP => normpath("$third_dir/bin/sip") );
-    if (Config("syspkg") || Config("syspkgonly")) {
-        my @pyinc = split /\s+/, get_package_info('python', 'INCLUDES');
-        my ($sip_h, $incdir, $incsubdir) = find_file_in_path('sip.h', @pyinc);
-        if (!$sip_h) {
-            tmake_error("Can't find python package") if Config("syspkgonly");
-        }
-        else {
-            $package{'INCLUDES'} = $incsubdir;
-            my @pathlist = split($is_unix ? ':' : ';', $ENV{'PATH'});
-            ($sip) = find_file_in_path('sip', @pathlist);
-            write_script("$third_dir/bin/sip", "exec $sip ".'"$@"');
 
-            my $python = get_package_info('python', 'PYTHON');
-            if ($python) {
-                my $sip_dir = `$python $top_srcdir/getsipdir.py`;
-                chomp $sip_dir;
-                -d $sip_dir and $package{'SIP_DIR'} = $sip_dir;
-            }
+    my @pyinc = split /\s+/, get_package_info('python', 'INCLUDES');
+    my ($sip_h, $incdir, $incsubdir) = find_file_in_path('sip.h', @pyinc);
+    tmake_error("Can't find sip.h, install python3-sip-dev") unless $sip_h;
+    $package{'INCLUDES'} = $incsubdir;
 
-            write_package("$third_dir/lib/sip.pkg", \%package);
-            write_file("$third_dir/sip/MANIFEST", '');
-            Project("TMAKE_TEMPLATE=");
-            return;
-        }
-    }
-    
-    $package{'INCLUDES'} = normpath("$third_dir/sip");
-    $package{'SIP_DIR'}  = normpath("$third_dir/sip");
+    my @pathlist = split(':', $ENV{'PATH'});
+    my ($sip) = find_file_in_path('sip', @pathlist);
+    tmake_error("Can't find the sip code generator, install sip-dev")
+        unless $sip;
+    my $sipver = `$sip -V`;
+    chomp $sipver;
+    tmake_error("$sip is SIP $sipver, SIP 4 is needed") unless $sipver =~ /^4\./;
+    write_script("$third_dir/bin/sip", "exec $sip ".'"$@"');
+    $package{'VERSION'} = $sipver;
+
+    my $python = get_package_info('python', 'PYTHON');
+    my $sip_dir = `$python -c "import sipconfig; print(sipconfig.Configuration().default_sip_dir)" 2>/dev/null`;
+    chomp $sip_dir;
+    $sip_dir = '/usr/share/sip' unless $sip_dir && -d $sip_dir;
+    $package{'SIP_DIR'} = $sip_dir;
+
     write_package("$third_dir/lib/sip.pkg", \%package);
-
-    IncludeTemplate("$third_dir/qt/qtdir.t");
-    Project('PACKAGE_CFG_ENV *= QTDIR=$$QT_BUILDDIR');
-
-    my $pymodext = $is_unix ? 'so' : 'pyd';
-    my $mft = <<"EOF";
-data:\${inst_prefix}/\${serna}/plugins/pyplugin:\${THIRD_DIR}/lib
-    sip.$pymodext
-EOF
-    write_file("$third_dir/sip/MANIFEST", $mft);
+    write_file("$third_dir/sip/MANIFEST", '');
+    Project("TMAKE_TEMPLATE=");
 #$}

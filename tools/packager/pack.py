@@ -46,7 +46,7 @@ Usage: %s -m filename -n name -v version [-t type] [-d dir] [-h] [-e]
 """
 
 def usage():
-    print >> sys.stderr, usage_string % os.path.split(sys.argv[0])[1]
+    print(usage_string % os.path.split(sys.argv[0])[1], file=sys.stderr)
 
 flags = "m:n:v:d:t:hes:"
 
@@ -94,7 +94,7 @@ def main():
             return 1
 
         if pack_type not in ["tgz", "zip"]:
-            print "Packager must be tgz or zip"
+            print("Packager must be tgz or zip")
             return 1
 
         app = Packager.Impl(pack_name, version, dist_dir, pack_type, src_dir, verbose)

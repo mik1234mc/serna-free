@@ -60,6 +60,7 @@
 #include "ui/MimeHandler.h"
 
 #include <QApplication>
+#include <QWidget>
 
 using namespace Common;
 

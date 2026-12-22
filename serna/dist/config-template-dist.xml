@@ -14,8 +14,8 @@
    <!ENTITY data-path  "$DATA_DIR">
    <!ENTITY fdata-path "$DATA_DIR">
    <!ENTITY doc-path "$DATA_DIR/doc">
-   <!ENTITY dita-ot-path "$DATA_DIR/plugins/dita/DITA-OT1.4">
-   <!ENTITY dita-ot-samples-path "plugins/dita/DITA-OT1.4/samples/hierarchy.ditamap">
+   <!ENTITY dita-ot-path "$DATA_DIR/plugins/dita/DITA-OT1.3.1">
+   <!ENTITY dita-ot-samples-path "plugins/dita/DITA-OT1.2-src/samples/hierarchy.ditamap">
    <!ENTITY translations-path "$DATA_DIR/translations">
     <!ENTITY ext_plugins "">
    <!ENTITY speller 

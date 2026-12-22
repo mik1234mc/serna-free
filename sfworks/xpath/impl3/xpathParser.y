@@ -64,8 +64,11 @@ static ExprImpl* make2SlashExpr(ExprImpl* left, ExprImpl* right);
 
 // parameters for bison skeleton parser
 #define YYSTYPE       TokenValue
-#define YYLEX_PARAM   ((ParserArgs*)pargs)->input
-#define YYPARSE_PARAM pargs
+// The parser arguments are passed with %parse-param/%lex-param below
+// (YYPARSE_PARAM/YYLEX_PARAM are not supported by Bison 3 any more).
+#define XPP_LEX_INPUT   ((ParserArgs*)pargs)->input
+void xpp_error(const char* s);
+static inline void xpp_error(void*, const char* s) { xpp_error(s); }
 #define YYERROR_VERBOSE
 #define YYPRINT(file, type, value) yyprint(file, type, value)
 #define NEW_EXPR(e) \
@@ -76,6 +79,8 @@ static ExprImpl* make2SlashExpr(ExprImpl* left, ExprImpl* right);
 %}
 
 %pure_parser            // make parser reentrant
+%parse-param {void* pargs}
+%lex-param {XpathTokenizer& XPP_LEX_INPUT}
 %name_prefix="xpp_"     // prefix for generated parser funcitons
 %debug                  // include debug information
 %output="xpathParser.cpp" // output file name

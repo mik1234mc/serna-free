@@ -49,6 +49,18 @@ CUSTOM_ITEM_MAKER(Label, QtLabel)
 static const char* SIZE_POLICY  = "size-policy";
 static const char* IGNORED      = "ignored";
 
+static inline void set_background_color(QWidget* w, const QColor& c)
+{
+    QPalette palette(w->palette());
+    palette.setColor(w->backgroundRole(), c);
+    w->setPalette(palette);
+}
+
+static inline QColor background_color(const QWidget* w)
+{
+    return w->palette().color(w->backgroundRole());
+}
+
 static void set_label_color(QLabel* label, const PropertyNode* prop)
 {
     if (!prop)
@@ -57,14 +69,12 @@ static void set_label_color(QLabel* label, const PropertyNode* prop)
     QWidget* parent = label->parentWidget();
     if ("light" == color_str) {
         if (parent)
-            label->setPaletteBackgroundColor(
-                parent->paletteBackgroundColor().light());
+            set_background_color(label, background_color(parent).lighter());
         return;
     }
     if (color_str.isEmpty()) {
         if (parent)
-            label->setPaletteBackgroundColor(
-                parent->paletteBackgroundColor());
+            set_background_color(label, background_color(parent));
         return;
     }
     QColor color(color_str);
@@ -96,7 +106,7 @@ QtLabel::QtLabel(Action* action, PropertyNode* props)
     PropertyNode* size_policy = itemProps()->getProperty(SIZE_POLICY);
     if (size_policy && IGNORED == size_policy->getString())
         label_->setSizePolicy(QSizePolicy::Ignored,
-                              label_->sizePolicy().verData());
+                              label_->sizePolicy().verticalPolicy());
     if (Item::property("width"))
         label_->setFixedWidth(getInt("width"));
     if (Item::property("height"))

@@ -27,10 +27,9 @@
 ## This file is provided AS IS with NO WARRANTY OF ANY KIND, INCLUDING THE
 ## WARRANTY OF DESIGN, MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
 ## 
-from SetAdpFileDialogBase import Ui_SetAdpFileDialogBase
+from .SetAdpFileDialogBase import Ui_SetAdpFileDialogBase
 
-from PyQt4.QtCore import SIGNAL, SLOT
-from PyQt4.QtGui import QDialog, QFileDialog
+from PyQt5.QtWidgets import QDialog, QFileDialog
 
 class SetAdpFileDialog(QDialog, Ui_SetAdpFileDialogBase):
     def __init__(self):
@@ -39,9 +38,9 @@ class SetAdpFileDialog(QDialog, Ui_SetAdpFileDialogBase):
         self.connectSlots()
 
     def connectSlots(self):
-        self.connect(self.browseButton_, SIGNAL("clicked()"), self.browse)
-        self.connect(self.okButton_, SIGNAL("clicked()"), SLOT("accept()"))
-        self.connect(self.cancelButton_, SIGNAL("clicked()"), SLOT("reject()"))
+        self.browseButton_.clicked.connect(self.browse)
+        self.okButton_.clicked.connect(self.accept)
+        self.cancelButton_.clicked.connect(self.reject)
 
     def getAdpFileName(self, origFname):
         self.filenameLineEdit_.setText(origFname)
@@ -55,7 +54,7 @@ class SetAdpFileDialog(QDialog, Ui_SetAdpFileDialogBase):
     def browse(self):
         fname = QFileDialog.getOpenFileName(self, "Choose file",\
                                             self.filenameLineEdit_.text(),
-                                            "All files (*)")
+                                            "All files (*)")[0]
 
         # If user not rejected select dialog, then we save his select
         if fname:

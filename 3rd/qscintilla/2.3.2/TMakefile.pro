@@ -1,4 +1,0 @@
-#
-#
-
-TEMPLATE = 3rd

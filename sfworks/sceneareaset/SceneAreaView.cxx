@@ -482,8 +482,10 @@ static const int mark_width  = 5;
 static const int mark_offset = 20;
 
 ChangeMarkDeco::ChangeMarkDeco(const Area* area, QGraphicsScene* scene)
-    : QGraphicsRectItem(0, scene)
+    : QGraphicsRectItem(0)
 {
+    if (scene)
+        scene->addItem(this);
     const Fo* fo = static_cast<const Fo*>(area->chain());
     for (; fo && fo->type() != PAGE_FO; fo = fo->parent())
     RT_ASSERT(fo);

@@ -70,6 +70,7 @@
 #include <QDialog>
 #include <QKeyEvent>
 #include <QDropEvent>
+#include <QDrag>
 #include <QResizeEvent>
 #include <QMouseEvent>
 #include <QToolTip>
@@ -211,7 +212,7 @@ void EditPolicyImpl::mousePressed(const AreaPos& pos, QMouseEvent* e)
     IdleHandler::resetIdleTimer();
     editableView_->setMicroFocusHint();
     if (Qt::LeftButton == e->button()) {
-        if (e->state() & Qt::ShiftModifier) {
+        if (e->modifiers() & Qt::ShiftModifier) {
             sendCursorParam(pos, true, true);
             return;
         }
@@ -237,7 +238,7 @@ void EditPolicyImpl::mousePressed(const AreaPos& pos, QMouseEvent* e)
         const AreaPos& area_pos = editableView_->context().areaPos();
         if (area_pos.isNull())
             return;
-        if (e->state() & Qt::ControlModifier) 
+        if (e->modifiers() & Qt::ControlModifier) 
             return showContextMenu(area_pos, true);
         switch (area_pos.area()->type()) {
             case CHOICE_AREA:
@@ -283,7 +284,7 @@ void EditPolicyImpl::mouseMoved(const AreaPos& pos, QMouseEvent* e)
 {
     if (mousePressed_ && (mousePressPos_ - e->pos()).manhattanLength() >
         QApplication::startDragDistance()) {
-        mousePressed_ = FALSE;
+        mousePressed_ = false;
         QDrag* drag = sernaDoc()->mimeHandler().
             makeDrag(structEditor_->widget(0));
         SernaDragData* sdd = new SernaDragData(structEditor_);
@@ -294,7 +295,7 @@ void EditPolicyImpl::mouseMoved(const AreaPos& pos, QMouseEvent* e)
     }
     if (mousePressed_)
         return;
-    if (Qt::LeftButton != e->state())
+    if (Qt::LeftButton != e->modifiers())
         return;
     IdleHandler::resetIdleTimer();
     sendCursorParam(pos, false, true);
@@ -381,11 +382,11 @@ void EditPolicyImpl::focusInEvent(bool isActiveWindow)
     String need_reload = check_document_reload(structEditor_->getDsi());
     if (!need_reload.isEmpty()) {
         if (qApp->activeWindow()) {
-            QObjectList qlist =
-                qApp->activeWindow()->queryList(NOTR("QDialog"));
-            QObjectList::iterator qit = qlist.begin();
+            QList<QDialog*> qlist =
+                qApp->activeWindow()->findChildren<QDialog*>();
+            QList<QDialog*>::iterator qit = qlist.begin();
             for (; qit != qlist.end(); ++qit)
-                if (static_cast<QDialog*>(*qit)->isModal())
+                if ((*qit)->isModal())
                     return;
         }
         if (!sernaDoc()->showMessageBox(
@@ -485,53 +486,53 @@ void EditPolicyImpl::keyPressed(QKeyEvent* e)
     ScopeGuard break_text_guard(
         makeObjGuard(*this, &EditPolicyImpl::breakText));
     const AreaPos& area_pos = editableView_->context().areaPos();
-    if ((e->state() & Qt::MetaButton) || area_pos.isNull()) {
+    if ((e->modifiers() & Qt::MetaModifier) || area_pos.isNull()) {
         e->ignore();
         return;
     }
     setEnterPressCount(0);
     EventData ed;
     e->accept();
-    if (e->state() & Qt::ControlButton) {
+    if (e->modifiers() & Qt::ControlModifier) {
         switch (e->key()) {
             case Qt::Key_A:
                 sendCursorParam(editableView_->context().getLineCursor(true),
-                                true, (e->state() & Qt::ShiftButton));
+                                true, (e->modifiers() & Qt::ShiftModifier));
                 return;
             case Qt::Key_E:
                 sendCursorParam(editableView_->context().getLineCursor(false),
-                                true, (e->state() & Qt::ShiftButton));
+                                true, (e->modifiers() & Qt::ShiftModifier));
                 return;
             case Qt::Key_Left:
                 sendCursorParam(editableView_->context().getWordCursor(true),
-                                true, (e->state() & Qt::ShiftButton));
+                                true, (e->modifiers() & Qt::ShiftModifier));
                 return;
             case Qt::Key_Right:
                 sendCursorParam(editableView_->context().getWordCursor(false),
-                                true, (e->state() & Qt::ShiftButton));
+                                true, (e->modifiers() & Qt::ShiftModifier));
                 return;
             case Qt::Key_PageUp: {
-                pageUp(true, true, (e->state() & Qt::ShiftButton));
+                pageUp(true, true, (e->modifiers() & Qt::ShiftModifier));
                 return;
             } 
             case Qt::Key_PageDown:
-                pageUp(false, true, (e->state() & Qt::ShiftButton));
+                pageUp(false, true, (e->modifiers() & Qt::ShiftModifier));
                 return;
             case Qt::Key_Up:
-                makeCommand<GoToPrevElement>((e->state() & Qt::ShiftButton)
+                makeCommand<GoToPrevElement>((e->modifiers() & Qt::ShiftModifier)
                     ? &ed : 0)->execute(structEditor_);
                 return;
             case Qt::Key_Down:
-                makeCommand<GoToNextElement>((e->state() & Qt::ShiftButton)
+                makeCommand<GoToNextElement>((e->modifiers() & Qt::ShiftModifier)
                     ? &ed : 0)->execute(structEditor_);
                 return;
             case Qt::Key_Home:
-                makeCommand<GoToElementStart>((e->state() & Qt::ShiftButton)
+                makeCommand<GoToElementStart>((e->modifiers() & Qt::ShiftModifier)
                     ? &ed : 0)->execute(structEditor_);
                 return;
             case Qt::Key_End:
                 makeCommand<GoToElementEnd>
-                    ((e->state() & Qt::ShiftButton) ? &ed : 0);
+                    ((e->modifiers() & Qt::ShiftModifier) ? &ed : 0);
                 return;
             case Qt::Key_Insert:
                 makeCommand<StructCopy>()->execute(structEditor_);
@@ -540,15 +541,15 @@ void EditPolicyImpl::keyPressed(QKeyEvent* e)
                 showContextMenu(area_pos, true);
                 return;
             case ' ':
-                if (e->state() & Qt::ShiftButton) {
-                    InsertTextEventData ed2(QChar(Char::nbsp), continueText_);
+                if (e->modifiers() & Qt::ShiftModifier) {
+                    InsertTextEventData ed2(QChar(QChar::Nbsp), continueText_);
                     makeCommand<InsertText>(&ed2)->execute(structEditor_);
                     break_text_guard.dismiss();
                     continueText_ = true;
                 }
                 return;
             default:
-                if (!(e->state() & Qt::AltButton)) {
+                if (!(e->modifiers() & Qt::AltModifier)) {
                     e->ignore();
                     return;
                 }
@@ -560,47 +561,47 @@ void EditPolicyImpl::keyPressed(QKeyEvent* e)
             go_next_hor_pos(structEditor_, true, false, false);
             return;
         }
-        case Qt::Key_BackTab: {
+        case Qt::Key_Backtab: {
             go_next_hor_pos(structEditor_, true, true, false);
             return;
         }
         case Qt::Key_Left:
-            go_next_hor_pos(structEditor_, e->state() & Qt::AltButton, true,
-                            (e->state() & Qt::ShiftButton));
+            go_next_hor_pos(structEditor_, e->modifiers() & Qt::AltModifier, true,
+                            (e->modifiers() & Qt::ShiftModifier));
             return;
         case Qt::Key_Right:
-            go_next_hor_pos(structEditor_, e->state() & Qt::AltButton, false,
-                            (e->state() & Qt::ShiftButton));
+            go_next_hor_pos(structEditor_, e->modifiers() & Qt::AltModifier, false,
+                            (e->modifiers() & Qt::ShiftModifier));
             return;
         case Qt::Key_Up: {
-            go_next_vert_pos(structEditor_, e->state() & Qt::AltButton,
-                             true, (e->state() & Qt::ShiftButton));
+            go_next_vert_pos(structEditor_, e->modifiers() & Qt::AltModifier,
+                             true, (e->modifiers() & Qt::ShiftModifier));
             return;
         }
         case Qt::Key_Down: {
-            go_next_vert_pos(structEditor_, e->state() & Qt::AltButton,
-                             false, (e->state() & Qt::ShiftButton));
+            go_next_vert_pos(structEditor_, e->modifiers() & Qt::AltModifier,
+                             false, (e->modifiers() & Qt::ShiftModifier));
             return;
         }
         case Qt::Key_PageUp:
-            pageUp(true, false, (e->state() & Qt::ShiftButton));
+            pageUp(true, false, (e->modifiers() & Qt::ShiftModifier));
             return;
         case Qt::Key_PageDown:
-            pageUp(false, false, (e->state() & Qt::ShiftButton));
+            pageUp(false, false, (e->modifiers() & Qt::ShiftModifier));
             return;
         case Qt::Key_Backspace:
             makeCommand<DoBackspace>()->execute(structEditor_);
             return;
         case Qt::Key_Home:
             sendCursorParam(editableView_->context().getLineCursor(true),
-                            false, (e->state() & Qt::ShiftButton));
+                            false, (e->modifiers() & Qt::ShiftModifier));
             return;
         case Qt::Key_End:
             sendCursorParam(editableView_->context().getLineCursor(false),
-                            false, (e->state() & Qt::ShiftButton));
+                            false, (e->modifiers() & Qt::ShiftModifier));
             return;
         case Qt::Key_Delete:
-            if (e->state() & Qt::ShiftButton)
+            if (e->modifiers() & Qt::ShiftModifier)
                 makeCommand<StructCut>()->execute(structEditor_);
             else
                 makeCommand<DoDelete>()->execute(structEditor_);
@@ -609,7 +610,7 @@ void EditPolicyImpl::keyPressed(QKeyEvent* e)
             structEditor_->removeSelection();
             return;
         case Qt::Key_Insert:
-            if (e->state() & Qt::ShiftButton)
+            if (e->modifiers() & Qt::ShiftModifier)
                 makeCommand<StructPaste>()->execute(structEditor_);
             return;
         case Qt::Key_Menu:
@@ -804,7 +805,7 @@ STRUCTEDITOR_EXPIMP QString special_node_tooltip(const GroveLib::Node* node)
                 "SpecialNodeTooltip", "<qt>Comment<hr/>%0</qt>")
                 //QString(NOTR("<font color='green'>&lt;--</font>"
                 //"%1 <font color='green'>-->"))
-                .arg(Qt::escape(CONST_COMMENT_CAST(node)->comment()));
+                .arg(QString(CONST_COMMENT_CAST(node)->comment()).toHtmlEscaped());
         }
         case GroveLib::Node::PI_NODE: {
             const GroveLib::ProcessingInstruction* pi =
@@ -814,13 +815,13 @@ STRUCTEDITOR_EXPIMP QString special_node_tooltip(const GroveLib::Node* node)
                 "<qt>Processing Instruction<hr/><b>target</b>='%0'<br/>"
                 "<b>data</b>='%1'</qt>")
                 .arg(pi->target())
-                .arg(Qt::escape(pi->data()));
+                .arg(QString(pi->data()).toHtmlEscaped());
 
             //return QString(NOTR(
             //    "<nobr><font color='green'>&lt;?</font><font color='blue'>"
             //    "%1</font> %2<font color='green'>?&gt;</font></nobr>"))
             //    .arg(pi->target())
-            //    .arg(Qt::escape(pi->data()));
+            //    .arg(QString(pi->data()).toHtmlEscaped());
         }
         case GroveLib::Node::ENTITY_REF_END_NODE: {
             const GroveLib::EntityReferenceStart* ers =

@@ -105,7 +105,7 @@ bool QtDialog::doAttach()
         QSize size_hint(getInt(WIDTH), getInt(HEIGHT));
         dialog_->resize(size_hint);
         dialog_->setModal(getBool(IS_MODAL));
-        dialog_->setCaption(getTranslated(CAPTION));
+        dialog_->setWindowTitle(getTranslated(CAPTION));
         dialog_->installEventFilter(this);
     }
     return true;

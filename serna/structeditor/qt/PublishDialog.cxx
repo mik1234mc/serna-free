@@ -239,7 +239,7 @@ void GenInfoDialog::reject()
 void GenInfoDialog::accept()
 {
     if (log_)
-        *log_ = text_->text();
+        *log_ = text_->toHtml();
     QDialog::accept();
 }
 
@@ -251,7 +251,7 @@ void GenInfoDialog::showData(QByteArray data)
     if (isVisible())
         text_->append(text);
     else
-        std::cout << text.local8Bit().data();
+        std::cout << text.toLocal8Bit().data();
 }
 
 void GenInfoDialog::launchFinished(int /*exitCode*/,
@@ -344,12 +344,12 @@ PublishDialogImpl::PublishDialogImpl(StructEditor* se, PropertyNode* pinfo)
         if (method->getSafeProperty(PUBLISH_INSCRIPTION)->getString() ==
             last_method)
                 last_method_index = i;
-        outputTypeCombo_->insertItem(
+        outputTypeCombo_->addItem(
             method->makeDescendant(PUBLISH_INSCRIPTION, "unknown", false)->
             getString());
     }
     if (last_method_index >= 0)
-        outputTypeCombo_->setCurrentItem(last_method_index);
+        outputTypeCombo_->setCurrentIndex(last_method_index);
 
     Url srcUrl(src_);
     QDir tmpDir;
@@ -423,8 +423,8 @@ void PublishDialogImpl::adjustExtension(const QString& file)
 
 QString PublishDialogImpl::getScriptFullPath(const QString& path)
 {
-    QString scriptPath = QDir::convertSeparators(path);
-    if (!scriptPath.isEmpty() && 0 > scriptPath.find(QDir::separator()))
+    QString scriptPath = QDir::toNativeSeparators(path);
+    if (!scriptPath.isEmpty() && 0 > scriptPath.indexOf(QDir::separator()))
         scriptPath.insert(0, QString(instPath_) + NOTR("/utils/publishing/"));
     else
         scriptPath = resolveStylePath(scriptPath);
@@ -445,7 +445,7 @@ void PublishDialogImpl::on_scriptLineEdit__textChanged()
 {
     scriptChanged_ = true;
     QString text = scriptLineEdit_->text();
-    int extension_start = text.findRev('.');
+    int extension_start = text.lastIndexOf('.');
     if (-1 != extension_start) {
         text = text.left(extension_start);
     }
@@ -493,22 +493,22 @@ static String fix_output_file(const QFileInfo& outFi, const String& tmpFileName,
     ditaRe.setCaseSensitivity(Qt::CaseSensitive);
 #endif
 
-    if (-1 != ditaRe.searchRev(log)) {
+    if (-1 != ditaRe.lastIndexIn(log)) {
         tmpFi.setFile(ditaRe.cap(1));
         if (tmpFi.fileName() == outFi.fileName())
             return tmpFi.absoluteFilePath();
 
         QString tmpName(tmpFi.completeBaseName());
         tmpName.append('.').append(outFi.suffix());
-        tmpFi.setFile(tmpFi.dir(true), tmpName);
+        tmpFi.setFile(tmpFi.absoluteDir(), tmpName);
 
         if (tmpFi.exists()) {
-            QDir dstDir(tmpFi.dir(true));
+            QDir dstDir(tmpFi.absoluteDir());
             QString outFile(outFi.fileName());
             if (dstDir.exists(outFile));
                 dstDir.remove(outFile);
             if (dstDir.rename(tmpFi.fileName(), outFile))
-                return dstDir.absFilePath(outFile);
+                return dstDir.absoluteFilePath(outFile);
         }
     }
     return String();
@@ -532,7 +532,7 @@ static QString get_fs_path(const String& path)
 {
     Url url(path);
     if (url.isLocal())
-        return QDir::convertSeparators(path);
+        return QDir::toNativeSeparators(path);
     return String(url);
 }
 
@@ -560,7 +560,7 @@ static void prepare_env(Env& envMap, const Vector<String>& xmlCats)
 
     for (const char* const* p = ENVIRON; 0 != *p; ++p) {
         QString es = QString::fromLocal8Bit(*p);
-        int eqPos = es.find('=');
+        int eqPos = es.indexOf('=');
         if (0 >= eqPos)
             continue;
         varValue = es.mid(eqPos + 1).trimmed();
@@ -584,7 +584,7 @@ static void prepare_env(Env& envMap, const Vector<String>& xmlCats)
         const QString space(QChar(' '));
         Vector<String>::const_iterator it = xmlCats.begin();
         for (QString cat; xmlCats.end() != it; cat = *it, ++it) {
-            cat = cat.stripWhiteSpace();
+            cat = cat.trimmed();
             if (cat.isEmpty())
                 continue;
             cat.replace(space, "%20");
@@ -611,7 +611,7 @@ void PublishDialogImpl::on_generateButton__clicked()
         return;
     }
     QFileInfo tmpFi(tempFile_);
-    QString tempFileName(tmpFi.absFilePath());
+    QString tempFileName(tmpFi.absoluteFilePath());
     if (!tempSaved_) {
         int saveFlags = Grove::GS_SAVE_CONTENT |
                         Grove::GS_EXPAND_ENTITIES |
@@ -628,7 +628,7 @@ void PublishDialogImpl::on_generateButton__clicked()
             grove = gb->buildGroveFromFile(tempFileName);
             Node* node = grove->document()->documentElement();
             modify_links(node, QDir(QFileInfo(tempFile_).absoluteDir()),
-                         src_.left(src_.qstring().findRev("/") + 1));
+                         src_.left(src_.qstring().lastIndexOf("/") + 1));
         }
         tempSaved_ = grove->saveAsXmlFile(saveFlags, se_->stripInfo(),
                                           tempFileName);
@@ -662,8 +662,8 @@ void PublishDialogImpl::on_generateButton__clicked()
         outFi.setFile(srcDir, outFi.filePath());
     }
     //! 3. output file absolute path
-    add_to_env(envMap, "SERNA_OUTPUT_FILE", outFi.absFilePath());
-    add_to_env(envMap, "SERNA_OUTPUT_DIR", outFi.dirPath(true));
+    add_to_env(envMap, "SERNA_OUTPUT_FILE", outFi.absoluteFilePath());
+    add_to_env(envMap, "SERNA_OUTPUT_DIR", outFi.absolutePath());
     //! 4. SERNA_DATA_DIR
     if (0 == getenv("SERNA_DATA_DIR"))
         add_to_env(envMap, "SERNA_DATA_DIR", instPath_);
@@ -680,7 +680,7 @@ void PublishDialogImpl::on_generateButton__clicked()
 
     QStringList env;
     for (Env::const_iterator it = envMap.begin(); it != envMap.end(); ++it)
-        env.push_back(it.key() + QChar('=') + it.data());
+        env.push_back(it.key() + QChar('=') + it.value());
 
     GenInfoDialog gi(this, tr("Generating %1 ...").
                            arg(outputTypeCombo_->currentText()),
@@ -710,7 +710,7 @@ void PublishDialogImpl::on_viewButton__clicked()
         QMessageBox::critical(
             this, tr("Error"),
             tr("Output file does not exist :\n\"%1\"").arg(
-                QString(file_info.absFilePath())));
+                QString(file_info.absoluteFilePath())));
         return;
     }
 
@@ -742,22 +742,20 @@ void PublishDialogImpl::on_browseToButton__clicked()
 {
     QString path = fileLineEdit_->text();
     QFileInfo fi(path);
-    if (path.isEmpty() || !fi.dir(true).exists()) {
+    if (path.isEmpty() || !fi.absoluteDir().exists()) {
         path = get_default_doc_dir();
 //TODO: get PI or set to My documents or /home for linux
         path = QDir::homePath();
     }
-    else if (0 > path.find(QDir::separator()))
-        path = QFileInfo(src_).dirPath(true) + QDir::separator() + path;
+    else if (0 > path.indexOf(QDir::separator()))
+        path = QFileInfo(src_).absolutePath() + QDir::separator() + path;
     QString filter = tr("%1 (*.%2);;All files (*)").
         arg(methodProperty(PUBLISH_INSCRIPTION)->getString()).
         arg(methodProperty(PUBLISH_EXT)->getString().lower());
-    QString input = QFileDialog::getSaveFileName(path, filter, this,
-                                                 tr("publish to file"),
-                                                 tr("Choose output file"));
+    QString input = QFileDialog::getSaveFileName(this, tr("Choose output file"), path, filter);
     if (input.isEmpty())
         return;
-    fileLineEdit_->setText(QDir::convertSeparators(input));
+    fileLineEdit_->setText(QDir::toNativeSeparators(input));
     fileLineEdit_->setFocus();
 }
 
@@ -766,7 +764,7 @@ void PublishDialogImpl::on_browseScriptButton__clicked()
     QString path = getScriptFullPath(scriptLineEdit_->text());
     if (path.isEmpty())
         path = QDir::homePath();
-    path = QDir::convertSeparators(path);
+    path = QDir::toNativeSeparators(path);
 
     QString filter;
 #ifdef WIN32
@@ -776,11 +774,9 @@ void PublishDialogImpl::on_browseScriptButton__clicked()
 #endif
     filter += tr(";;All files (*)");
 
-    QString input = QFileDialog::getOpenFileName(path, filter, this,
-                                                 NOTR("open file dialog"),
-                                                 tr("Choose script"));
+    QString input = QFileDialog::getOpenFileName(this, tr("Choose script"), path, filter);
     if (!input.isEmpty()) {
-        scriptLineEdit_->setText(QDir::convertSeparators(input));
+        scriptLineEdit_->setText(QDir::toNativeSeparators(input));
         scriptLineEdit_->setFocus();
     }
 }
@@ -793,11 +789,9 @@ void PublishDialogImpl::on_browseStyleButton__clicked()
     else
         path = resolveStylePath(path);
     QString filter = tr("XSL files (*.xsl);;All files (*)");
-    QString input = QFileDialog::getOpenFileName(path, filter, this,
-                                                 NOTR("open file dialog"),
-                                                 tr("Choose stylesheet"));
+    QString input = QFileDialog::getOpenFileName(this, tr("Choose stylesheet"), path, filter);
     if (!input.isEmpty()) {
-        styleLineEdit_->setText(QDir::convertSeparators(input));
+        styleLineEdit_->setText(QDir::toNativeSeparators(input));
         styleLineEdit_->setFocus();
     }
 }
@@ -824,7 +818,7 @@ PROPTREE_EVENT_IMPL(PublishDialog, StructEditor)
 bool PublishDialog::doExecute(StructEditor* se, EventData*)
 {
     if (!ed_ || 0 == ed_->getProperty("method")) {
-        QMessageBox::warning(qApp->mainWidget(), tr("Warning"),
+        QMessageBox::warning(qApp->activeWindow(), tr("Warning"),
                              tr("Document template has no publishing hints.\n"
                                 "Please fill template's publish section."));
         ed_->makeDescendant("method");

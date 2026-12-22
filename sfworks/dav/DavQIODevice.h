@@ -50,12 +50,12 @@ public:
 
     virtual void close();
     
-    virtual Q_INT64 readData(char* data, Q_INT64 maxlen);
-    virtual Q_INT64 writeData(const char* data, Q_INT64 len);
+    virtual qint64 readData(char* data, qint64 maxlen);
+    virtual qint64 writeData(const char* data, qint64 len);
     
-    virtual bool    seek (Q_INT64 pos);  
-    virtual Q_INT64 pos() const;
-    virtual Q_INT64 size() const;
+    virtual bool    seek (qint64 pos);  
+    virtual qint64 pos() const;
+    virtual qint64 size() const;
     virtual bool    isSequential() const;
 
     virtual ~DavQIODevice();

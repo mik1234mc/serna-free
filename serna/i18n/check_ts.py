@@ -32,8 +32,8 @@
 import sys, os, re
 
 def usage():
-    print >> sys.stderr, "Usage: %s <check XSL script> <path to 3rd party directory> <ts_file> [ts_file...]" % sys.argv[0]
-    print >> sys.stderr, "The script checks every <ts_file> for unfinished and obsolete entries"
+    print("Usage: %s <check XSL script> <path to 3rd party directory> <ts_file> [ts_file...]" % sys.argv[0], file=sys.stderr)
+    print("The script checks every <ts_file> for unfinished and obsolete entries", file=sys.stderr)
     sys.exit(-1)
     
 if len(sys.argv) < 4:
@@ -42,7 +42,7 @@ if len(sys.argv) < 4:
 unf_re = re.compile(r'<translation type="unfinished">')
 obs_re = re.compile(r'<translation type="obsolete">')
 
-print "\nStart checking TS files ..."
+print("\nStart checking TS files ...")
 file_count = 0
 xsltproc = ""
 script = ""
@@ -57,12 +57,12 @@ for f in file_list:
     if f.endswith("_untranslated.ts"):
         continue
     file_count += 1
-    contents = file(f, "r").read()
+    contents = open(f, "r").read()
     err = ''
     if unf_re.search(contents, re.M):
         err += 'unfinished'
     if 0 != len(err):
-        print "ERROR: unfinished translations in file", f
+        print("ERROR: unfinished translations in file", f)
         if not xsltproc:
             script, third_dir = [ re.sub(r"[/\\]", os.path.sep*2, x) for x in sys.argv[1:3] ]
             platform = sys.platform
@@ -72,7 +72,7 @@ for f in file_list:
         cin, coe = os.popen4(cmd)
         cin.close()
         xslt_output = coe.read()
-        print xslt_output
-        print
+        print(xslt_output)
+        print()
 
-print "End checking TS files. ", file_count, "file(s) checked\n"
+print("End checking TS files. ", file_count, "open(s) checked\n")

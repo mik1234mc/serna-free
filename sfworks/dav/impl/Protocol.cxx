@@ -58,7 +58,7 @@ namespace Dav {
 
 static bool access(const QFileInfo& fi, int test)
 {
-    QString path(fi.absFilePath());
+    QString path(fi.absoluteFilePath());
 #if defined(WIN32)
     const wchar_t* wpath = reinterpret_cast<const wchar_t*>(path.ucs2());
     const DWORD attrs = GetFileAttributes(reinterpret_cast<LPCSTR>(wpath));
@@ -121,7 +121,7 @@ public:
 
     virtual OpStatus    readRaw(uint n,  char* buf, uint& readBytes)
     {
-        long nread = file_->readBlock(buf, n);
+        long nread = file_->read(buf, n);
         if (nread < 0) {
             readBytes = 0;
             dav_error("read error");
@@ -132,7 +132,7 @@ public:
     }
     virtual OpStatus    writeRaw(uint n, const char* buf, uint& writtenBytes)
     {
-        long nwrite = file_->writeBlock(buf, n);
+        long nwrite = file_->write(buf, n);
         if (nwrite < 0) {
             writtenBytes = 0;
             dav_error("write error");
@@ -148,11 +148,11 @@ public:
     }
     virtual uint        position() const
     {
-        return file_->at();
+        return file_->pos();
     }
     virtual OpStatus    setPosition(uint n)
     {
-        if (file_->at(n))
+        if (file_->seek(n))
             return DAV_RESULT_OK;
         dav_error("cannot set file position");
         return DAV_RESULT_IO_ERROR;
@@ -198,8 +198,8 @@ OpStatus FileSession::open(UrlRef url, int mode, IoRequestHandle** handle)
         qmode |= QIODevice::WriteOnly|QIODevice::Truncate;
     if (mode & DAV_OPEN_MKPATH) {
         QFileInfo file_info(url[Url::PATH]);
-        QDir dir(file_info.dirPath(true));
-        if (!dir.exists() && !mkdirp(dir.absPath())) {
+        QDir dir(file_info.absolutePath());
+        if (!dir.exists() && !mkdirp(dir.absolutePath())) {
             dav_error("cannot create path");
             return DAV_RESULT_CANNOT_OPEN;
         }
@@ -218,7 +218,7 @@ OpStatus FileSession::listCollection(UrlRef url,
 {
     CHECK_FILE_PROTOCOL;
     QDir dir(url[Url::PATH]);
-    if (!dir.exists() || !is_readable(dir.absPath())) {
+    if (!dir.exists() || !is_readable(dir.absolutePath())) {
         dav_error("directory does not exist or unreadable");
         return DAV_RESULT_CANNOT_OPEN;
     }
@@ -260,7 +260,7 @@ OpStatus FileSession::getResourceInfo(UrlRef url,
     QFileInfo fi(url[Url::PATH]);
     if (!fi.exists() || !is_readable(fi))
         return DAV_RESULT_CANNOT_OPEN;
-    to->setName(fi.absFilePath());
+    to->setName(fi.absoluteFilePath());
     if (fi.isDir())
         to->makeDescendant("is_collection");
     else

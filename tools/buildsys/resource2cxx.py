@@ -43,26 +43,26 @@ verbose   = 0
 
 def pack_resource(sourcefile, resname):
     if verbose:
-        print >> sys.stderr, "Packing resource: ", sourcefile, " as ", resname
-    sf = file(sourcefile, "rb")
+        print("Packing resource: ", sourcefile, " as ", resname, file=sys.stderr)
+    sf = open(sourcefile, "rb")
     data = sf.read()
     encoded_resname = utf8coder(resname)
     out_number(len(data))
     out_number(encoded_resname[1] + 1)
     out_bytestring(encoded_resname[0])
-    print >> ostream, "0, "
+    print("0, ", file=ostream)
     out_bytestring(data)
 
 def out_number(n):
     for i in range(0, 4):
-        print >> ostream, "0x" + "%02x" % ((n >> (i*8)) & 0377) + ",",
-    print >> ostream
+        print("0x" + "%02x" % ((n >> (i*8)) & 0o377) + ",", end=' ', file=ostream)
+    print(file=ostream)
 
 def out_bytestring(s):
     for i in range(len(s)): 
-        print >> ostream, "0x" + "%02x" % struct.unpack('B', s[i]) + ",",
+        print("0x" + "%02x" % s[i] + ",", end=' ', file=ostream)
         if ((i + 1) % 8) == 0:
-            print >> ostream
+            print(file=ostream)
 
 opts, args = getopt.getopt(sys.argv[1:], "l:b:o:v")
 for opt, arg in opts:
@@ -76,13 +76,13 @@ for opt, arg in opts:
         verbose = 1
 
 if not listfile:
-    print >> sys.stderr, "Resource list file must be specified\n";
+    print("Resource list file must be specified\n", file=sys.stderr);
     sys.exit(1)
 
 if outfile:
-    ostream = file(outfile, "w")
+    ostream = open(outfile, "w")
 
-for f in file(listfile, "r").readlines():
+for f in open(listfile, "r").readlines():
     f = f.strip()
     if not f or f[0:1] == '#':
         continue
@@ -99,4 +99,4 @@ for f in file(listfile, "r").readlines():
     pack_resource(filename.split()[0], f)
 
 out_number(0)
-print >> ostream
+print(file=ostream)

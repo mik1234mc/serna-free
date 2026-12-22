@@ -92,6 +92,27 @@ int GroveAst::getType() const
     return token;
 }
 
+const char* GroveAst::typeName() const
+{
+    return "GroveAst";
+}
+
+antlr::RefAST GroveAst::clone() const
+{
+    antlr::RefAST ast(new GroveAst(elem_, schema_));
+    return ast;
+}
+
+size_t GroveAst::getNumberOfChildren() const
+{
+    size_t count = 0;
+    for (GROVE_NAMESPACE::Node* n = elem_->firstChild(); n;
+         n = n->nextSibling())
+        if (n->nodeType() == GROVE_NAMESPACE::Node::ELEMENT_NODE)
+            ++count;
+    return count;
+}
+
 antlr::RefAST GroveAst::getFirstChild() const
 {
     GROVE_NAMESPACE::Node* n = elem_->firstChild();

@@ -42,7 +42,7 @@
 class EnumFetcher {
 public:
     /*! Fetch a list of enumeration values identified by \a tag
-        as a vector of strings. Return FALSE if fetch operation
+        as a vector of strings. Return false if fetch operation
         fails.
      */
     virtual bool fetchEnum(const COMMON_NS::String& tag,

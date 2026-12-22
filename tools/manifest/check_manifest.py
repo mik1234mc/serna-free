@@ -32,9 +32,9 @@
 import os, sys, shutil
 
 if len(sys.argv) < 3:
-    print >> sys.stderr, "Usage: %s <package_dir> <manifest_file>" % sys.argv[0]
-    print >> sys.stderr, "checks that <package_dir> does not contain files not specified in <manifest>"
-    print >> sys.stderr, "<manifest> contains a list of absolute file paths separated by line-breaks"
+    print("Usage: %s <package_dir> <manifest_file>" % sys.argv[0], file=sys.stderr)
+    print("checks that <package_dir> does not contain files not specified in <manifest>", file=sys.stderr)
+    print("<manifest> contains a list of absolute file paths separated by line-breaks", file=sys.stderr)
     sys.exit(-1)
 
 pkgdir, manifest = sys.argv[1:3]
@@ -45,7 +45,7 @@ dstfiles, dstdirs = {}, {}
 for x in open(manifest, "rb").readlines():
     normpath = os.path.normpath(x).strip()
     if not os.path.exists(normpath):
-        print >> sys.stderr, "'%s' is in '%s' but doesn't exist" % (normpath, manifest)
+        print("'%s' is in '%s' but doesn't exist" % (normpath, manifest), file=sys.stderr)
         error = True
         continue
     if os.path.isfile(normpath):
@@ -55,7 +55,7 @@ for x in open(manifest, "rb").readlines():
 
 dstdirs[pkgdir] = 1
 
-for dd in dstdirs.keys():
+for dd in list(dstdirs.keys()):
     parent = dd
     while True:
         parent = os.path.dirname(parent)
@@ -69,13 +69,13 @@ for top, dirs, names in os.walk(pkgdir):
         dstfile = os.path.join(top, name)
         if dstfile in dstfiles:
             continue
-        print "%s is not in %s, removing" % (dstfile, manifest)
+        print("%s is not in %s, removing" % (dstfile, manifest))
         os.unlink(dstfile)
     for d in [ x for x in dirs if '.' != x and '..' != x ]:
         dstdir = os.path.join(top, d)
         if dstdir in dstdirs:
             continue
-        print "%s is not in %s, removing" % (dstdir, manifest)
+        print("%s is not in %s, removing" % (dstdir, manifest))
         shutil.rmtree(dstdir, True)
 
 if error:

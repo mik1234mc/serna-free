@@ -33,6 +33,9 @@
 #include "common/PathName.h"
 #include "utils/Config.h"
 #include <QTextCodec>
+#ifndef _WIN32
+# include <dlfcn.h>
+#endif
 #include <QDir>
 #include <map>
 #include <iostream>
@@ -70,9 +73,28 @@ bool HunspellLibrary::getDictList(SpellChecker::Strings& si) const
 static String find_system_hspell()
 {
 #ifndef _WIN32
-    return String("libhunspell-1.3.so.0");
+    // sonames of hunspell shipped by Linux distributions (Debian 11: 1.7)
+    static const char* const sonames[] = {
+        "libhunspell-1.7.so.0", "libhunspell-1.6.so.0", "libhunspell-1.5.so.0",
+        "libhunspell-1.4.so.0", "libhunspell-1.3.so.0", "libhunspell.so", 0
+    };
+    for (int i = 0; sonames[i]; ++i) {
+        if (void* h = dlopen(sonames[i], RTLD_LAZY | RTLD_LOCAL)) {
+            dlclose(h);
+            return String(sonames[i]);
+        }
+    }
 #endif
     return String();
+}
+
+static bool is_soname(const String& lib)
+{
+#ifndef _WIN32
+    return !lib.isEmpty() && !lib.contains('/');
+#else
+    return false;
+#endif
 }
 
 bool HunspellLibrary::setConfig()
@@ -87,7 +109,8 @@ bool HunspellLibrary::setConfig()
         hspell_props->makeDescendant(HSPELL_USE_SYSLIB, "1", true);
     if (hspell_dll.isEmpty() || !PathName::exists(hspell_dll))
         hspell_dll = find_system_hspell();
-    if (hspell_dll.isEmpty() || !PathName::exists(hspell_dll)) {
+    if (hspell_dll.isEmpty() ||
+        (!is_soname(hspell_dll) && !PathName::exists(hspell_dll))) {
         setLibError(String(
             tr("Can't find hunspell shared library: ")) + hspell_dll);
         return false;

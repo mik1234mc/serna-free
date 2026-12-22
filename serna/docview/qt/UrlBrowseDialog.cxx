@@ -121,7 +121,7 @@ UrlBrowseDialog::UrlBrowseDialog(PropertyNode* prop, QWidget* parent)
             SIGNAL(activated()), this, SLOT(on_helpButton__clicked()));
     upToolButton_->setIcon(Sui::icon_provider().
         getIconSet(NOTR("assistant_up")));
-    setCaption(prop->getSafeProperty(CAPTION)->getString());
+    setWindowTitle(prop->getSafeProperty(CAPTION)->getString());
 
     if (isSaveUrl_)
         okButton_->setText(tr("&Save"));
@@ -130,9 +130,9 @@ UrlBrowseDialog::UrlBrowseDialog(PropertyNode* prop, QWidget* parent)
 
     if (prop_->getProperty("choose-encoding")) {
         for (int enc = ENC::FIRST_ENCODING; enc < ENC::XML; ++enc)
-            encodingComboBox_->insertItem
+            encodingComboBox_->addItem
                 (ENC::encodingName(ENC::Encoding(enc)).qstring());
-        encodingComboBox_->setCurrentText
+        encodingComboBox_->setEditText
             (prop->getSafeProperty(DocSrcInfo::ENCODING)->getString());
     }
     else {
@@ -145,10 +145,10 @@ UrlBrowseDialog::UrlBrowseDialog(PropertyNode* prop, QWidget* parent)
         for (PropertyNode* url = url_list->firstChild(); url;
              url = url->nextSibling()) {
             if (url->name() == URL)
-                urlComboBox_->insertItem(url->getString());
+                urlComboBox_->addItem(url->getString());
         }
     }
-    urlComboBox_->setCurrentItem(0);
+    urlComboBox_->setCurrentIndex(0);
     //fileListView_->setColumnAlignment(1, Qt::AlignRight);
     fileListView_->setSortingEnabled(false);
     listFiles(true);
@@ -265,7 +265,7 @@ void UrlBrowseDialog::on_upToolButton__clicked()
     Dav::OpStatus status = Dav::DavManager::instance().
         getResourceInfo(upper_url, prop.pointer());
     if (Dav::DAV_RESULT_OK == status) {
-        urlComboBox_->setCurrentText(upper_url.operator String());
+        urlComboBox_->setEditText(upper_url.operator String());
         listFiles();
     }
 }
@@ -283,7 +283,7 @@ void UrlBrowseDialog::acceptUrl(const String& url)
         recent_urls->appendChild(new PropertyNode(URL, last_url->getString()));
     const int max_url = urlComboBox_->count();
     for (int c = 0; c < max_url; c++) {
-        String url = urlComboBox_->text(c);
+        String url = urlComboBox_->itemText(c);
         if (!url.isEmpty())
             recent_urls->appendChild(new PropertyNode(URL, url));
     }
@@ -341,7 +341,7 @@ void UrlBrowseDialog::selectRelativeUrl(const String& relativeUrl)
         return;
     }
     if (url_prop->getProperty(IS_COLLECTION)) {
-        urlComboBox_->setCurrentText(
+        urlComboBox_->setEditText(
             url_prop->getSafeProperty("absolute-url")->getString());
         listFiles();
     }
@@ -466,11 +466,9 @@ bool ShowFileDialog::doExecute(SernaDoc* doc, EventData* result)
 
     QString url;
     if (ed_->getProperty(SAVE_URL))
-        url = QFileDialog::getSaveFileName(base_url, filter, parent,
-                                           caption, caption);
+        url = QFileDialog::getSaveFileName(parent, caption, base_url, filter);
     else
-        url = QFileDialog::getOpenFileName(base_url, filter, parent,
-                                           caption, caption);
+        url = QFileDialog::getOpenFileName(parent, caption, base_url, filter);
 
     static_cast<PropertyTreeEventData*>(result)->root()->
         makeDescendant(URL, url, true);

@@ -47,7 +47,7 @@ extern "C" {
 // API's Specific to Purify //
 //////////////////////////////
 
-// TRUE when Purify is running.
+// true when Purify is running.
 int __cdecl PurifyIsRunning(void)                       ;
 //
 // Print a string to the viewer.
@@ -117,7 +117,7 @@ void   __cdecl   PurifyMapPool(int id, void(*fn)());
 // API's Specific to Quantify //
 ////////////////////////////////
 
-// TRUE when Quantify is running.
+// true when Quantify is running.
 int __cdecl QuantifyIsRunning(void)                     ;
 
 //
@@ -142,7 +142,7 @@ int __cdecl QuantifySetThreadName(char *)               ;
 // API's Specific to Coverage //
 ////////////////////////////////
 
-// TRUE when Coverage is running.
+// true when Coverage is running.
 int __cdecl CoverageIsRunning(void)                     ;
 //
 // Functions for controlling collection

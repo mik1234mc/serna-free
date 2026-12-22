@@ -14,7 +14,7 @@ INCLUDEPATH = \
               $(srcdir)/..; \
               $(DOCBUILDDIR); \
 
-USE          = QtCore QtGui QtAssistantClient
+USE          = QtCore QtGui
 LIBS        += $(CLIB_LIB)/common
 
 SOURCES     += $$srcdir/impl/get_tag.cxx
@@ -30,7 +30,7 @@ XSLTPROC_CMD = $(THIRD_DIR)/bin/xsltproc
 win32:XSLTPROC_CMD = $(THIRD_DIR)/bin/xsltproc.cmd
 DOXYGEN = $(THIRD_DIR)/bin/doxygen
 
-DITA2HTML       = $(THIRD_DIR)/bin/dita2html
+DITA2HTML       = $(THIRD_DIR)/bin/python $$srcdir/dita2html.py
 DOCBOOK2HTML    = $(THIRD_DIR)/bin/docbook2html
 
 DB2DITA_DIR         = $(top_srcdir)/serna/docutils/migration
@@ -47,10 +47,10 @@ BOOSTBOOK_DIR       = $(top_srcdir)/tools/boostbook
 XML_CATALOG_FILES   = \
                     $(top_srcdir)/serna/dist/plugins/docbook/dbk42/dtd/catalog.xml \
                     $(top_srcdir)/serna/dist/plugins/docbook/dbk45/dtd/catalog.xml \
-                    $(THIRD_DIR)/dita-ot/dita-dir-catalog.xml
+                    $$srcdir/dita-catalog.xml
 TAG_CHK_SCRIPT      = $(srcdir)/check_tags.py
 
 NOTPARALLEL = 1
 
 QHG = $(THIRD_DIR)/bin/qhelpgenerator
-QCG = $(THIRD_DIR)/bin/qcollectiongenerator
+QCG = $(THIRD_DIR)/bin/qhelpgenerator

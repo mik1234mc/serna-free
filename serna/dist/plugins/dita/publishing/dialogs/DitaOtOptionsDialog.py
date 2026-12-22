@@ -29,9 +29,9 @@
 ## 
 import os, sys
 
-from ui             import build_ui_widgets
-from PyQt4.QtCore   import Qt, QFileInfo
-from PyQt4.QtGui    import QApplication, QMessageBox, QFileDialog
+from .ui             import build_ui_widgets
+from PyQt5.QtCore   import Qt, QFileInfo
+from PyQt5.QtWidgets import QApplication, QMessageBox, QFileDialog
 
 Ui_OptionsDialog, DialogBase = build_ui_widgets("DitaOtOptionsDialog")
 
@@ -56,13 +56,13 @@ class DitaOtOptionsDialog(Ui_OptionsDialog, DialogBase):
     def getProperty(self, name):
         prop = self._propMap.get(name, None)
         if prop:
-            return unicode(prop['edit'].text())
+            return str(prop['edit'].text())
         return None
 
     def setLabel(self, name, labelText):
         prop = self._propMap.get(name, None)
         if prop:
-            prop['view'].setText(unicode(labelText))
+            prop['view'].setText(str(labelText))
 
     def on_applyButton__clicked(self, released=True):
         if not released:
@@ -76,7 +76,7 @@ class DitaOtOptionsDialog(Ui_OptionsDialog, DialogBase):
 
     def _onBrowseForClicked(self, lineEdit, title, filterString):
         text = QFileDialog.getOpenFileName(self, title,
-                                           lineEdit.text(), filterString)
+                                           lineEdit.text(), filterString)[0]
 
         if text:
             lineEdit.setText(text)

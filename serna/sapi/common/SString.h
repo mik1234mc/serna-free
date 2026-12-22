@@ -99,12 +99,12 @@ public:
     reference       operator[](size_type pos) { return at(pos); }
     const_reference operator[](size_type pos) const { return at(pos); }
 
-    /// Returns TRUE if the string is empty (has zero length)
+    /// Returns true if the string is empty (has zero length)
     bool            isEmpty() const;
-    /// Returns TRUE if the string is empty (has zero length)
+    /// Returns true if the string is empty (has zero length)
     bool            empty() const { return isEmpty(); }
 
-    /// Returns TRUE if the string is null. Note that null string
+    /// Returns true if the string is null. Note that null string
     /// is not the same as empty string (when S = "", S is empty, not null)
     bool            isNull() const;
 
@@ -458,7 +458,7 @@ public:
         the end.
     
         Whitespace means any character for which Char::isSpace() returns
-        TRUE. This includes Unicode characters with decimal values 9
+        true. This includes Unicode characters with decimal values 9
         (TAB), 10 (LF), 11 (VT), 12 (FF), 13 (CR) and 32 (Space), and may
         also include other Unicode characters.
     
@@ -472,7 +472,7 @@ public:
         replaced with a single space.
     
         Whitespace means any character for which Char::isSpace() returns
-        TRUE. This includes Unicode characters with decimal values 9
+        true. This includes Unicode characters with decimal values 9
         (TAB), 10 (LF), 11 (VT), 12 (FF), 13 (CR), and 32 (Space).
     
         See also: stripWhiteSpace()

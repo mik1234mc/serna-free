@@ -6,10 +6,8 @@ SUBDIRS +=  \
             python \
             jdk \
             docbook \
-            dita-ot \
             jade \
             antlr \
-            hunspell \
             aspell \
             iconv \
             libxml:iconv;python \
@@ -19,7 +17,7 @@ SUBDIRS +=  \
 	    qtsingleapplication:qt \
             qscintilla:qt \
             sip:python;qt \
-            pyqt:sip;iconv \
+            pyqt:sip;python \
             doxygen
 
 darwin:SUBDIRS -= jdk

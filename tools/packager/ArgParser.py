@@ -69,7 +69,7 @@ class Parser:
         """
         try:
             opts, args = getopt.getopt(self.list, self.flags)
-        except getopt.GetoptError, x:
+        except getopt.GetoptError as x:
             return self.do_wrongOption(x.opt)
             
         length = len(args)

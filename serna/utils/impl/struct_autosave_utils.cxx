@@ -318,14 +318,14 @@ static bool save_entity_map(EntityUriMap& uriMap,
                             Grove* grove)
 {
     QDir dir(make_save_dir(grove->topSysid()));
-    DDBG << "save_entity_map to '" << dir.absPath() << '\'' << std::endl;
+    DDBG << "save_entity_map to '" << dir.absolutePath() << '\'' << std::endl;
     if (!dir.exists())
         return false;
     DDBG << "save_entity_map: entity map abspath = "
-         << dir.filePath("entity.map").latin1() << std::endl;
-    std::ofstream ofs(dir.filePath(NOTR("entity.map")).latin1());
+         << dir.filePath("entity.map").toLatin1().constData() << std::endl;
+    std::ofstream ofs(dir.filePath(NOTR("entity.map")).toLatin1().constData());
 
-    ustring baseDir(from_string<ustring>(dir.absPath()));
+    ustring baseDir(from_string<ustring>(dir.absolutePath()));
     EntityUriMap::iterator it(uriMap.begin());
     for (unsigned int idx = 0; uriMap.end() != it; ++it, ++idx) {
         EntityReferenceStart* ers = it->ers_;
@@ -439,9 +439,9 @@ static bool is_dot2(const QString& path)
 
 static bool recursive_remove(QDir& dir)
 {
-    DDBG << "recursive_remove for " << dir.absPath() << std::endl;
+    DDBG << "recursive_remove for " << dir.absolutePath() << std::endl;
     bool res = true;
-    dir.setFilter(QDir::All | QDir::Hidden | QDir::System);
+    dir.setFilter(QDir::AllEntries | QDir::Hidden | QDir::System);
     QFileInfoList fiList(dir.entryInfoList());
     QFileInfoList::iterator it = fiList.begin();
     for (; fiList.end() != it; ++it) {
@@ -450,13 +450,13 @@ static bool recursive_remove(QDir& dir)
         if (is_dot2(fileName))
             continue;
         if (!fi->isSymLink() && fi->isDir()) {
-            QDir subdir(fi->absFilePath());
+            QDir subdir(fi->absoluteFilePath());
             res = res && recursive_remove(subdir);
         }
         else
             res = res && dir.remove(fileName);
     }
-    return dir.rmdir(dir.absPath());
+    return dir.rmdir(dir.absolutePath());
 }
 
 UTILS_EXPIMP bool clean_auto_save(const String& topSysid)

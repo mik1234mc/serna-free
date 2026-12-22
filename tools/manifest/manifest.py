@@ -81,7 +81,7 @@ class Items:
                 continue
             if "include:" == sl[:8]:
                 include_file = self.resolve_variable(sl[8:])
-                print >> sys.stderr, "Including file '%s'" % include_file
+                print("Including file '%s'" % include_file, file=sys.stderr)
                 
                 if not is_absolute(include_file):
                     basedir = os.path.dirname(infile)
@@ -133,7 +133,7 @@ class Items:
         self.vardict_[name.strip()] = value.strip()
 
     def add_sections(self, sections):
-        self.sections_.extend(map(string.strip, sections.split(',')))
+        self.sections_.extend(list(map(str.strip, sections.split(','))))
 
     def reset(self, line):
         fields = line.split(':', 2)[0:3]
@@ -148,7 +148,7 @@ class Items:
             self.dict_ = self.data_
 
     def process(self, line):
-        if (0 == len(self.dstdirs_.keys())):
+        if (0 == len(list(self.dstdirs_.keys()))):
             return
         s = line.split(' ', 1)[0:2]
         dst = s[0]
@@ -161,7 +161,7 @@ class Items:
                 symlink = True
         else:
             src = dst
-        dst, src = [ self.resolve_variable(x) for x in dst, src ]
+        dst, src = [ self.resolve_variable(x) for x in (dst, src) ]
         item = {'srcdir': self.srcdir_,
                 'src': src,
                 'dstdir': self.dstdir_,
@@ -175,7 +175,7 @@ class Items:
 
     def get_programs(self): return self.prog_
 
-    def get_destdirs(self): return self.dstdirs_.keys()
+    def get_destdirs(self): return list(self.dstdirs_.keys())
 
     def get_by_destdirs(self): return self.dstdirs_
 

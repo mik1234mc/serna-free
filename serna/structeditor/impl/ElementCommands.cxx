@@ -60,7 +60,7 @@ using namespace GroveEditor;
 CommandPtr make_split_command(const GrovePos& pos, StructEditor* se)
 {
     if (pos.isNull())
-        return false;
+        return 0;
     int sect_levels[Node::MAX_SECTION_ID];
     memset(sect_levels, 0, sizeof(sect_levels));
     const Node* node = (pos.type() == GrovePos::TEXT_POS)

@@ -1,8 +1,6 @@
 #
+# qtpropertybrowser: sources are vendored in src/ (no download needed)
+#
 
 TEMPLATE = 3rd
-
-options = package=qtpropertybrowser buildtype=configure
-
-VERSION = 2.5
-SUBDIRS = $$VERSION
+options = package=qtpropertybrowser,buildtype=make

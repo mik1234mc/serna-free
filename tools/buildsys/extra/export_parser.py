@@ -35,22 +35,22 @@ classdecl_re = re.compile(r'^class\s+(?P<classname>\w+)\s*:\s*public', re.M)
 
 try:
     if len(sys.argv) < 3:
-	print >> sys.stderr, "usage:", sys.argv[0], "<export directive> <header file>"
-	sys.exit(2)
-	
+        print("usage:", sys.argv[0], "<export directive> <header file>", file=sys.stderr)
+        sys.exit(2)
+        
     export, file = sys.argv[1:3]
     fcontent = open(file, "rb").read()
     
     fcontent, nsubs = classdecl_re.subn("class " + export + " \g<classname> : public", fcontent)
     if nsubs > 0:
-	newfile, bakfile = file + '.new', file + '.bak'
-	open(newfile, "wb").write(fcontent)
-	os.rename(file, bakfile)
-	os.rename(newfile, file)
-	os.unlink(bakfile)
+        newfile, bakfile = file + '.new', file + '.bak'
+        open(newfile, "wb").write(fcontent)
+        os.rename(file, bakfile)
+        os.rename(newfile, file)
+        os.unlink(bakfile)
 
 except SystemExit:
     pass
-except Exception, e:
-    print >> sys.stderr, str(e), "at line", sys.exc_traceback.tb_lineno
+except Exception as e:
+    print(str(e), "at line", sys.exc_traceback.tb_lineno, file=sys.stderr)
     sys.exit(1)

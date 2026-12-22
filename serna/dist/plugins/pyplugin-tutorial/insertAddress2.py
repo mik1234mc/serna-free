@@ -92,10 +92,10 @@ class InsertAddress(DocumentPlugin):
                 # We get the text value of the node by evaluating its
                 # XPath string value. Note, that the next expression
                 # is evaluated with the current node as context node.
-                line_edit = getattr(dialog, unicode(i.nodeName()) + "LineEdit")
+                line_edit = getattr(dialog, str(i.nodeName()) + "LineEdit")
                 if line_edit:
                     text = XpathExpr("string()").eval(i).getString()
-                    line_edit.setText(unicode(text))
+                    line_edit.setText(str(text))
         
     def acceptAddress(self, dialog):
         """Execute event that inserts the values from dialog
@@ -117,7 +117,7 @@ class InsertAddress(DocumentPlugin):
         fragment.appendChild(address_element)
 
         for i in address:
-            text = unicode(getattr(dialog, i + "LineEdit").text())
+            text = str(getattr(dialog, i + "LineEdit").text())
             address_child = GroveElement(i)
             if len(text):
                 address_child.appendChild(GroveText(text))

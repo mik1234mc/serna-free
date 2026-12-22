@@ -116,7 +116,7 @@ InsertIntEntityDialogImpl::InsertIntEntityDialogImpl(StructEditor* se,
     symbolItem_->setIcon(0, sym_subset);
 
     const EntityDeclSet* eds = get_current_grove(se)->entityDecls();
-    setCaption(caption() + " (" + get_docname(se).qstring() + ")");
+    setWindowTitle(windowTitle() + " (" + get_docname(se).qstring() + ")");
 
     EntityDeclSet::iterator iter;
     const EntityReferenceStart* ers = gpos.getErs();

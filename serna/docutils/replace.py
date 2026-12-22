@@ -16,18 +16,18 @@ for o, a in opts:
         strip = True
 
 if args and pattern and replFile and os.path.isfile(replFile):
-    subst = open(replFile, "r").read()
+    subst = open(replFile, "r", encoding="utf-8").read()
     if strip:
         subst = subst.strip()
     fpath = args[0]
     if os.path.isfile(fpath):
-        fString = open(fpath, "r").read()
+        fString = open(fpath, "r", encoding="utf-8").read()
         fString = fString.replace(pattern, subst)
         if outFile:
-            open(outFile, "w+").write(fString)
+            open(outFile, "w+", encoding="utf-8").write(fString)
         else:
             h, tmpFile = tempfile.mkstemp('', 'tmp', os.path.dirname(fpath))
-            os.write(h, fString)
+            os.write(h, fString.encode("utf-8"))
             os.close(h)
             os.rename(fpath, fpath + '.tmp')
             os.rename(tmpFile, fpath)

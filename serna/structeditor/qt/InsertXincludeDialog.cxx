@@ -196,7 +196,7 @@ void InsertXincludeDialogImpl::on_okButton__clicked()
 {
     if (isNew_ && !isValidFilename())
         return;
-    if (idComboBox_->currentItem() > 0)
+    if (idComboBox_->currentIndex() > 0)
         selectedId_ = idComboBox_->currentText();
     else
         selectedId_ = String();
@@ -263,13 +263,13 @@ bool InsertXincludeDialogImpl::isValidFilename()
 
         if (!isText_) {
             idComboBox_->clear();
-            idComboBox_->insertItem(tr("<Insert Whole Document>"));
+            idComboBox_->addItem(tr("<Insert Whole Document>"));
             PropertyTree id_list;
             if (grove_->idManager())
                 grove_->idManager()->getIdList(id_list.root());
             for (const PropertyNode* id = id_list.root()->firstChild(); id; 
                  id = id->nextSibling())
-                idComboBox_->insertItem(id->name());
+                idComboBox_->addItem(id->name());
         }
     }
     validFilename_ = url();
@@ -286,7 +286,7 @@ bool InsertXincludeDialog::doExecute(StructEditor* se, EventData* ed)
         static_cast<const PropertyTreeEventData*>(ed)->root();
     InsertXincludeDialogImpl dialog(se, props->getProperty("is-text"),
                                     props->getProperty("is-new"));
-    dialog.setCaption(props->getSafeProperty("caption")->getString());
+    dialog.setWindowTitle(props->getSafeProperty("caption")->getString());
     if (dialog.exec() != QDialog::Accepted)
         return false;
 

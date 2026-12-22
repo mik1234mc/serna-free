@@ -88,8 +88,8 @@ public:
     else {
         GroveNode n = sipCpp->firstChild();
         for (unsigned int i = 0; n; ++i, n = n.nextSibling()) {
-            PyObject* t = sipBuildResult(0, "M", 
-                new GroveNode(n.getRep()), sipClass_GroveNode);
+            PyObject* t = sipBuildResult(0, "N", 
+                new GroveNode(n.getRep()), sipType_GroveNode, NULL);
             if (0 == t || PyList_SetItem(sipRes, i, t) < 0) {
                 Py_XDECREF(t);
                 Py_DECREF(sipRes);

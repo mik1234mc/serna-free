@@ -28,18 +28,18 @@
 ## WARRANTY OF DESIGN, MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
 ## 
 
-from PyQt4.QtGui            import QApplication, QMessageBox, QMainWindow, \
+from PyQt5.QtWidgets        import QApplication, QMessageBox, QMainWindow, \
                                    QFileDialog
-from PyQt4.QtCore           import QFileInfo, QUrl, Qt
-from dialogs.PublishDialog  import PublishDialog
-from PublishersFactory      import *
-from Transformer            import *
-from utils import dump_ptree, set_java_home
+from PyQt5.QtCore           import QFileInfo, QUrl, Qt
+from .dialogs.PublishDialog  import PublishDialog
+from .PublishersFactory      import *
+from .Transformer            import *
+from .utils import dump_ptree, set_java_home
 
 try:
     from SernaApi import *
 except:
-    from XSernaApi.DocumentPlugin import *
+    from .XSernaApi.DocumentPlugin import *
 
 import os
 
@@ -68,11 +68,11 @@ class PublishingPlugin(DocumentPlugin):
         DocumentPlugin.__init__(self, sernaDoc, properties)
         self.buildPluginExecutors(True)
         pp = self.pluginProperties()
-        self._pluginDir = unicode(pp.getProperty("resolved-path").getString())
+        self._pluginDir = str(pp.getProperty("resolved-path").getString())
         self._dialog = None
         config_root = SernaConfig.root()
         java_home = config_root.getProperty("vars/java_home").getString()
-        set_java_home(unicode(java_home))
+        set_java_home(str(java_home))
 
     def __str__(self):
         return PLUGIN_ID
@@ -106,7 +106,7 @@ class PublishingPlugin(DocumentPlugin):
                     return
 
         catMgr = structEditor.catalogManager()
-        catalogFiles = unicode(catMgr.getCatalogsList())
+        catalogFiles = str(catMgr.getCatalogsList())
 
         if os.pathsep in catalogFiles:
             cats = []

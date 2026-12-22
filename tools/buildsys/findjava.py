@@ -27,7 +27,7 @@
 ## This file is provided AS IS with NO WARRANTY OF ANY KIND, INCLUDING THE
 ## WARRANTY OF DESIGN, MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
 ## 
-import sys, getopt, _winreg
+import sys, getopt, winreg
 
 opts, args = getopt.getopt(sys.argv[1:], "d")
 
@@ -42,13 +42,13 @@ if preferJDK:
 else:
     keyName = r"SOFTWARE\JavaSoft\Java Runtime Environment"
 
-javaKey = _winreg.OpenKey(_winreg.HKEY_LOCAL_MACHINE, keyName)
+javaKey = winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, keyName)
 
-curVer = _winreg.QueryValueEx(javaKey, "CurrentVersion")
-versionKey = _winreg.OpenKey(javaKey, curVer[0])
-_winreg.CloseKey(javaKey)
+curVer = winreg.QueryValueEx(javaKey, "CurrentVersion")
+versionKey = winreg.OpenKey(javaKey, curVer[0])
+winreg.CloseKey(javaKey)
 
-curVer = _winreg.QueryValueEx(versionKey, "JavaHome")
-_winreg.CloseKey(versionKey)
+curVer = winreg.QueryValueEx(versionKey, "JavaHome")
+winreg.CloseKey(versionKey)
 
-print curVer[0]
+print((curVer[0]))

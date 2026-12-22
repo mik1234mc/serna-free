@@ -1,0 +1,455 @@
+# DITA DTDs, XSLT and samples shipped in the source tree (they replace
+# the DITA Open Toolkit 1.4 which used to be downloaded at build time)
+
+data:${inst_prefix}/${serna}/plugins/dita/DITA-OT1.3.1:${top_srcdir}/${apps_serna}/dist/plugins/dita/DITA-OT1.3.1
+    catalog-dita.xml
+
+data:${inst_prefix}/${serna}/plugins/dita/DITA-OT1.3.1/dtd:${top_srcdir}/${apps_serna}/dist/plugins/dita/DITA-OT1.3.1/dtd
+    bookmap.dtd
+    bookmap.mod
+    commonElements.ent
+    commonElements.mod
+    concept.dtd
+    concept.mod
+    ditabase.dtd
+    glossary.dtd
+    glossary.mod
+    highlightDomain.ent
+    highlightDomain.mod
+    indexingDomain.ent
+    indexingDomain.mod
+    map.dtd
+    map.mod
+    mapGroup.ent
+    mapGroup.mod
+    metaDecl.mod
+    programmingDomain.ent
+    programmingDomain.mod
+    reference.dtd
+    reference.mod
+    softwareDomain.ent
+    softwareDomain.mod
+    task.dtd
+    task.mod
+    tblDecl.mod
+    topic.dtd
+    topic.mod
+    topicAttr.mod
+    topicDefn.ent
+    uiDomain.ent
+    uiDomain.mod
+    utilitiesDomain.ent
+    utilitiesDomain.mod
+    xnalDomain.ent
+    xnalDomain.mod
+
+data:${inst_prefix}/${serna}/plugins/dita/DITA-OT1.3.1/dtd/dita132:${top_srcdir}/${apps_serna}/dist/plugins/dita/DITA-OT1.3.1/dtd/dita132
+    concept.dtd
+    concept.mod
+    ditabase.dtd
+    highlight-domain.ent
+    highlight-domain.mod
+    map.dtd
+    map.mod
+    mapgroup.ent
+    mapgroup.mod
+    meta_xml.mod
+    programming-domain.ent
+    programming-domain.mod
+    reference.dtd
+    reference.mod
+    software-domain.ent
+    software-domain.mod
+    task.dtd
+    task.mod
+    tbl_xml.mod
+    topic.dtd
+    topic.mod
+    topic_class.ent
+    topic_defn.ent
+    ui-domain.ent
+    ui-domain.mod
+    utilities-domain.ent
+    utilities-domain.mod
+
+data:${inst_prefix}/${serna}/plugins/dita/DITA-OT1.3.1/schema:${top_srcdir}/${apps_serna}/dist/plugins/dita/DITA-OT1.3.1/schema
+    bookmap.xsd
+    bookmapGrp.xsd
+    bookmapMod.xsd
+    commonElementGrp.xsd
+    commonElementMod.xsd
+    concept.xsd
+    conceptGrp.xsd
+    conceptMod.xsd
+    ditaarch.xsd
+    ditabase.xsd
+    glossary.xsd
+    glossaryGrp.xsd
+    glossaryMod.xsd
+    highlightDomain.xsd
+    indexingDomain.xsd
+    map.xsd
+    mapGroupMod.xsd
+    mapGrp.xsd
+    mapMod.xsd
+    metaDeclGrp.xsd
+    metaDeclMod.xsd
+    programmingDomain.xsd
+    reference.xsd
+    referenceGrp.xsd
+    referenceMod.xsd
+    softwareDomain.xsd
+    task.xsd
+    taskGrp.xsd
+    taskMod.xsd
+    tblDeclGrp.xsd
+    tblDeclMod.xsd
+    topic.xsd
+    topicGrp.xsd
+    topicMod.xsd
+    uiDomain.xsd
+    utilitiesDomain.xsd
+    xml.xsd
+    xnalDomain.xsd
+
+data:${inst_prefix}/${serna}/plugins/dita/DITA-OT1.3.1/schema/dita132:${top_srcdir}/${apps_serna}/dist/plugins/dita/DITA-OT1.3.1/schema/dita132
+    concept.grp
+    concept.mod
+    concept.xsd
+    ditabase.xsd
+    highlight-domain.mod
+    map.grp
+    map.mod
+    map.xsd
+    mapgroup.mod
+    meta_xml.grp
+    meta_xml.mod
+    programming-domain.mod
+    reference.grp
+    reference.mod
+    reference.xsd
+    relnotes_schema.txt
+    software-domain.mod
+    task.grp
+    task.mod
+    task.xsd
+    tbl_xml.grp
+    tbl_xml.mod
+    topic.grp
+    topic.mod
+    topic.xsd
+    topic_domains.mod
+    ui-domain.mod
+    utilities-domain.mod
+    xml.xsd
+
+data:${inst_prefix}/${serna}/plugins/dita/DITA-OT1.2-src:${top_srcdir}/${apps_serna}/dist/plugins/dita/DITA-OT1.2-src
+    CommonPublicLicense-v10.html
+    catalog-ant.xml
+    catalog-dita.txt
+    catalog-dita.xml
+    relnotes.txt
+
+data:${inst_prefix}/${serna}/plugins/dita/DITA-OT1.2-src/dtd:${top_srcdir}/${apps_serna}/dist/plugins/dita/DITA-OT1.2-src/dtd
+    concept.dtd
+    concept.mod
+    ditabase.dtd
+    highlightDomain.ent
+    highlightDomain.mod
+    map.dtd
+    map.mod
+    mapGroup.ent
+    mapGroup.mod
+    metaDecl.mod
+    programmingDomain.ent
+    programmingDomain.mod
+    reference.dtd
+    reference.mod
+    softwareDomain.ent
+    softwareDomain.mod
+    task.dtd
+    task.mod
+    tblDecl.mod
+    topic.dtd
+    topic.mod
+    topicAttr.mod
+    topicDefn.ent
+    uiDomain.ent
+    uiDomain.mod
+    utilitiesDomain.ent
+    utilitiesDomain.mod
+
+data:${inst_prefix}/${serna}/plugins/dita/DITA-OT1.2-src/dtd/dita132:${top_srcdir}/${apps_serna}/dist/plugins/dita/DITA-OT1.2-src/dtd/dita132
+    concept.dtd
+    concept.mod
+    ditabase.dtd
+    highlight-domain.ent
+    highlight-domain.mod
+    map.dtd
+    map.mod
+    mapgroup.ent
+    mapgroup.mod
+    meta_xml.mod
+    programming-domain.ent
+    programming-domain.mod
+    reference.dtd
+    reference.mod
+    software-domain.ent
+    software-domain.mod
+    task.dtd
+    task.mod
+    tbl_xml.mod
+    topic.dtd
+    topic.mod
+    topic_class.ent
+    topic_defn.ent
+    ui-domain.ent
+    ui-domain.mod
+    utilities-domain.ent
+    utilities-domain.mod
+
+data:${inst_prefix}/${serna}/plugins/dita/DITA-OT1.2-src/resource:${top_srcdir}/${apps_serna}/dist/plugins/dita/DITA-OT1.2-src/resource
+    common.css
+    commonltr.css
+    commonrtl.css
+    delta.gif
+    deltaend.gif
+    index.html
+    messages.dtd
+    messages.xml
+    plugin.xml
+
+data:${inst_prefix}/${serna}/plugins/dita/DITA-OT1.2-src/samples:${top_srcdir}/${apps_serna}/dist/plugins/dita/DITA-OT1.2-src/samples
+    hierarchy.ditamap
+    sequence.ditamap
+
+data:${inst_prefix}/${serna}/plugins/dita/DITA-OT1.2-src/samples/concepts:${top_srcdir}/${apps_serna}/dist/plugins/dita/DITA-OT1.2-src/samples/concepts
+    garageconceptsoverview.xml
+    lawnmower.xml
+    oil.xml
+    paint.xml
+    shelving.xml
+    snowshovel.xml
+    toolbox.xml
+    tools.xml
+    waterhose.xml
+    wheelbarrow.xml
+    workbench.xml
+    wwfluid.xml
+
+data:${inst_prefix}/${serna}/plugins/dita/DITA-OT1.2-src/samples/image:${top_srcdir}/${apps_serna}/dist/plugins/dita/DITA-OT1.2-src/samples/image
+    carwash.eps
+    carwash.gif
+    carwash.jpg
+
+data:${inst_prefix}/${serna}/plugins/dita/DITA-OT1.2-src/samples/tasks:${top_srcdir}/${apps_serna}/dist/plugins/dita/DITA-OT1.2-src/samples/tasks
+    changingtheoil.xml
+    garagetaskoverview.xml
+    organizing.xml
+    shovellingsnow.xml
+    spraypainting.xml
+    takinggarbage.xml
+    washingthecar.xml
+
+data:${inst_prefix}/${serna}/plugins/dita/DITA-OT1.2-src/schema:${top_srcdir}/${apps_serna}/dist/plugins/dita/DITA-OT1.2-src/schema
+    concept.xsd
+    conceptGrp.xsd
+    conceptMod.xsd
+    ditaarch.xsd
+    ditabase.xsd
+    highlightDomain.xsd
+    map.xsd
+    mapGroupMod.xsd
+    mapGrp.xsd
+    mapMod.xsd
+    metaDeclGrp.xsd
+    metaDeclMod.xsd
+    programmingDomain.xsd
+    reference.xsd
+    referenceGrp.xsd
+    referenceMod.xsd
+    softwareDomain.xsd
+    task.xsd
+    taskGrp.xsd
+    taskMod.xsd
+    tblDeclGrp.xsd
+    tblDeclMod.xsd
+    topic.xsd
+    topicGrp.xsd
+    topicMod.xsd
+    uiDomain.xsd
+    utilitiesDomain.xsd
+    xml.xsd
+
+data:${inst_prefix}/${serna}/plugins/dita/DITA-OT1.2-src/schema/dita132:${top_srcdir}/${apps_serna}/dist/plugins/dita/DITA-OT1.2-src/schema/dita132
+    concept.grp
+    concept.mod
+    concept.xsd
+    ditabase.xsd
+    highlight-domain.mod
+    map.grp
+    map.mod
+    map.xsd
+    mapgroup.mod
+    meta_xml.grp
+    meta_xml.mod
+    programming-domain.mod
+    reference.grp
+    reference.mod
+    reference.xsd
+    relnotes_schema.txt
+    software-domain.mod
+    task.grp
+    task.mod
+    task.xsd
+    tbl_xml.grp
+    tbl_xml.mod
+    topic.grp
+    topic.mod
+    topic.xsd
+    topic_domains.mod
+    ui-domain.mod
+    utilities-domain.mod
+    xml.xsd
+
+data:${inst_prefix}/${serna}/plugins/dita/DITA-OT1.2-src/xsl:${top_srcdir}/${apps_serna}/dist/plugins/dita/DITA-OT1.2-src/xsl
+    dita2docbook.xsl
+    dita2docbook_template.xsl
+    dita2fo-shell.xsl
+    dita2fo-shell_template.xsl
+    dita2html.xsl
+    dita2rtf.xsl
+    dita2rtf_template.xsl
+    dita2troff-step1-shell.xsl
+    dita2troff-step2-shell.xsl
+    dita2xhtml.xsl
+    dita2xhtml_template.xsl
+    generalize.xsl
+    map2docbook.xsl
+    map2eclipse.xsl
+    map2hhc.xsl
+    map2hhp.xsl
+    map2htmtoc.xsl
+    map2javahelpmap.xsl
+    map2javahelpset.xsl
+    map2javahelptoc.xsl
+    map2plugin-cp.xsl
+    map2plugin.xsl
+    normalize.xsl
+    pretty.xsl
+    specialize.xsl
+    topic2fo-shell.xsl
+    topicmerge.xsl
+
+data:${inst_prefix}/${serna}/plugins/dita/DITA-OT1.2-src/xsl/common:${top_srcdir}/${apps_serna}/dist/plugins/dita/DITA-OT1.2-src/xsl/common
+    dita-utilities.xsl
+    output-message.xsl
+    strings-ar-eg.xml
+    strings-be-by.xml
+    strings-bg-bg.xml
+    strings-ca-es.xml
+    strings-cs-cz.xml
+    strings-da-dk.xml
+    strings-de-ch.xml
+    strings-de-de.xml
+    strings-el-gr.xml
+    strings-en-ca.xml
+    strings-en-gb.xml
+    strings-en-us.xml
+    strings-es-es.xml
+    strings-et-ee.xml
+    strings-fi-fi.xml
+    strings-fr-be.xml
+    strings-fr-ca.xml
+    strings-fr-ch.xml
+    strings-fr-fr.xml
+    strings-he-il.xml
+    strings-hr-hr.xml
+    strings-hu-hu.xml
+    strings-is-is.xml
+    strings-it-ch.xml
+    strings-it-it.xml
+    strings-ja-jp.xml
+    strings-ko-kr.xml
+    strings-lt-lt.xml
+    strings-lv-lv.xml
+    strings-mk-mk.xml
+    strings-nl-be.xml
+    strings-nl-nl.xml
+    strings-no-no.xml
+    strings-pl-pl.xml
+    strings-pt-br.xml
+    strings-pt-pt.xml
+    strings-ro-ro.xml
+    strings-ru-ru.xml
+    strings-sk-sk.xml
+    strings-sl-si.xml
+    strings-sr-sp.xml
+    strings-sv-se.xml
+    strings-th-th.xml
+    strings-tr-tr.xml
+    strings-uk-ua.xml
+    strings-zh-cn.xml
+    strings-zh-tw.xml
+    strings.xml
+
+data:${inst_prefix}/${serna}/plugins/dita/DITA-OT1.2-src/xsl/docbook:${top_srcdir}/${apps_serna}/dist/plugins/dita/DITA-OT1.2-src/xsl/docbook
+    highlight2db.xsl
+    programming2db.xsl
+    software2db.xsl
+    topic2db.xsl
+    ui2db.xsl
+    util.xsl
+
+data:${inst_prefix}/${serna}/plugins/dita/DITA-OT1.2-src/xsl/preprocess:${top_srcdir}/${apps_serna}/dist/plugins/dita/DITA-OT1.2-src/xsl/preprocess
+    conref.xsl
+    maplink.xsl
+    mappull.xsl
+    topicpull.xsl
+
+data:${inst_prefix}/${serna}/plugins/dita/DITA-OT1.2-src/xsl/troff:${top_srcdir}/${apps_serna}/dist/plugins/dita/DITA-OT1.2-src/xsl/troff
+    step1-hi-d.xsl
+    step1.xsl
+    step2.xsl
+
+data:${inst_prefix}/${serna}/plugins/dita/DITA-OT1.2-src/xsl/xslfo:${top_srcdir}/${apps_serna}/dist/plugins/dita/DITA-OT1.2-src/xsl/xslfo
+    dita-page-setup.xsl
+    dita2fo-calstable.xsl
+    dita2fo-elems.xsl
+    dita2fo-links.xsl
+    dita2fo-lists.xsl
+    dita2fo-parms.xsl
+    dita2fo-prolog.xsl
+    dita2fo-simpletable.xsl
+    dita2fo-stubs.xsl
+    dita2fo-subroutines.xsl
+    dita2fo-titles.xsl
+    domains2fo.xsl
+    toc2fo.xsl
+    topic2foImpl.xsl
+
+data:${inst_prefix}/${serna}/plugins/dita/DITA-OT1.2-src/xsl/xslhtml:${top_srcdir}/${apps_serna}/dist/plugins/dita/DITA-OT1.2-src/xsl/xslhtml
+    dita2htmlImpl.xsl
+    get-meta.xsl
+    hi-d.xsl
+    map2TOC.xsl
+    mapwalker.xsl
+    pr-d.xsl
+    refdisplay.xsl
+    rel-links.xsl
+    sw-d.xsl
+    syntax-braces.xsl
+    syntax-svg.xsl
+    taskdisplay.xsl
+    ui-d.xsl
+    ut-d.xsl
+
+data:${inst_prefix}/${serna}/plugins/dita/DITA-OT1.2-src/xsl/xslrtf:${top_srcdir}/${apps_serna}/dist/plugins/dita/DITA-OT1.2-src/xsl/xslrtf
+    dita2rtf-img.xsl
+    dita2rtf-parms.xsl
+    dita2rtf-table.xsl
+    dita2rtfImpl.xsl
+    hi-d.xsl
+    pr-d.xsl
+    sw-d.xsl
+    ui-d.xsl

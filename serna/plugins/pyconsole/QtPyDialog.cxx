@@ -34,10 +34,11 @@
 
 #include <QKeyEvent>
 #include <QTimer>
-#include <QtGui/QTextBrowser>
-#include <QtGui/QScrollBar>
-#include <QtGui/QDialog>
+#include <QtWidgets/QTextBrowser>
+#include <QtWidgets/QScrollBar>
+#include <QtWidgets/QDialog>
 #include <QtGui/QTextCursor>
+#include <QtGui/QTextBlock>
 
 #include "QtPyDialog.h"
 #include "QtPyDialogBase.hpp"
@@ -125,16 +126,16 @@ protected:
         if (e->type() != QEvent::KeyPress)
             return false;
         QKeyEvent* kev = static_cast<QKeyEvent*>(e);
-        if (kev->state() & (Qt::ControlButton|Qt::AltButton|
-            Qt::MetaButton|Qt::ShiftButton))
+        if (kev->modifiers() & (Qt::ControlModifier|Qt::AltModifier|
+            Qt::MetaModifier|Qt::ShiftModifier))
                 return false;
         switch (kev->key()) {
             case Qt::Key_Up:
-            case Qt::Key_Prior:
+            case Qt::Key_PageUp:
                 dialog_->goNext(true);
                 return true;
             case Qt::Key_Down:
-            case Qt::Key_Next:
+            case Qt::Key_PageDown:
                 dialog_->goNext(false);
                 return true;
             default:
@@ -202,7 +203,7 @@ void QtPyDialogImpl::executeCommand()
     need_block_ = true;
     showLine(NOTR(">>> ") + commandLineEdit_->text());
     need_block_ = true;
-    (*pfunc_)(commandLineEdit_->text().utf8().data());
+    (*pfunc_)(commandLineEdit_->text().toUtf8().data());
     commandLineEdit_->clear();
 }
 

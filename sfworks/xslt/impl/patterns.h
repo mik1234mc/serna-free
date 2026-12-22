@@ -78,7 +78,7 @@ private:
   * matched in given context to boolean true.
   * In other case it evaluates to the numeric value that means priority.
   * This number is the highest priority taken from the alternatives that
-  * are matched to TRUE.
+  * are matched to true.
   */
 class AltPatternInst : public PatternInst {
 public:

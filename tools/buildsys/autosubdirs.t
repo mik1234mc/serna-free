@@ -40,6 +40,10 @@
             my $command = "$tmake $dirs_opt srcdir=$srcsubdir";
             $command .= " PLATFORM=$pf $version_opt CONFIG=\"$config\" $tmake_args $proj_file -o $makefile";
             my $leaf = system($command);
+            my $status = $leaf >> 8;
+            tmake_error("configuring in \"$srcsubdir\" failed")
+                if ($leaf == -1 || ($leaf & 127) ||
+                    ($status != 0 && $status != 100));
             unless ($excludedirs =~ m/$dir/) {
                 push @subdirs, $dir;
                 if (100 == ($leaf >> 8)) {

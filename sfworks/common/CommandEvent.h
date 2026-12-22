@@ -65,7 +65,7 @@ namespace Common {
        {
            ...
        }
-    If event is executed successfully, it's doExecute() must return TRUE.
+    If event is executed successfully, it's doExecute() must return true.
 */
 
 class PropertyNode;

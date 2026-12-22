@@ -32,47 +32,47 @@
 # Form implementation generated from reading ui file 'SetAdpFileDialogBase.ui'
 #
 # Created: Thu May  8 15:16:11 2008
-#      by: PyQt4 UI code generator 4.3.3
+#      by: PyQt4 UI code generator 4.3.3 (ported to PyQt5)
 #
 # WARNING! All changes made in this file will be lost!
 
-from PyQt4 import QtCore, QtGui
+from PyQt5 import QtCore, QtWidgets
 
 class Ui_SetAdpFileDialogBase(object):
     def setupUi(self, SetAdpFileDialogBase):
         SetAdpFileDialogBase.setObjectName("SetAdpFileDialogBase")
         SetAdpFileDialogBase.resize(QtCore.QSize(QtCore.QRect(0,0,426,100).size()).expandedTo(SetAdpFileDialogBase.minimumSizeHint()))
 
-        self.vboxlayout = QtGui.QVBoxLayout(SetAdpFileDialogBase)
+        self.vboxlayout = QtWidgets.QVBoxLayout(SetAdpFileDialogBase)
         self.vboxlayout.setObjectName("vboxlayout")
 
-        self.hboxlayout = QtGui.QHBoxLayout()
+        self.hboxlayout = QtWidgets.QHBoxLayout()
         self.hboxlayout.setObjectName("hboxlayout")
 
-        self.filenameLabel_ = QtGui.QLabel(SetAdpFileDialogBase)
+        self.filenameLabel_ = QtWidgets.QLabel(SetAdpFileDialogBase)
         self.filenameLabel_.setObjectName("filenameLabel_")
         self.hboxlayout.addWidget(self.filenameLabel_)
 
-        self.filenameLineEdit_ = QtGui.QLineEdit(SetAdpFileDialogBase)
+        self.filenameLineEdit_ = QtWidgets.QLineEdit(SetAdpFileDialogBase)
         self.filenameLineEdit_.setObjectName("filenameLineEdit_")
         self.hboxlayout.addWidget(self.filenameLineEdit_)
 
-        self.browseButton_ = QtGui.QPushButton(SetAdpFileDialogBase)
+        self.browseButton_ = QtWidgets.QPushButton(SetAdpFileDialogBase)
         self.browseButton_.setObjectName("browseButton_")
         self.hboxlayout.addWidget(self.browseButton_)
         self.vboxlayout.addLayout(self.hboxlayout)
 
-        self.hboxlayout1 = QtGui.QHBoxLayout()
+        self.hboxlayout1 = QtWidgets.QHBoxLayout()
         self.hboxlayout1.setObjectName("hboxlayout1")
 
-        spacerItem = QtGui.QSpacerItem(201,20,QtGui.QSizePolicy.Expanding,QtGui.QSizePolicy.Minimum)
+        spacerItem = QtWidgets.QSpacerItem(201,20,QtWidgets.QSizePolicy.Expanding,QtWidgets.QSizePolicy.Minimum)
         self.hboxlayout1.addItem(spacerItem)
 
-        self.okButton_ = QtGui.QPushButton(SetAdpFileDialogBase)
+        self.okButton_ = QtWidgets.QPushButton(SetAdpFileDialogBase)
         self.okButton_.setObjectName("okButton_")
         self.hboxlayout1.addWidget(self.okButton_)
 
-        self.cancelButton_ = QtGui.QPushButton(SetAdpFileDialogBase)
+        self.cancelButton_ = QtWidgets.QPushButton(SetAdpFileDialogBase)
         self.cancelButton_.setObjectName("cancelButton_")
         self.hboxlayout1.addWidget(self.cancelButton_)
         self.vboxlayout.addLayout(self.hboxlayout1)
@@ -82,9 +82,9 @@ class Ui_SetAdpFileDialogBase(object):
         QtCore.QMetaObject.connectSlotsByName(SetAdpFileDialogBase)
 
     def retranslateUi(self, SetAdpFileDialogBase):
-        SetAdpFileDialogBase.setWindowTitle(QtGui.QApplication.translate("SetAdpFileDialogBase", "Dialog", None, QtGui.QApplication.UnicodeUTF8))
-        self.filenameLabel_.setText(QtGui.QApplication.translate("SetAdpFileDialogBase", "&Filename:", None, QtGui.QApplication.UnicodeUTF8))
-        self.browseButton_.setText(QtGui.QApplication.translate("SetAdpFileDialogBase", "&Browse...", None, QtGui.QApplication.UnicodeUTF8))
-        self.okButton_.setText(QtGui.QApplication.translate("SetAdpFileDialogBase", "&OK", None, QtGui.QApplication.UnicodeUTF8))
-        self.cancelButton_.setText(QtGui.QApplication.translate("SetAdpFileDialogBase", "&Cancel", None, QtGui.QApplication.UnicodeUTF8))
+        SetAdpFileDialogBase.setWindowTitle(QtCore.QCoreApplication.translate("SetAdpFileDialogBase", "Dialog"))
+        self.filenameLabel_.setText(QtCore.QCoreApplication.translate("SetAdpFileDialogBase", "&Filename:"))
+        self.browseButton_.setText(QtCore.QCoreApplication.translate("SetAdpFileDialogBase", "&Browse..."))
+        self.okButton_.setText(QtCore.QCoreApplication.translate("SetAdpFileDialogBase", "&OK"))
+        self.cancelButton_.setText(QtCore.QCoreApplication.translate("SetAdpFileDialogBase", "&Cancel"))
 

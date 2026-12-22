@@ -63,7 +63,7 @@ public:
     const String& type() const { return type_; }
     const String& uri() const  { return uri_; }
 
-    /// Must return TRUE of resource was modified
+    /// Must return true of resource was modified
     virtual bool isModified() const;
     void         setModified();
 

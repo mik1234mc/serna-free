@@ -28,7 +28,7 @@
 ## WARRANTY OF DESIGN, MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
 ## 
 from SernaApi import *
-from SetAdpFileDialog import SetAdpFileDialog
+from .SetAdpFileDialog import SetAdpFileDialog
 from os.path import basename
 
 
@@ -75,7 +75,7 @@ class ElementHelp(DocumentPlugin):
 
     def executeUiEvent(self, evName, cmd):
         if evName == "SetAdpFileDialogEvent":
-			self.setAdpFile()
+                        self.setAdpFile()
 
     def setAdpFile(self):
         root = self.se.sourceGrove().document() 

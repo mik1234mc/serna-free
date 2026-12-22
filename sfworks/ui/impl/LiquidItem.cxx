@@ -638,7 +638,7 @@ UI_EXPIMP void disable_widget(QWidget* widget)
         if ((*i)->isWidgetType())
             static_cast<QWidget*>(*i)->setEnabled(false);
     }
-    QObject* close_button = widget->child(NOTR("closeButton_"));
+    QObject* close_button = widget->findChild<QObject*>(NOTR("closeButton_"));
     if (close_button)
         static_cast<QWidget*>(close_button)->setEnabled(true);
 }
@@ -648,11 +648,13 @@ UI_EXPIMP void set_widget_focus_color(QWidget* widget, bool state)
     if (!widget)
         return;
     widget->setAutoFillBackground(true);
+    QPalette palette(widget->palette());
     if (state)
-        widget->setPaletteBackgroundColor(QColor(NOTR("#c5e8e7")));
+        palette.setColor(widget->backgroundRole(), QColor(NOTR("#c5e8e7")));
     else
-        widget->setPaletteBackgroundColor
-            (QApplication::palette().inactive().background());
+        palette.setColor(widget->backgroundRole(), QApplication::palette().
+                         color(QPalette::Inactive, QPalette::Window));
+    widget->setPalette(palette);
 }
 
 }

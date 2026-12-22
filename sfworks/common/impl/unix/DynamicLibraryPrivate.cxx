@@ -57,7 +57,7 @@ bool DynamicLibrary::load(const String& path, int mode)
     if (mode & FORCE_ABSPATH) {
         QFileInfo fi(p_->path);
         if (fi.isRelative())
-            p_->path = QDir::convertSeparators(fi.absFilePath());
+            p_->path = QDir::toNativeSeparators(fi.absoluteFilePath());
     }
 
     unsigned m = (mode & RESOLVE_NOW) ? RTLD_NOW : RTLD_LAZY;

@@ -199,7 +199,7 @@ void Item::propertyChanged(PropertyNode* prop)
         return;
     }
     if (0 == prop->name().find("qt:") && widget(0)) 
-        widget()->setProperty(QString(prop->name().mid(3)), 
+        widget()->setProperty(QString(prop->name().mid(3)).toLatin1().constData(), 
                               QVariant(prop->getString()));
 }
 
@@ -386,7 +386,7 @@ void Item::grabFocus() const
 {
     QWidget* w = widget(0);
     if (w) {
-        w->setActiveWindow();
+        w->activateWindow();
         w->setFocus();
     }
 }

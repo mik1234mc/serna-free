@@ -32,8 +32,8 @@
 import sys, os, re
 
 def usage():
-    print >> sys.stderr, "\nUsage:", sys.argv[0],
-    print >> sys.stderr, "<tag_list_file> <cpp_file>"
+    print("\nUsage:", sys.argv[0], end=' ', file=sys.stderr)
+    print("<tag_list_file> <cpp_file>", file=sys.stderr)
     sys.exit(1)
 
 if len(sys.argv) < 2:
@@ -49,7 +49,7 @@ def read_tags(tags_file):
 
 tags_dict = read_tags(sys.argv[1])
 
-tags = tags_dict.keys()
+tags = list(tags_dict.keys())
 tags.sort()
 result = True
 pairs = []
@@ -57,22 +57,22 @@ pairs = []
 for tag in tags:
     urls = tags_dict[tag]
     if len(urls) > 1:
-        print >> sys.stderr, "Duplicate tag found: %s maps to '%s" % (tag,
-                             "' and '".join(urls) + "'")
+        print("Duplicate tag found: %s maps to '%s" % (tag,
+                             "' and '".join(urls) + "'"), file=sys.stderr)
 #        result = False
     pairs.append('\t{ "%s", "%s" },' % (tag, urls[0]))
 
 if result:
     outfile = open(sys.argv[2], "w+")
-    print >> outfile, """
+    print("""
 #include "docutils/impl/DocTag.h"
 
 namespace doctags {
 
-const DocTag DOCTAGS[] = {"""
-    print >> outfile, "\n".join(pairs)
-    print >> outfile, '\t{ 0, 0 }\n};\n\n// %d' % len(tags)
-    print >> outfile, "const int DOCTAGS_SIZE = sizeof(DOCTAGS)/sizeof(DOCTAGS[0]) - 1;"
-    print >> outfile, "\n}"
+const DocTag DOCTAGS[] = {""", file=outfile)
+    print("\n".join(pairs), file=outfile)
+    print('\t{ 0, 0 }\n};\n\n// %d' % len(tags), file=outfile)
+    print("const int DOCTAGS_SIZE = sizeof(DOCTAGS)/sizeof(DOCTAGS[0]) - 1;", file=outfile)
+    print("\n}", file=outfile)
 else:
     sys.exit(-1)

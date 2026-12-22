@@ -24,8 +24,8 @@
       <string>XInclude XML File</string>
     </property>
     <layout class="QGridLayout" >
-      <property name="resizeMode" >
-        <enum>Minimum</enum>
+      <property name="sizeConstraint" >
+        <enum>QLayout::SetMinimumSize</enum>
       </property>
       <item row="0" column="0" >
         <widget class="QLabel" name="fileLabel_" >

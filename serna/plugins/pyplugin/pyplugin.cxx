@@ -75,6 +75,7 @@ PM_DECL(PyDict_GetItemString);  PM_DECL(PyImport_ReloadModule);
 PM_DECL(PyImport_ImportModule); PM_DECL(PyImport_AddModule);
 PM_DECL(PyModule_GetDict);      PM_DECL(PyErr_Occurred);
 PM_DECL(Py_BuildValue);         PM_DECL(PyObject_CallObject);
+PM_DECL(Py_DecodeLocale);
 
 class PythonDocInstance : public SernaApiBase {
 public:
@@ -121,6 +122,7 @@ bool PythonDocInstance::initPythonMethods()
         PM_INIT(PyImport_ImportModule); PM_INIT(PyImport_AddModule);
         PM_INIT(PyModule_GetDict);      PM_INIT(PyErr_Occurred);
         PM_INIT(Py_BuildValue);         PM_INIT(PyObject_CallObject);
+        PM_INIT(Py_DecodeLocale);
         dl_initialized = true;
     }
     return true;
@@ -220,7 +222,19 @@ static PyObject* init_pyclass(SernaApiBase* props,
 #endif // _WIN32
         SString ext_path =
             SernaConfig().root().getProperty("vars/ext_plugins").getString();
-        _Py_SetProgramName(dllpath.toUtf8(buf, sizeof(buf)));
+        //! Python 3 wants the program name as wchar_t* which must stay
+        //! valid for the lifetime of the interpreter
+        static wchar_t* program_name = 0;
+        if (!program_name)
+            program_name = (wchar_t*) _Py_DecodeLocale(
+                dllpath.toLocal8Bit(buf, sizeof(buf)), (size_t*) 0);
+        if (program_name)
+            _Py_SetProgramName(program_name);
+#if !defined(_WIN32)
+        //! modules installed with "pip install --user" (e.g. PyQt5 wheels
+        //! bundling their own Qt) must not shadow the system ones
+        ::setenv("PYTHONNOUSERSITE", "1", 1);
+#endif
         _Py_Initialize();
         _PyEval_InitThreads();
         PropertyNode cfgRoot(SernaConfig::root());
@@ -326,18 +340,17 @@ init_serna_plugin(SernaApiBase* sernaDoc,
             return 0;
         return inst.release();    // special case for preloading
     }
+    //! pclass is a borrowed reference (from PyDict_GetItemString)
     PyObject* args = (PyObject*) _Py_BuildValue("ll", sernaDoc, pluginProps);
     if (!args) {
-        Py_XDECREF(pclass);
         inst->setPyErr("Cannot build Python argument list");
         return 0;
     }
     inst->inst_ = (PyObject*) _PyObject_CallObject(pclass, args, 0);
+    Py_XDECREF(args);
     if (inst->inst_) 
         return inst.release();
     inst->setPyErr("Cannot create instance of Python class: " + className);
-    Py_XDECREF(args);
-    Py_XDECREF(pclass);
     return 0;
 }
 

@@ -246,12 +246,11 @@ QtNewDocDialog::QtNewDocDialog(SernaDoc* doc, const PropertyNode* ip,
     okButton_->setFocus();
     loadDocTemplates();
     if (isChooseTemplate_) {
-        setCaption(tr("Choose Document Template"));
+        setWindowTitle(tr("Choose Document Template"));
         browseButton_->setEnabled(false);
 
         filenameEdit_->setReadOnly(true);
-        filenameEdit_->setPaletteBackgroundColor
-            (filenameEdit_->palette().inactive().background());
+        { QPalette pal(filenameEdit_->palette()); pal.setColor(QPalette::Base, pal.color(QPalette::Inactive, QPalette::Window)); filenameEdit_->setPalette(pal); }
         selectFile();
     }
     else {
@@ -533,7 +532,7 @@ bool NativeOpenDocDialog::doExecute(SernaDoc* doc, EventData* result)
 static void set_inactive(QLineEdit* w)
 {
     w->setReadOnly(true);
-    w->setPaletteBackgroundColor(w->palette().inactive().background());
+    { QPalette pal(w->palette()); pal.setColor(QPalette::Base, pal.color(QPalette::Inactive, QPalette::Window)); w->setPalette(pal); }
 }
 
 TemplateDetails::TemplateDetails(SernaDoc* doc,
@@ -578,7 +577,7 @@ TemplateDetails::TemplateDetails(SernaDoc* doc,
         ? Encodings::LAST_ENCODING
         : Encodings::XML;
     for (int enc = Encodings::FIRST_ENCODING; enc < lastEnc; ++enc)
-        encoding_->insertItem(Encodings::encodingName(
+        encoding_->addItem(Encodings::encodingName(
                                   Encodings::Encoding(enc)).qstring());
     root()->makeDescendant(DocSrcInfo::BROWSE_DIR)->setString(browsePath_);
     update(pn);
@@ -599,7 +598,7 @@ PropertyNode* TemplateDetails::getProps()
     root()->makeDescendant(SCHEMA_PATH, schema_->text(), true);
     root()->makeDescendant(STYLE_PATH, style_->text(), true);
     root()->makeDescendant(ENCODING, Encodings::encodingName
-        (Encodings::Encoding(encoding_->currentItem())), true);
+        (Encodings::Encoding(encoding_->currentIndex())), true);
     return root();
 }
 
@@ -639,7 +638,7 @@ void TemplateDetails::update(const PropertyNode* pn)
     String enc_str =  pn->getSafeProperty(ENCODING)->getString();
     if (enc_str.isEmpty())
         enc_str = isChooseTemplate_ ? NOTR("xml") : NOTR("UTF-8");
-    encoding_->setCurrentItem(Encodings::encodingByName(enc_str));
+    encoding_->setCurrentIndex(Encodings::encodingByName(enc_str));
 }
 
 void TemplateDetails::selectSchemaUrl(const String& url)

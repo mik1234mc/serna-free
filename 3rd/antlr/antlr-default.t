@@ -3,13 +3,51 @@
     IncludeTemplate("pkg-info");
     my $third_dir = expand_path(Project("THIRD_DIR"));
     my $java = get_package_info("java", "JAVA");
-    my $antlr = "$java -classpath $third_dir/antlr antlr.Tool";
+    my $antlr_classpath = "$third_dir/antlr";
+
+    #! With syspkg, use the distribution's ANTLR 2.7.x if it is installed
+    #! (Debian: packages "antlr" and "libantlr-dev").
+    my %syspkg;
+    if ($is_unix && (Config("syspkg") || Config("syspkgonly"))) {
+        my $jar;
+        foreach ('/usr/share/java/antlr.jar', '/usr/share/java/antlr2.jar') {
+            if (-f $_) { $jar = $_; last; }
+        }
+        my $incdir = find_header('antlr/AST.hpp');
+        my ($libdir, $libname);
+        foreach my $cand ('antlr-pic', 'antlr') {
+            foreach my $ext ('a', 'so') {
+                my ($found, $fpath) = find_file_in_path("lib$cand.$ext",
+                                                        system_lib_dirs());
+                if ($found) { ($libdir, $libname) = ($fpath, $cand); last; }
+            }
+            last if $libname;
+        }
+        if ($jar && $incdir && $libname) {
+            $antlr_classpath = $jar;
+            $syspkg{'LIBS'} = $libname;
+            $syspkg{'INCLUDES'} = $incdir unless $incdir eq '/usr/include';
+            my %default_libdirs = map { $_ => 1 } system_lib_dirs();
+            $syspkg{'LFLAGS'} = "-L$libdir" unless $default_libdirs{$libdir};
+        }
+        elsif (Config("syspkgonly")) {
+            tmake_error("Can't find antlr package");
+        }
+    }
+    my $antlr = "$java -classpath $antlr_classpath antlr.Tool";
     my $antlr_script = "$third_dir/bin/antlr";
     $antlr_script .= '.bat' unless $is_unix;
     write_script($antlr_script, $antlr);
 
     my %pkg = ( NAME => 'antlr' );
     $pkg{'ANTLR'} = normpath($antlr_script);
+    $pkg{'ANTLR_CLASSPATH'} = $antlr_classpath;
+    if (%syspkg) {
+        grep { $pkg{$_} = $syspkg{$_} } (keys %syspkg);
+        write_package("$third_dir/lib/antlr.pkg", \%pkg);
+        Project("TMAKE_TEMPLATE=");
+        return;
+    }
     if ($is_unix) {
         $pkg{'INCLUDES'} = '$(THIRD_DIR)/antlr/include';
         $pkg{'LIBS'} 	 = 'antlr';

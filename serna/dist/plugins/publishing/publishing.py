@@ -28,10 +28,10 @@
 ## WARRANTY OF DESIGN, MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
 ## 
 
-from PublishingPlugin       import PublishingPlugin
+from .PublishingPlugin       import PublishingPlugin
 
 import sys
 
 if __name__ == "__main__":
-    from publish import publish
+    from .publish import publish
     publish(sys.argv)

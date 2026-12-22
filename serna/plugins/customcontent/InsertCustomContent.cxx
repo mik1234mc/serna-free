@@ -167,7 +167,7 @@ static void parse_attrs(const String& attrString, PropertyNode* prop)
     QRegExp attr_expr(String(ATTR_NAME) + '=' + String(ATTR_VAL));
     int offset = 0;
     int attr_pos = -1;
-    while (-1 < (attr_pos = attr_expr.search(attrString, offset))) {
+    while (-1 < (attr_pos = attr_expr.indexIn(attrString, offset))) {
         String value = attr_expr.cap(2);
         prop->makeDescendant(attr_expr.cap(1),
                              value.mid(1, value.length() - 2), true);
@@ -211,7 +211,7 @@ String CustomContentPlugin::substitute_file_mark(const String& str,
     String result = str;
     int offset = 0;
     int mark_pos = -1;
-    while (-1 < (mark_pos = mark_expr.search(result, offset))) {
+    while (-1 < (mark_pos = mark_expr.indexIn(result, offset))) {
         String attr_string = mark_expr.cap(1);
         PropertyNode attr_prop;
         parse_attrs(attr_string, &attr_prop);
@@ -235,7 +235,7 @@ static bool substitute_attr_mark(String& str, String& caption)
     String attr = String(ATTR_NAME) + '=' + String(ATTR_VAL);
     QRegExp mark_expr(NOTR("\\$\\(attribute((?:") + attr + NOTR(")*)\\)"));
     int offset = 0;
-    int mark_pos = mark_expr.search(str, offset);
+    int mark_pos = mark_expr.indexIn(str, offset);
     if (-1 == mark_pos)
         return false;
     String attr_string = mark_expr.cap(1);

@@ -88,7 +88,7 @@ uint QtFont::width(const RangeString& str) const
     if (!str.size())
         return 0;
     QFontMetrics fm(font_);
-    return fm.width(QConstString(str.data(), str.size()));
+    return fm.width(QString::fromRawData(str.data(), str.size()));
 #if 0
     if (str.isEmpty())
         return 0;

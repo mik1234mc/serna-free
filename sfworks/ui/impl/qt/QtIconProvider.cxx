@@ -184,7 +184,8 @@ void IconProviderImpl::registerIconsFromDir(const String& dirpath,
     if (!dir.isReadable())
         return;
     String canonical_path = dir.canonicalPath();
-    QStringList file_list = dir.entryList(name_filter,
+    QStringList file_list = dir.entryList(
+        QString::fromLatin1(name_filter).split(';'),
         QDir::Files|QDir::Readable, QDir::Name);
     QStringList::iterator it = file_list.begin(); 
     for (; it != file_list.end(); ++it) {
@@ -200,10 +201,10 @@ QPixmap IconProviderImpl::getPixmap(const String& name, PixmapClass pc) const
     if (name.isEmpty())
         return QPixmap();
     if (name.contains('/') || name.contains('\\')) {
-        QPixmap* p = QPixmapCache::find(name);
-        if (p)
-            return *p;
-        QPixmap new_pixmap(name);
+        QPixmap new_pixmap;
+        if (QPixmapCache::find(name, &new_pixmap))
+            return new_pixmap;
+        new_pixmap = QPixmap(name);
         QPixmapCache::insert(name, new_pixmap);
         return new_pixmap;
     }
@@ -220,8 +221,7 @@ QIcon IconProviderImpl::getIconSet(const String& name) const
     if (name.contains('/') || name.contains('\\')) {
         QIcon icon_set = 
             QIcon(getPixmap(name, ENABLED_PIXMAP));
-        icon_set.setPixmap(getPixmap(name, DISABLED_PIXMAP),
-            QIcon::Automatic, QIcon::Disabled);
+        icon_set.addPixmap(getPixmap(name, DISABLED_PIXMAP), QIcon::Disabled);
         return icon_set;             
     }
     IconsCache::iterator it = iconsCache_.find(name);
@@ -230,8 +230,8 @@ QIcon IconProviderImpl::getIconSet(const String& name) const
     if (it->second.icon_set.isNull()) {
         it->second.icon_set = 
             QIcon(it->second.getPixmap(ENABLED_PIXMAP));
-        it->second.icon_set.setPixmap(it->second.getPixmap(DISABLED_PIXMAP),
-            QIcon::Automatic, QIcon::Disabled);
+        it->second.icon_set.addPixmap(it->second.getPixmap(DISABLED_PIXMAP),
+            QIcon::Disabled);
     }
     return it->second.icon_set;
 }
@@ -250,13 +250,13 @@ QPixmap IconProviderImpl::readPixmap(const Common::String& url) const
     QPixmap pixmap;
     IoRequestHandle* dav_handle = 0;
     if (DavManager::instance().open(url, DAV_OPEN_READ, &dav_handle))
-        return 0;
+        return QPixmap();
     DavQIODevice dev(dav_handle);
     QDataStream qds(&dev);
     qds.setVersion(4);
     qds >> pixmap;
     if (pixmap.isNull())
-        return 0;
+        return QPixmap();
     return pixmap;
 }
 

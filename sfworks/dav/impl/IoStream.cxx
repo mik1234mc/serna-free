@@ -32,6 +32,7 @@
 // This is a copyrighted commercial software.
 // Please see COPYRIGHT file for details.
 
+#include <new>
 #include "dav/IoStream.h"
 #include "dav/Session.h"
 #include "common/RefCounted.h"
@@ -52,14 +53,10 @@ static inline String to_charent(const Char c)
 
 static void init_conv_state(QTextCodec::ConverterState* state, bool ignoreHdr)
 {
-    state->flags = QTextCodec::DefaultConversion;
-    state->remainingChars = state->invalidChars =
-        state->state_data[0] = state->state_data[1] = state->state_data[2] = 0;
-    if (state->d) 
-        qFree(state->d);
-    state->d = 0; 
-    if (ignoreHdr)
-        state->flags |= QTextCodec::IgnoreHeader;
+    // Reset the state: let Qt free its private converter data (Qt 5)
+    state->~ConverterState();
+    new (state) QTextCodec::ConverterState(ignoreHdr
+        ? QTextCodec::IgnoreHeader : QTextCodec::DefaultConversion);
 }
 
 namespace Dav {

@@ -73,8 +73,7 @@ SearchPathWidget::SearchPathWidget(PropertyNode* prop)
 static inline void browse_path(QWidget* widget, PropertyNode* property,
                                const String& caption)
 {
-    String path = QFileDialog::getExistingDirectory(
-        String(), widget, NOTR("OpenFileDialog"), caption);
+    String path = QFileDialog::getExistingDirectory(widget, caption, String());
     if (!path.isEmpty())
         property->setString(path);
 }

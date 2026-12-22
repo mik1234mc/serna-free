@@ -99,9 +99,9 @@ QtMessageList::QtMessageList(MessageTreeNode* msgRoot, Sui::Item* item,
       gotoMsg_(gotoMsgFactory)
 {
     setColumnCount(1);
-    header()->setClickable(false);
+    header()->setSectionsClickable(false);
     header()->setDefaultAlignment(Qt::AlignLeft);
-    header()->setResizeMode(QHeaderView::Stretch);
+    header()->setSectionResizeMode(QHeaderView::Stretch);
     setSortingEnabled(false);
     setRootIsDecorated(true);
     headerItem()->setText(0, tr("Message"));

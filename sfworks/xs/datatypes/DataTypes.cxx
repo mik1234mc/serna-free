@@ -4906,7 +4906,7 @@ bool IDREFType::validate(Schema* schema, const GroveLib::Node* o,
     if (!check_id(schema, o, s, result, true))
         value_to_return = false;
 
-//    QStringList list = QStringList::split(' ', result);
+//    QStringList list = result.split(' ', Qt::SkipEmptyParts);
 //    for (uint i = 0; i < list.count(); i++) {
 //        String temp = list[i];
     IsSpace<Char> wspr;

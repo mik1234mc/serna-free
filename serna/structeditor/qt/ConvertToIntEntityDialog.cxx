@@ -72,9 +72,9 @@ ConvertToIntEntityDialogImpl::ConvertToIntEntityDialogImpl(StructEditor* se,
     QString docname = QString(NOTR(" (%1)")).arg(get_docname(se));
 
     if (changeEntityName_)
-        setCaption(tr("Change Internal Entity Name") + docname);
+        setWindowTitle(tr("Change Internal Entity Name") + docname);
     else
-        setCaption(caption() + docname);
+        setWindowTitle(windowTitle() + docname);
 }
 
 void 
@@ -97,7 +97,7 @@ bool ConvertToIntEntityDialogImpl::getName(String& entityName)
 
 void ConvertToIntEntityDialogImpl::setName(const String& entityName)
 {
-    entityNameEdit_->validateAndSet(entityName, 0, 0, 0);
+    entityNameEdit_->setText(entityName);
 }
 
 void ConvertToIntEntityDialogImpl::on_buttonHelp__clicked()

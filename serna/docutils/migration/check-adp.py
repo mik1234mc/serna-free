@@ -63,12 +63,12 @@ def check_link(html, fragid):
         if fragid:
             contents = open(html, "r").read()
             if -1 == contents.find('<a name="%s">' % fragid):
-                print >> sys.stderr, "Broken link '%s#%s'" % (html, fragid),
-                print >> sys.stderr, "no '%s' fragment identifier" % fragid
+                print("Broken link '%s#%s'" % (html, fragid), end=' ', file=sys.stderr)
+                print("no '%s' fragment identifier" % fragid, file=sys.stderr)
                 return 1
     else:
-        print >> sys.stderr, "Broken link '%s%s'" % (html, '#' + fragid)
-        print >> sys.stderr, "'%s' doesn't exist" % html
+        print("Broken link '%s%s'" % (html, '#' + fragid), file=sys.stderr)
+        print("'%s' doesn't exist" % html, file=sys.stderr)
         return 1
     return 0
 
@@ -76,13 +76,13 @@ def check_links(htmldir, htmldict, add=''):
     if add:
         add += '/'
     broken_links = 0
-    for html, fragdict in htmldict.iteritems():
-        for fragid in fragdict.keys():
+    for html, fragdict in htmldict.items():
+        for fragid in list(fragdict.keys()):
             broken_links += check_link(add + htmldir + '/' + html, fragid)
     return broken_links
 
 def count_text(htmldir, htmldict, add='', xp_arg=''):
-    htmllist = [ "%s/%s" % (htmldir, x) for x in htmldict.keys() if x != 'index.html']
+    htmllist = [ "%s/%s" % (htmldir, x) for x in list(htmldict.keys()) if x != 'index.html']
     dbg = open("%s-%s.count.txt" % (htmldir, add), "w")
     if add:
         add += '/'
@@ -108,7 +108,7 @@ def count_text(htmldir, htmldict, add='', xp_arg=''):
         line = ' '.join(line.replace("\xc2\xa0", ' ').split())
         line_len = len(line.strip())
         if line_len > 0:
-            print >> dbg, line
+            print(line, file=dbg)
             txtlen += line_len
     return txtlen
 
@@ -117,7 +117,7 @@ dita_dict = get_adp_info(dita_adp)
 
 broken_links = 0
 
-for htmldir, htmldict in db_dict.iteritems():
+for htmldir, htmldict in db_dict.items():
     broken_links += check_links(htmldir, dita_dict[htmldir], 'dita')
 
 sys.exit(broken_links)
@@ -128,5 +128,5 @@ if 0:
 
     diff = 100*float(abs(dita_len - db_len))/max(dita_len, db_len)
     if diff > 1:
-        print >> sys.stderr, "Difference in '%s' is %d" % (htmldir, diff)
+        print("Difference in '%s' is %d" % (htmldir, diff), file=sys.stderr)
 

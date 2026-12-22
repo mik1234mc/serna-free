@@ -1,11 +1,9 @@
 #
+# Python 3 from the system (see python-default.t)
 #
 
 TEMPLATE = 3rd
+options  = package=Python,buildtype=configure
 
-options = package=Python
-unix:options += buildtype=configure
-win32:options += buildtype=make
-
-VERSION	= 2.6.2
+VERSION	= system
 SUBDIRS = $$VERSION

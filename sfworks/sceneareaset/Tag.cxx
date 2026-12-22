@@ -48,9 +48,11 @@ using namespace GroveLib;
 using namespace Formatter;
 
 CanvasPolygon::CanvasPolygon(const QPolygonF& points, QGraphicsScene* scene)
-    : QGraphicsPolygonItem(0, scene),
+    : QGraphicsPolygonItem(0),
       compositionMode_(QPainter::CompositionMode_SourceOver)
 {
+    if (scene)
+        scene->addItem(this);
     setPolygon(points);
 }
 
@@ -113,9 +115,11 @@ NamedDecoration::NamedDecoration(const QPolygonF& shape,
                                  double z,
                                  QGraphicsScene* scene)
     : AreaDecoration(QPointF(0, 0), shape, z, scene),
-      name_(0, scene),
+      name_(0),
       namePos_(namePos)
 {
+    if (scene)
+        scene->addItem(&name_);
     name_.setText(name);
     name_.setZValue(z + TEXT_Z_SHIFT);
 
@@ -142,8 +146,10 @@ Tag::Tag(const QPointF& pos, const QPolygonF& shape, const QPointF& namePos,
          const NsNode* elem, const ColorScheme* colorScheme,
          const FontPtr& font,  double z, QGraphicsScene* scene)
     : AreaDecoration(pos, shape, z, scene),
-      name_(0, scene)
+      name_(0)
 {
+    if (scene)
+        scene->addItem(&name_);
     String name = node_name(elem);
     String uri = (elem) ? elem->xmlNsUri() : String::null();
 

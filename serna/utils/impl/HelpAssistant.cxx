@@ -49,7 +49,7 @@
 #include "utils/appver.hpp"
 #include "utils/ElementHelp.h"
 
-#include <QDesktopServices>
+#include <QStandardPaths>
 #include <QDir>
 #include <QApplication>
 #include <QStringList>
@@ -96,7 +96,7 @@ Assistant::~Assistant()
 // cached .qch file
 static void remove_cached_collection(const QString& coll)
 {
-    QFile(QDesktopServices::storageLocation(QDesktopServices::DataLocation) +
+    QFile(QStandardPaths::writableLocation(QStandardPaths::DataLocation) +
         QDir::separator() + NOTR("com.syntext.doc") + 
         QDir::separator() + coll).remove();
 }
@@ -154,9 +154,9 @@ void Assistant::showHelpUrl()
 
 void Assistant::show(const QString& ref, const QString& baseUrl)
 {
-    DDBG << "Assistant: showing ref=" << ref.latin1()
-         << ", baseUrl: " << baseUrl.latin1() << ", helpFile: "
-         << helpCollectionFile_.latin1() << std::endl;
+    DDBG << "Assistant: showing ref=" << ref.toLatin1().constData()
+         << ", baseUrl: " << baseUrl.toLatin1().constData() << ", helpFile: "
+         << helpCollectionFile_.toLatin1().constData() << std::endl;
 
     helpUrl_ = baseUrl;
     if (!helpUrl_.endsWith('/') && !ref.startsWith('/'))

@@ -121,7 +121,7 @@ String SimpleDerivedType::getTrimmed(Schema* schema,
                                   << NOTR("trim is not valid")
                                   << DV_ORIGIN(o);
             }
-            int pos = rx.search(source.qstring());
+            int pos = rx.indexIn(source.qstring());
             if (0 > pos) {
                 schema->mstream() << XsMessages::regexError
                                   << Message::L_INFO

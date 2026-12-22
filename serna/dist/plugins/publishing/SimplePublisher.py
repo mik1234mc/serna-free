@@ -27,12 +27,12 @@
 ## This file is provided AS IS with NO WARRANTY OF ANY KIND, INCLUDING THE
 ## WARRANTY OF DESIGN, MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
 ## 
-from Publisher              import *
-from PublisherUtils         import *
-from utils                  import *
-from BuiltinTransformers    import *
-from Transformer            import *
-from PublishingPlugin       import PublishingPlugin
+from .Publisher              import *
+from .PublisherUtils         import *
+from .utils                  import *
+from .BuiltinTransformers    import *
+from .Transformer            import *
+from .PublishingPlugin       import PublishingPlugin
 
 class SimpleHtmlPublisher(XsltPublisher):
     def __init__(self, **kwargs):
@@ -132,11 +132,11 @@ class SimplePublisherCreator(PublisherCreator):
         return None
 
     def _getTags(self, dsi):
-        category = unicode(dsi.getProperty("category").getString())
-        name = unicode(dsi.getProperty("name").getString())
+        category = str(dsi.getProperty("category").getString())
+        name = str(dsi.getProperty("name").getString())
 
         tags = ['HTML (Single chunk)', 'HTML (Multiple chunks)']
-        foTransformers = self._foTags.keys()
+        foTransformers = list(self._foTags.keys())
         tags.extend(foTransformers)
 
         if self._matchDoctype:

@@ -100,7 +100,7 @@ String getNameByTable(const TablePlugin* plugin,
     if (info != dset.end())
         result = info->second->name[tplugin->currentTable()];
     if (returnOnlyOne) {
-        QStringList lst = QStringList::split(',', result);
+        QStringList lst = QString(result).split(',', Qt::SkipEmptyParts);
         if (lst.size())
             result = lst[0];
     }
@@ -140,8 +140,8 @@ String cell_name(const TablePlugin* plugin)
 String cell_header_name(const TablePlugin* plugin)
 {
     String cells = getNameByTable(plugin, NOTR("entry"), false);
-    QStringList lst = QStringList::split(',', cells);
-    return lst[lst.size()-1].stripWhiteSpace();
+    QStringList lst = QString(cells).split(',', Qt::SkipEmptyParts);
+    return lst[lst.size()-1].trimmed();
 }
 
 String colspec_name(const TablePlugin* plugin)
@@ -238,10 +238,10 @@ bool is_row(const TablePlugin* plugin, const String& name)
 bool is_cell(const TablePlugin* plugin, const Common::String& name)
 {
     String cells = getNameByTable(plugin, NOTR("entry"), false);
-    QStringList lst = QStringList::split(',', cells);
+    QStringList lst = QString(cells).split(',', Qt::SkipEmptyParts);
     bool result = false;
     for (int i = 0; i < (int)lst.size(); i++)
-        result = (name == lst[i].stripWhiteSpace()) || result;
+        result = (name == lst[i].trimmed()) || result;
     return result;
 }
 
@@ -833,7 +833,7 @@ void resizeHSpan(TablePlugin* plugin, TableBatchCommand* batch,
         String second_name = prev ? NAMEEND : NAMEST;
         Attr* second_attr = elem->attrs().getAttribute(second_name);
         if (!second_attr) {
-            count = QMAX((prev ? end :  start), 0);
+            count = qMax((prev ? end :  start), 0);
             Node* sspec = specByNum(plugin, count, tgroup);
             Attr* sname = ELEMENT_CAST(sspec)->attrs().getAttribute(COLNAME);
             if (0 == sname)

@@ -27,11 +27,11 @@
 ## This file is provided AS IS with NO WARRANTY OF ANY KIND, INCLUDING THE
 ## WARRANTY OF DESIGN, MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
 ## 
-from Transformer    import *
-from Publisher      import Publisher
-from PublisherUtils import *
-from utils          import *
-from PyQt4.QtCore   import QProcess
+from .Transformer    import *
+from .Publisher      import Publisher
+from .PublisherUtils import *
+from .utils          import *
+from PyQt5.QtCore   import QProcess
 
 import os, sys
 
@@ -166,7 +166,7 @@ class XsltTransformer(Transformer):
 
         it = None
         if isDict(self.params):
-            it = self.params.iteritems()
+            it = iter(self.params.items())
         elif isSequence(self.params):
             it = iter(self.params)
 
@@ -201,7 +201,7 @@ class XsltPublisher(Publisher):
     def _publish(self, dsi, dstUri):
 
         catalogs = dsi.getProperty("xml-catalogs")
-        self._xslt.catalogs = unicode(catalogs.getString())
+        self._xslt.catalogs = str(catalogs.getString())
         self._xslt.args = ['--xinclude']
 
         self._xslt.stylesheet = self.stylesheet
@@ -218,12 +218,12 @@ __trMap = {
     'ah' :  AHTransformerCreator
 }
 
-from PublishingPlugin import PublishingPlugin
+from .PublishingPlugin import PublishingPlugin
 
 if __name__ != '__main__':
     factory = PublishingPlugin.getTransformersFactory()
     if factory:
-        for key, creatorClass in __trMap.iteritems():
+        for key, creatorClass in __trMap.items():
             creator = creatorClass()
             if not creator.getScript():
                 continue;

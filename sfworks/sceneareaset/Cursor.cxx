@@ -309,7 +309,7 @@ ContextTip::ContextTip(const Element* elem, const Node* foHint,
     if (area)
         makeBorder(area, scene, !area->parent()->isProgression(HORIZONTAL));
     //! Setting tip position
-    QGraphicsSimpleTextItem name_text(elem->nodeName(), 0, scene);
+    QGraphicsSimpleTextItem name_text(elem->nodeName());
     name_text.setFont(font_->qfont());
     QRectF name_rect(name_text.boundingRect());
     CRange tip_range(name_rect.width() + TIP_BORD*2,
@@ -405,26 +405,30 @@ void ContextTip::makeBorder(const Area* area, QGraphicsScene* scene,
     CPoint top_left(rect.origin_);
     CRange extent(rect.extent_);
 
-    border_.top_ = new QGraphicsLineItem(0, scene);
+    border_.top_ = new QGraphicsLineItem();
+    scene->addItem(border_.top_.pointer());
     border_.top_->setLine(top_left.x_, top_left.y_,
                           top_left.x_ + extent.w_, top_left.y_);
     QPen pen(bord_color);
     border_.top_->setPen(pen);
     border_.top_->setZValue(CURSOR_TIP_RECT_Z);
 
-    border_.bottom_ = new QGraphicsLineItem(0, scene);
+    border_.bottom_ = new QGraphicsLineItem();
+    scene->addItem(border_.bottom_.pointer());
     border_.bottom_->setPen(pen);
     border_.bottom_->setLine(top_left.x_, top_left.y_ + extent.h_,
                              top_left.x_ + extent.w_, top_left.y_ + extent.h_);
     border_.bottom_->setZValue(CURSOR_TIP_RECT_Z);
 
-    border_.left_ = new QGraphicsLineItem(0, scene);
+    border_.left_ = new QGraphicsLineItem();
+    scene->addItem(border_.left_.pointer());
     border_.left_->setPen(pen);
     border_.left_->setLine(top_left.x_, top_left.y_,
                            top_left.x_, top_left.y_ + extent.h_);
     border_.left_->setZValue(CURSOR_TIP_RECT_Z);
 
-    border_.right_ = new QGraphicsLineItem(0, scene);
+    border_.right_ = new QGraphicsLineItem();
+    scene->addItem(border_.right_.pointer());
     border_.right_->setPen(pen);
     border_.right_->setLine(top_left.x_ + extent.w_, top_left.y_,
                             top_left.x_ + extent.w_,

@@ -152,7 +152,7 @@ public:
     /// Get the catalog manager
     CatalogManager  catalogManager() const;
     
-    /// Returns TRUE of given element can be inserted at the position
+    /// Returns true of given element can be inserted at the position
     /// specified by grovePos. If grovePos is not specified, current
     /// cursor position is used.
     bool    canInsertElement(const SString& elemName, 

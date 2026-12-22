@@ -32,14 +32,14 @@
 import sys, os, glob, fnmatch
 
 def usage():
-    print >> sys.stderr, "\nUsage:", sys.argv[0],
-    print >> sys.stderr, "<manifest_file> <doc_path> [<manifest_file1> <doc_path1> .. <manifest_fileN> <doc_pathN>]"
+    print("\nUsage:", sys.argv[0], end=' ', file=sys.stderr)
+    print("<manifest_file> <doc_path> [<manifest_file1> <doc_path1> .. <manifest_fileN> <doc_pathN>]", file=sys.stderr)
     sys.exit(1)
 
 def read_dir(path, pattern = '*'):
     files = [ os.path.basename(x.strip()) \
               for x in glob.glob(os.path.join(path, pattern)) ]
-    return dict(zip(files, [1] * len(files)))
+    return dict(list(zip(files, [1] * len(files))))
 
 def read_mft(mft, pattern):
     rv = {}
@@ -55,15 +55,15 @@ def check_mft(mft, gendir):
     rv = True
     mft_dict = read_mft(mft, "*.html")
     gen_dict = read_dir(gendir, "*.html")
-    for m in mft_dict.keys():
+    for m in list(mft_dict.keys()):
         if not m in gen_dict:
-            print >> sys.stderr, "Manifest file '%s:%d' contains '%s' which is not present in '%s'" \
-                                  % (mft, mft_dict[m], m, gendir)
+            print("Manifest file '%s:%d' contains '%s' which is not present in '%s'" \
+                                  % (mft, mft_dict[m], m, gendir), file=sys.stderr)
             rv = False
-    for m in gen_dict.keys():
+    for m in list(gen_dict.keys()):
         if not m in mft_dict:
-            print >> sys.stderr, "File '%s' generated in '%s' is not listed in manifest file '%s'" \
-                                 % (m, gendir, mft)
+            print("File '%s' generated in '%s' is not listed in manifest file '%s'" \
+                                 % (m, gendir, mft), file=sys.stderr)
             rv = False
     return rv
         

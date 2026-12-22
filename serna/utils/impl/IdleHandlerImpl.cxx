@@ -42,8 +42,10 @@ IdleProcessManagerImpl::IdleProcessManagerImpl()
       reprocessTimerActive_(false),
       needReprocessing_(false)
 {
-    holdoffTimer_   = new QTimer(this, NOTR("IdleHdlHoldoffTimer"));
-    reprocessTimer_ = new QTimer(this, NOTR("IdleHdlReprocessTimer"));
+    holdoffTimer_   = new QTimer(this);
+    holdoffTimer_->setObjectName(NOTR("IdleHdlHoldoffTimer"));
+    reprocessTimer_ = new QTimer(this);
+    reprocessTimer_->setObjectName(NOTR("IdleHdlReprocessTimer"));
     connect(holdoffTimer_, SIGNAL(timeout()), this, SLOT(holdoffTimerEvent()));
     connect(reprocessTimer_,
         SIGNAL(timeout()), this, SLOT(reprocessTimerEvent()));
@@ -53,11 +55,13 @@ void IdleProcessManagerImpl::holdoffTimerEvent()
 {
 #ifndef _WIN32
     if (qApp->hasPendingEvents()) {     // not a good time for processing
-        holdoffTimer_->start(1, true);
+        holdoffTimer_->setSingleShot(true);
+        holdoffTimer_->start(1);
         return;
     }
 #endif // _WIN32
-    holdoffTimer_->start(HOLDOFF_TIMEOUT, true);
+    holdoffTimer_->setSingleShot(true);
+    holdoffTimer_->start(HOLDOFF_TIMEOUT);
     if (hlist_.begin() == hlist_.end())
         return;
     IdleHandlerListIter i = hlist_.begin();
@@ -71,7 +75,8 @@ void IdleProcessManagerImpl::holdoffTimerEvent()
         ++next;
         if (i->processQuanta()) { // will need re-processing
            if (!reprocessTimerActive_) {
-               reprocessTimer_->start(1, true);
+               reprocessTimer_->setSingleShot(true);
+               reprocessTimer_->start(1);
                reprocessTimerActive_ = true;
            }
            i->needReprocessing_ = true;
@@ -98,7 +103,8 @@ void IdleProcessManagerImpl::reprocessTimerEvent()
         i = next;
     }
     if (needReprocessing_) {
-        reprocessTimer_->start(1, true);
+        reprocessTimer_->setSingleShot(true);
+        reprocessTimer_->start(1);
         reprocessTimerActive_ = true;
     }
 }
@@ -117,8 +123,9 @@ void IdleHandler::registerHandler(IdleHandler* h)
         return;
     IdleProcessManagerImpl& i = instance();
     i.hlist_.push_back(h);
+    i.holdoffTimer_->setSingleShot(true);
     if (!i.holdoffTimer_->isActive())
-        i.holdoffTimer_->start(HOLDOFF_TIMEOUT, true);
+        i.holdoffTimer_->start(HOLDOFF_TIMEOUT);
 }
 
 void IdleHandler::deregisterHandler(IdleHandler* h)
@@ -134,8 +141,9 @@ void IdleHandler::deregisterHandler(IdleHandler* h)
 void IdleHandler::resetIdleTimer()
 {
     IdleProcessManagerImpl& i = instance();
+    i.holdoffTimer_->setSingleShot(true);
     if (!i.holdoffTimer_->isActive())
-        i.holdoffTimer_->start(HOLDOFF_TIMEOUT, true);
+        i.holdoffTimer_->start(HOLDOFF_TIMEOUT);
 }
 
 /////////////////////////

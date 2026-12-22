@@ -40,12 +40,12 @@ public:
             sipParseResult(&sipIsErr, sipMethod, result, "O", &buf);
             if (buf == Py_None)
                 sipRes = -1L;
-            else if (!PyString_Check(buf)) {
+            else if (!PyBytes_Check(buf)) {
                 sipBadCatcherResult(sipMethod);
                 sipIsErr = 1;
             } else {
-                memcpy(a0, PyString_AS_STRING(buf), PyString_GET_SIZE(buf));
-                sipRes = PyString_GET_SIZE(buf);
+                memcpy(a0, PyBytes_AS_STRING(buf), PyBytes_GET_SIZE(buf));
+                sipRes = PyBytes_GET_SIZE(buf);
             }
             Py_DECREF(buf);
             Py_DECREF(result);

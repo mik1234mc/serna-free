@@ -115,9 +115,23 @@ namespace COMMON_NS {}
 #define DEFAULT_ASSIGN_OP_DECL(c) c& operator=(const c&);
 
 #define DEFAULT_COPY_CTOR_IMPL(c) c::c(const c&) {}
-#define DEFAULT_ASSIGN_OP_IMPL(c) c& c::operator=(const c&) {}
+#define DEFAULT_ASSIGN_OP_IMPL(c) c& c::operator=(const c&) { return *this; }
 
 // Null translation macro
 #define NOTR(x) x
+
+
+#ifdef __cplusplus
+namespace COMMON_NS {
+/*! Checks whether a reference refers to a null object. Taking an address
+    of a reference and comparing it with 0 is undefined behaviour which
+    modern compilers optimize away; the volatile pointer prevents that. */
+template <class T> inline bool is_null_ref(const T& ref)
+{
+    const T* volatile p = &ref;
+    return 0 == p;
+}
+} // namespace COMMON_NS
+#endif // __cplusplus
 
 #endif // COMMON_DEFS_H_

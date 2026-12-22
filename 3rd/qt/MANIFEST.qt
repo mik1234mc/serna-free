@@ -40,7 +40,6 @@ programs:${inst_prefix}/${serna}/${bindir}:${THIRD_DIR}/lib
     libQtHelp.so.4
     libQtCLucene.so.4
     libQtSql.so.4
-    libQtWebKit.so.4
     libQtCore.so            -> libQtCore.so.4
     libQtGui.so             -> libQtGui.so.4
     libQt3Support.so        -> libQt3Support.so.4
@@ -51,7 +50,6 @@ programs:${inst_prefix}/${serna}/${bindir}:${THIRD_DIR}/lib
     libQtHelp.so            -> libQtHelp.so.4
     libQtCLucene.so         -> libQtCLucene.so.4
     libQtSql.so             -> libQtSql.so.4
-    libQtWebKit.so          -> libQtWebKit.so.4
 
 [darwin]
 

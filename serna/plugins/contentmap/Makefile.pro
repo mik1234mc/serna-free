@@ -47,7 +47,7 @@ SOURCES_PATTERN = .*\.cxx$ \
                   csl/.*\.cxx$ \
                   qt/.*\.cxx$ 
 
-USE = QtGui QtCore Qt3Support QtXml QtNetwork
+USE = QtGui QtCore QtXml QtNetwork
 
 EXTRA_TEMPLATES = genlist ../plugins_common
 DESTDIR = $$top_builddir/serna/lib/contentmap

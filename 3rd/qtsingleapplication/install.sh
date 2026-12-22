@@ -1,11 +1,10 @@
 #!/bin/sh -x
 
-rm -f ${THIRD_DIR}/qtsingleapplication/include
-ln -s ${INST_SRCDIR}/src ${THIRD_DIR}/qtsingleapplication/include
+THIRD_DIR=${THIRD_DIR:-$2}
 
-cat <<EOF > ${THIRD_DIR}/lib/qtsingleapplication.pkg
+cat <<EOP > ${THIRD_DIR}/lib/qtsingleapplication.pkg
 NAME     = qtsingleapplication
-INCLUDES = ${THIRD_DIR}/qtsingleapplication/include
+INCLUDES = ${THIRD_DIR}/qtsingleapplication/src
 LFLAGS   = -L${THIRD_DIR}/lib
 LIBS     = qtsingleapplication
-EOF
+EOP

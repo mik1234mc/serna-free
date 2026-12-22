@@ -195,7 +195,16 @@
         if ($is_unix) {
             $cp = `uname -p`;
             chomp($cp);
-            if ($cp =~ m/^(i\d86|unknown|athlon)/) {
+            #! "uname -p" prints "unknown" on Debian and many other Linux
+            #! distributions, use the machine hardware name then.
+            if ($cp eq '' || $cp =~ m/^unknown/) {
+                $cp = `uname -m`;
+                chomp($cp);
+            }
+            if ($cp =~ m/^amd64$/i) {
+                $cp = "x86_64";
+            }
+            elsif ($cp =~ m/^(i\d86|unknown|athlon)/) {
                 $cp = "i386";
             }
             elsif ($cp =~ m/^power.*/i) {

@@ -63,16 +63,16 @@ public:
     /*! Returns public ID as a character string.*/
     const Common::String&   pubid(void) const;
 
-    /*! Parse public ID from a character string \a pubid. Returns FALSE on errors.*/
+    /*! Parse public ID from a character string \a pubid. Returns false on errors.*/
     bool            parse(const Common::String& pubid);
 
-    /*! (re)-parse already stored public ID. Returns FALSE on errors.*/
+    /*! (re)-parse already stored public ID. Returns false on errors.*/
     bool            parse(void);
 
     /*! Check whether this public ID is valid (was parsed successfully).*/
     bool            valid(void) const;
 
-    /*! Returns error code. Use only when parse() function returned FALSE.*/
+    /*! Returns error code. Use only when parse() function returned false.*/
     int       errcode(void) const;
 
     OwnerType       getOwnerType() const;

@@ -1,7 +1,8 @@
-%Module SernaApiCore 0
+%Module(name=SernaApiCore)
 
 %Import QtCore/QtCoremod.sip
 %Import QtGui/QtGuimod.sip
+%Import QtWidgets/QtWidgetsmod.sip
 
 typedef long long int64;
 typedef unsigned long long uint64;

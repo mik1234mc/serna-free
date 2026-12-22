@@ -81,7 +81,7 @@ public:
     QOldUrl();
     QOldUrl( const QString& url );
     QOldUrl( const QOldUrl& url );
-    QOldUrl( const QOldUrl& url, const QString& relUrl, bool checkSlash = FALSE );
+    QOldUrl( const QOldUrl& url, const QString& relUrl, bool checkSlash = false );
     virtual ~QOldUrl();
 
     QString protocol() const;
@@ -103,7 +103,7 @@ public:
     virtual void setPort( int port );
     bool hasPort() const;
 
-    QString path( bool correct = TRUE ) const;
+    QString path( bool correct = true ) const;
     virtual void setPath( const QString& path );
     bool hasPath() const;
 
@@ -136,7 +136,7 @@ public:
     static void encode( QString& url );
 
     operator QString() const;
-    virtual QString toString( bool encodedPath = FALSE, bool forcePrependProtocol = TRUE ) const;
+    virtual QString toString( bool encodedPath = false, bool forcePrependProtocol = true ) const;
 
     virtual bool cdUp();
 

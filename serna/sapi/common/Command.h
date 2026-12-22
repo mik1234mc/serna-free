@@ -56,7 +56,7 @@ public:
     /// Un-execute (undo) the command
     void            unexecute();
 
-    /// Returns TRUE if command is already executed
+    /// Returns true if command is already executed
     bool            isExecuted() const;
 
     /// Additional command info, as seen in undo/redo list. For null value

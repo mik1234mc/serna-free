@@ -48,7 +48,11 @@ class ScenePixmapImage : public Formatter::Image,
                           public TooltipView {
 public:
     ScenePixmapImage(QGraphicsScene* scene)
-        : QGraphicsRectItem(0, scene), origin_(0) {}
+        : QGraphicsRectItem(0), origin_(0)
+    {
+        if (scene)
+            scene->addItem(this);
+    }
 
     virtual const QPixmap* pixmap() const = 0;
     virtual ~ScenePixmapImage() {}

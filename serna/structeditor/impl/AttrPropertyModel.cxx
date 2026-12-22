@@ -555,7 +555,7 @@ static QVariant pixmap_variant(const String& name)
 {
     if (name.isEmpty()) 
         return QVariant();
-    return qVariantFromValue<QPixmap>(Sui::icon_provider().getPixmap(name));
+    return QVariant::fromValue<QPixmap>(Sui::icon_provider().getPixmap(name));
 }
 
 QVariant QtAttrPropertyModel::data(const QModelIndex& index, int role) const
@@ -689,7 +689,7 @@ QVariant QtAttrPropertyModel::data(const QModelIndex& index, int role) const
                         if (pixmap.isNull() && NOTR("string") != type)
                             pixmap = Sui::icon_provider().getPixmap(
                                 NOTR("custom_attribute_type"));
-                        return qVariantFromValue<QPixmap>(pixmap);
+                        return QVariant::fromValue<QPixmap>(pixmap);
                     }
                     break;
                 }                    
@@ -718,7 +718,7 @@ Qt::ItemFlags QtAttrPropertyModel::flags(const QModelIndex& index) const
            attr_spec->getProperty(Xs::ATTR_REQUIRED))
         : false;
     const bool is_fixed = (attr_spec)
-        ? attr_spec->getProperty(Xs::FIXED_ATTR_VALUE) : false;
+        ? attr_spec->getProperty(Xs::FIXED_ATTR_VALUE) != 0 : false;
 
     switch (index.column()) {
         case ATTR_NAME_COLUMN : {  
@@ -933,7 +933,7 @@ String QtAttrPropertyModel::toolTip(const PropertyNode* attrProp,
               "</b></nobr><br/><font color='#990000'>"
               "<nobr>Type: %3</nobr>%4 %5</font>%6</qt>").
         arg(attrProp->name()).
-        arg(Qt::escape(attrProp->getString())).
+        arg(QString(attrProp->getString()).toHtmlEscaped()).
         arg(attr_type(attrProp->name(), attrSpec)).
         arg(note).
         arg((is_modified(attrProp))

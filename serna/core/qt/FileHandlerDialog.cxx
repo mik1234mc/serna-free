@@ -39,9 +39,11 @@ USING_COMMON_NS
 
 FileHandlerDialog::FileHandlerDialog(PropertyNode* filehandler,
                                      QWidget* parent, const char* name)
- :  QDialog(parent, name, true),
+ :  QDialog(parent),
     filehandler_(filehandler)
 {
+    setObjectName(name);
+    setModal(true);
     setupUi(this);
     patternSyncher_ = new Sui::LineEditSyncher(
         filehandler_->makeDescendant(FileHandler::APP_EXT), extLineEdit_);
@@ -67,8 +69,7 @@ void FileHandlerDialog::on_browseAppButton__clicked()
     if(file_dialog.exec() == QDialog::Accepted)
         app = file_dialog.selectedFile();
 #else
-    app = QFileDialog::getOpenFileName(path, filter, this,
-                                       tr("file handler"), caption);
+    app = QFileDialog::getOpenFileName(this, caption, path, filter);
 #endif
     if (!app.isEmpty())
         filehandler_->makeDescendant(FileHandler::APP_PATH)->setString(app);

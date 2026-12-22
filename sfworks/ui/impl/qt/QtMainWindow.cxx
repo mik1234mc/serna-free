@@ -82,7 +82,7 @@ QtMainWindow::QtMainWindow(int x, int y,
 {
     static int wstack_seq = 0;
     widgetStack_ = new QStackedWidget(parent);
-    widgetStack_->setName(make_seqid(wstack_seq, NOTR("MainWidgetStack")));
+    widgetStack_->setObjectName(make_seqid(wstack_seq, NOTR("MainWidgetStack")));
     if (!parent  && (0 == width || 0 == height)) {
         QRect geom = QApplication::desktop()->screenGeometry();
         width = int(geom.width() * 0.8);
@@ -124,12 +124,11 @@ StackWidget* QtMainWindow::stackWidget() const
 
 void QtMainWindow::setIcon(const String& icon)
 {
-    widgetStack_->setIcon(icon_provider().getPixmap(icon));
+    widgetStack_->setWindowIcon(icon_provider().getPixmap(icon));
 }
 
 void QtMainWindow::setCaption(const String& caption)
 {
-    widgetStack_->setCaption(caption);
     widgetStack_->setWindowTitle(caption);
 }
 
@@ -214,7 +213,7 @@ void QtMainWindow::currentChanged(Item* prev, Item* curr)
         doc->setBool("#just-inserted", false);
     }
     QWidget* current_widget = doc->stackWidget()->widget(0);
-    setCaption(current_widget->caption());
+    setCaption(current_widget->windowTitle());
     widgetStack_->setCurrentWidget(current_widget);
     if (prev) {
         Item* ci = 0;

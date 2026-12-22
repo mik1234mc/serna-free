@@ -28,7 +28,7 @@
 ## WARRANTY OF DESIGN, MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
 ## 
 
-from utils  import *
+from .utils  import *
 
 __all__ = ['Transformer', 'TransformerCreator', 'TransformersFactory',
            'ChainedTransformer']
@@ -61,7 +61,7 @@ class Transformer(Value):
         try:
             self._runner.run(self.script, args=self.args,
                              env=self.env, wd=self.wd)
-        except PublishException, pe:
+        except PublishException as pe:
             self.scriptFinished(1, QProcess.Crashed)
             raise PublishException(pe.getErrorString())
 
@@ -93,13 +93,13 @@ class ChainedTransformer(Transformer):
     def _transform(self, srcUri, dstUri):
         if self._iter is None:
             self._iter = iter(self._transformers)
-            self._nextTrans = self._iter.next()
+            self._nextTrans = next(self._iter)
             self.dstUri = dstUri
 
         self._currentTrans = self._nextTrans
 
         try:
-            self._nextTrans = self._iter.next()
+            self._nextTrans = next(self._iter)
             dstUri = None
         except:
             self._nextTrans = None

@@ -33,7 +33,7 @@ import os, re, sys
 from subprocess import *
 
 def usage():
-    print >> sys.stderr, "Usage: %s <source_listfile> <binlist_file>"
+    print("Usage: %s <source_listfile> <binlist_file>", file=sys.stderr)
     sys.exit(-1)
     
 if len(sys.argv) < 3:
@@ -43,20 +43,21 @@ exe_re = re.compile(r"(.*\.so$)|(.*\.so\..*)|(lib.*)")
 py_re = re.compile(r"^.*\.py[co]$")
 binlist = []
 
-for line in file(sys.argv[1], "r"):
+for line in open(sys.argv[1], "r"):
     fullpath = line.strip()
     while os.path.islink(fullpath):
         fullpath = os.path.join(os.path.dirname(fullpath), os.readlink(fullpath))
     fullpath = os.path.normpath(fullpath)
     if not os.path.exists(fullpath) and not py_re.match(fullpath.lower()):
-        print >> sys.stderr, "File '%s' does not exist" % fullpath
+        print("File '%s' does not exist" % fullpath, file=sys.stderr)
         sys.exit(-1)
     path, name = os.path.split(fullpath)
     if exe_re.match(name) or os.access(fullpath, os.X_OK):
         cmd = "file " + fullpath
-        filecmd = Popen(cmd, shell=True, stdout=PIPE, stderr=STDOUT, close_fds=True)
+        filecmd = Popen(cmd, shell=True, stdout=PIPE, stderr=STDOUT, close_fds=True,
+                        universal_newlines=True)
         res = filecmd.stdout.read()
         if -1 != res.find("ELF") or -1 != res.find("/bin/sh"):
             binlist.append(fullpath)
 
-file(sys.argv[2], "w+").write('\n'.join(binlist))
+open(sys.argv[2], "w+").write('\n'.join(binlist))

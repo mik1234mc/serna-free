@@ -77,7 +77,7 @@ public:
     //! Link to the next imported stylesheet in the precedence order
     const Stylesheet*       nextImported() const { return nextImported_; }
 
-    //! returns TRUE if node is stylesheet extension node
+    //! returns true if node is stylesheet extension node
     bool                    isExtNode(const GroveLib::Node*) const;
 
     //! Returns associated template provider

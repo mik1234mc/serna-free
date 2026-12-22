@@ -180,8 +180,7 @@ void GeneralPropertiesWidget::on_browseDocLocationButton__clicked()
 {
     String doc_path = appProps_->makeDescendant(App::DOC_PATH)->getString();
     doc_path =
-        QFileDialog::getExistingDirectory(doc_path, this,
-                                          NOTR("open file dialog"));
+        QFileDialog::getExistingDirectory(this, QString(), doc_path);
     if (!doc_path.isEmpty())
         appProps_->makeDescendant(App::DOC_PATH)->setString(doc_path);
 }
@@ -207,8 +206,7 @@ void GeneralPropertiesWidget::sysFontChanged()
 
 void GeneralPropertiesWidget::on_browseCfgDirButton__clicked()
 {
-    QString tmp(QFileDialog::getExistingDirectory(cfgPkgDirEdit_->text(), this,
-                                                  NOTR("open file dialog")));
+    QString tmp(QFileDialog::getExistingDirectory(this, QString(), cfgPkgDirEdit_->text()));
     if (!tmp.isEmpty())
         cfgPkgDirEdit_->setText(tmp);
 }
@@ -239,23 +237,23 @@ static void fill_ui_lang_combo(const PropertyNode& appProps,
     QDir transDir(to_string<QString>(transPath.name()));
     if (!transDir.exists())
         return;
-    transDir.setNameFilter(NOTR("serna_*.qm"));
+    transDir.setNameFilters(QStringList(NOTR("serna_*.qm")));
     QStringList trList(transDir.entryList(QDir::Files));
     if (trList.isEmpty())
         return;
     QRegExp trRegexp(NOTR("serna_([^\\.]+)\\.qm"));
     QStringList::const_iterator it = trList.begin();
-    uiLangCombo.insertItem(NOTR("default"));
+    uiLangCombo.addItem(NOTR("default"));
     for (; it != trList.end(); ++it) {
         if (!trRegexp.exactMatch(*it))
             continue;
-        uiLangCombo.insertItem(trRegexp.cap(1));
+        uiLangCombo.addItem(trRegexp.cap(1));
     }
     String curLang(appProps.getSafeProperty(App::UI_LANG)->getString());
     if (curLang.empty())
         curLang = NOTR("default");
     if (uiLangCombo.count())
-        uiLangCombo.setCurrentText(curLang);
+        uiLangCombo.setEditText(curLang);
 }
 
 #include "moc/GeneralPropertiesWidget.moc"

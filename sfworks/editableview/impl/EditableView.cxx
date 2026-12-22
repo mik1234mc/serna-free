@@ -171,7 +171,7 @@ namespace {
     static inline GrovePos get_attr_pos(const Node* node)
     {
         if (0 == node)
-            return false;
+            return GrovePos();
         Node* elem = 0;
         if (node->nodeType() == Node::ATTRIBUTE_NODE)
             elem = static_cast<const Attr*>(node)->element();

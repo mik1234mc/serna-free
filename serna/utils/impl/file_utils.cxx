@@ -96,15 +96,15 @@ static bool qmkdirp(const QDir& dstdir)
 {
     if (dstdir.exists())
         return true;
-    QDir parentDir(QFileInfo(dstdir.absPath()).dir());
-    if (parentDir.absPath() != dstdir.absPath() && qmkdirp(parentDir))
-        return dstdir.mkdir(dstdir.absPath(), true);
+    QDir parentDir(QFileInfo(dstdir.absolutePath()).dir());
+    if (parentDir.absolutePath() != dstdir.absolutePath() && qmkdirp(parentDir))
+        return dstdir.mkdir(dstdir.absolutePath());
     return false;
 }
 
 bool mkdirp(const String& dir)
 {
-    return qmkdirp(QDir(to_string<QString>(dir)).absPath());
+    return qmkdirp(QDir(to_string<QString>(dir)).absolutePath());
 }
 
 /////////////////////////////////////////////////////////////////////
@@ -257,7 +257,7 @@ bool copy_file(const String& srcfile, const String& dstfile)
 #ifdef _WIN32
         LPCWSTR nsrc = reinterpret_cast<LPCWSTR>(srcfile.c_str());
         LPCWSTR ndst = reinterpret_cast<LPCWSTR>(dstfile.c_str());
-        if (CopyFileW(nsrc, ndst, FALSE))
+        if (CopyFileW(nsrc, ndst, false))
             return true;
 #else
         nstring ndst(local_8bit(dstfile));

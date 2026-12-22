@@ -28,8 +28,8 @@
 ## WARRANTY OF DESIGN, MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.
 ## 
 from utils import Value
-from PropertyNode import PropertyNode
-from SernaConfig import SernaConfig
+from .PropertyNode import PropertyNode
+from .SernaConfig import SernaConfig
 
 class CatalogManager(Value):
     def __init__(self, **kwargs):
@@ -50,13 +50,13 @@ class SernaDoc(Value):
         Value.__init__(self, _dsi=dsi, _widget=widget)
 
         templateDir = dsi.getProperty("template_dir")
-        templateDir = unicode(templateDir.getString())
+        templateDir = str(templateDir.getString())
         templateProp = PropertyNode()
         templateProp.makeDescendant("SERNA_TEMPLATE_DIR", templateDir)
 
         catalogs = dsi.getProperty("xml-catalogs")
         catalogsList = []
-        for catalog in unicode(catalogs.getString()).split():
+        for catalog in str(catalogs.getString()).split():
             catalog = SernaConfig.resolveResource('', catalog, '', templateProp)
             catalogsList.append("file:///" + catalog.replace(' ', '%20'))
 

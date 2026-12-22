@@ -1,8 +1,5 @@
-# TMake settings for python as a Syntext 3rd component
-#
+# TMake settings for python as a Syntext 3rd component: the system Python 3
+# is used, nothing is built here (see python-default.t).
 
-CONFIG					*= mt dynamic dll
-
-PACKAGE_DIR             = $$PACKAGE-$$VERSION                 # relative to 3rd/python/$$VERSION
-
-ARCHIVE                 = $$ARCHIVE_DIR/$$PACKAGE_DIR.tar.bz2
+PACKAGE_DIR = .
+ARCHIVE     = $$ARCHIVE_DIR/none.tar.gz

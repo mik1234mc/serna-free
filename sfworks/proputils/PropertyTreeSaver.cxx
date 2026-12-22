@@ -63,8 +63,8 @@ static const char TARGET_PLATFORM[]  = "sunos";
 
 class PropertyStripInfo : public GroveLib::StripInfo {
 public:
-    /// Returns TRUE if contents of \a elem can be safely stripped,
-    /// or FALSE when linefeeds and whitespaces needs to be preserved.
+    /// Returns true if contents of \a elem can be safely stripped,
+    /// or false when linefeeds and whitespaces needs to be preserved.
     virtual bool    checkStrip(const Element* elem) const
     {
         for (Node* n = elem->firstChild(); n; n = n->nextSibling())

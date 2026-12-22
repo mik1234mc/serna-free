@@ -50,7 +50,7 @@ DOCVIEW_EXPIMP Clipboard& serna_clipboard()
 }
 
 ClipboardImpl::ClipboardImpl()
-    : QObject(qApp, SERNA_CLIPBOARD),
+    : QObject(qApp),
       keyboard_(new GroveLib::DocumentFragment),      
       mouse_(new GroveLib::DocumentFragment),      
       dataChanged_(true),
